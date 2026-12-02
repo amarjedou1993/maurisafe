@@ -11,7 +11,7 @@
     <div id="code-panel" data-swap-panel @if ($errors->has('recovery_code')) hidden @endif>
         <form method="POST" action="{{ route('two-factor.challenge') }}" class="ms-form" data-once novalidate>
             @csrf
-            <p class="ms-muted">{{ __('Open your authenticator app and enter the 6-digit code for Maurisafe.') }}</p>
+            <p class="ms-muted">{{ __('Open Google Authenticator (or the app you set up) on your phone, find "Maurisafe" and type the 6-digit number shown under it.') }}</p>
             <div class="ms-field @error('code') ms-field--error @enderror">
                 <label class="ms-label" for="code">{{ __('Authentication code') }}</label>
                 <input class="ms-input ms-input--code" type="text" id="code" name="code" data-otp
