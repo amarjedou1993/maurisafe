@@ -3,6 +3,8 @@
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
@@ -63,6 +65,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:staff-login')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:staff-login')->name('password.update');
+
+    // Link sent from Staff accounts: a new member (or a reset) chooses their own password.
+    Route::get('/welcome/{token}', [InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('/welcome', [InvitationController::class, 'store'])->middleware('throttle:staff-login')->name('invitation.store');
 });
 
 // ── Signed-in staff ─────────────────────────────────────────
@@ -83,6 +89,22 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
         Route::prefix('admin')->name('admin.')->middleware('staff.area:admin')->group(function () {
             Route::get('/', AdminDashboard::class)->name('dashboard');
             Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:view-audit-log')->name('audit-log');
+
+            // Staff accounts: super admins only.
+            Route::prefix('staff')->name('staff.')->middleware('can:manage-staff')->controller(StaffController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{member}', 'show')->name('show');
+                Route::get('/{member}/edit', 'edit')->name('edit');
+                Route::put('/{member}', 'update')->name('update');
+                Route::post('/{member}/deactivate', 'deactivate')->name('deactivate');
+                Route::post('/{member}/reactivate', 'reactivate')->name('reactivate');
+                Route::post('/{member}/reset-password', 'resetPassword')->name('reset-password');
+                Route::post('/{member}/resend-invite', 'resendInvite')->name('resend-invite');
+                Route::post('/{member}/reset-two-factor', 'resetTwoFactor')->name('reset-two-factor');
+                Route::post('/{member}/unlock', 'unlock')->name('unlock');
+            });
         });
 
         // Reviewer portal: reviewers (and super admins, to check what reviewers see).

@@ -101,6 +101,56 @@
     });
   });
 
+  // Confirm dialogs: <button data-dialog-open="dialog-id">, closed by [data-dialog-close],
+  // Escape, or a click on the dimmed backdrop.
+  document.querySelectorAll('[data-dialog-open]').forEach(function (button) {
+    var dialog = document.getElementById(button.getAttribute('data-dialog-open'));
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    button.addEventListener('click', function () {
+      dialog.showModal();
+      var cancel = dialog.querySelector('[data-dialog-close]');
+      if (cancel) cancel.focus();
+    });
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.querySelectorAll('[data-dialog-close]').forEach(function (c) {
+      c.addEventListener('click', function () { dialog.close(); });
+    });
+  });
+
+  // Filter bars: submit when a select changes, and after a pause in the search box.
+  document.querySelectorAll('form[data-auto-submit]').forEach(function (form) {
+    var timer;
+    form.querySelectorAll('select').forEach(function (s) {
+      s.addEventListener('change', function () { form.submit(); });
+    });
+    form.querySelectorAll('input[type="search"]').forEach(function (input) {
+      input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { form.submit(); }, 450);
+      });
+      // Keep the cursor in the search box after the page reloads.
+      if (input.value) { input.focus(); var v = input.value; input.value = ''; input.value = v; }
+    });
+  });
+
+  // Whole table row opens its first link: <tr class="ms-row-link">
+  document.querySelectorAll('tr.ms-row-link').forEach(function (row) {
+    var link = row.querySelector('a[href]');
+    if (!link) return;
+    row.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, input, select') || window.getSelection().toString()) return;
+      if (e.metaKey || e.ctrlKey) window.open(link.href, '_blank');
+      else window.location.href = link.href;
+    });
+  });
+
+  // Read-only link fields: select everything on focus, ready to copy.
+  document.querySelectorAll('[data-select-on-focus]').forEach(function (input) {
+    input.addEventListener('focus', function () { input.select(); });
+  });
+
   // Print button
   document.querySelectorAll('[data-print]').forEach(function (button) {
     button.addEventListener('click', function () { window.print(); });
