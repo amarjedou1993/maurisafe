@@ -151,5 +151,6 @@
     "Your old codes stop working straight away.": "تتوقف رموزك القديمة عن العمل فورًا.",
     "Your password has been changed. You can sign in now.": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
     "Your sign-in took too long. Please start again.": "استغرق تسجيل الدخول وقتًا طويلًا. يرجى البدء من جديد.",
-    "{0} No courses are assigned to you yet.|{1} You are assigned to 1 course or session.|[2,*] You are assigned to :count courses or sessions.": "{0} لم تُسند إليك أي دورة بعد.|{1} أُسندت إليك دورة أو جلسة واحدة.|[2,*] أُسندت إليك :count دورات أو جلسات."
+    "{0} No courses are assigned to you yet.|{1} You are assigned to 1 course or session.|[2,*] You are assigned to :count courses or sessions.": "{0} لم تُسند إليك أي دورة بعد.|{1} أُسندت إليك دورة أو جلسة واحدة.|[2,*] أُسندت إليك :count دورات أو جلسات.",
+    "Safety training": "تدريب السلامة"
 }

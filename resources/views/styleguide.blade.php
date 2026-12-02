@@ -28,11 +28,11 @@
         <h2 class="ms-title">Colour</h2>
         <div class="ms-grid ms-grid--narrow">
             @foreach ([
-                'bg' => ['Ground', '#0B1117'], 'surface' => ['Surface', '#121B23'], 'surface-2' => ['Surface 2', '#16212B'],
-                'surface-3' => ['Surface 3', '#1E2933'], 'border' => ['Border', '#2E3B47'], 'text' => ['Text', '#F2F4F6'],
-                'muted' => ['Text subtle', '#AEB8C2'], 'accent' => ['Safety orange', '#FF6B1A'], 'accent-hover' => ['Orange hover', '#FF8A47'],
-                'accent-deep' => ['Orange deep', '#B4460A'], 'success' => ['Success', '#3DD68C'], 'warning' => ['Warning', '#FFC53D'],
-                'danger' => ['Danger', '#FF6369'], 'info' => ['Info', '#5EB1FF'],
+                'bg' => ['Ground', '#F8FAFC'], 'surface' => ['Surface', '#FFFFFF'], 'surface-3' => ['Surface 3', '#F1F5F9'],
+                'border' => ['Border strong', '#CBD5E1'], 'ink' => ['Brand ink', '#0F2A2E'], 'text' => ['Text', '#0F2A2E'],
+                'muted' => ['Text subtle', '#475569'], 'accent' => ['Safety orange', '#F7941D'], 'accent-hover' => ['Orange hover', '#F9A63F'],
+                'accent-deep' => ['Orange text', '#C2410C'], 'success' => ['Success', '#15803D'], 'warning' => ['Warning', '#B45309'],
+                'danger' => ['Danger', '#B91C1C'], 'info' => ['Info', '#1D4ED8'],
             ] as $key => [$name, $hex])
                 <div class="ms-swatch ms-swatch--{{ $key }}">
                     <div class="ms-swatch__chip"></div>
@@ -46,11 +46,11 @@
     <section class="ms-stack">
         <h2 class="ms-title">Type</h2>
         <div class="ms-card ms-stack ms-stack--lg">
-            <p class="ms-display ms-h2">Display · Archivo 900</p>
+            <p class="ms-display ms-h2">Display · Plus Jakarta Sans 800</p>
             <p class="ms-display ms-h3">Fire awareness training</p>
-            <p class="ms-title">Section title · Archivo 800</p>
-            <p class="ms-lead">Lead paragraph · Inter 21px. Practical, certified safety courses for companies and individuals.</p>
-            <p>Body · Inter 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
+            <p class="ms-title">Section title · Plus Jakarta Sans 800</p>
+            <p class="ms-lead">Lead paragraph · 20px. Practical, certified safety courses for companies and individuals.</p>
+            <p>Body · Plus Jakarta Sans 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
             <p class="ms-small ms-muted">Small muted · 14px</p>
             <p lang="ar" dir="rtl" class="ms-h4">التدريب على السلامة · Cairo</p>
         </div>
@@ -63,6 +63,7 @@
             <button class="ms-btn ms-btn--primary">Primary</button>
             <button class="ms-btn ms-btn--outline">Outline</button>
             <button class="ms-btn">Default</button>
+            <button class="ms-btn ms-btn--ink">Ink</button>
             <button class="ms-btn ms-btn--ghost">Ghost</button>
             <button class="ms-btn ms-btn--danger">Danger</button>
             <button class="ms-btn ms-btn--primary ms-btn--sm">Small</button>
@@ -147,6 +148,94 @@
         </div>
     </section>
 
+    <section class="ms-stack">
+        <h2 class="ms-title">Public site</h2>
+        <p class="ms-muted ms-small">Pieces for the phase 2 pages, from the approved mockups.</p>
+    </section>
+</main>
+
+<section class="ms-hero ms-hero--photo">
+    <div class="ms-hero__media" aria-hidden="true"></div>
+    <div class="ms-hero__scrim" aria-hidden="true"></div>
+    <div class="ms-container ms-section ms-stack ms-stack--lg">
+        <span class="ms-eyebrow ms-rise ms-delay-1">Maurisafe Training · Nouakchott, Mauritania</span>
+        <h1 class="ms-display ms-h1 ms-rise ms-delay-2">Occupational Health &amp; <span class="ms-accent-text">Safety</span> Excellence</h1>
+        <p class="ms-lead ms-rise ms-delay-3">Certified HSE training and consultancy for high-risk industries across Mauritania.</p>
+        <div class="ms-cluster ms-rise ms-delay-4">
+            <a href="#sg-courses" class="ms-btn ms-btn--primary">View upcoming courses <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
+            <a href="#sg-courses" class="ms-btn ms-btn--outline-light">Request a private session</a>
+        </div>
+        <div class="ms-cluster ms-rise ms-delay-5" aria-hidden="true"><span class="ms-hero__progress"><i></i></span></div>
+    </div>
+</section>
+
+<div class="ms-overlap">
+    <div class="ms-container">
+        <div class="ms-overlap__panel ms-rise ms-delay-5">
+            <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">Highfield</strong><strong>Approved Training Center</strong><span class="ms-small ms-muted">Globally recognized qualifications</span></div>
+            <div class="ms-stack ms-stack--xs"><strong class="ms-h3">IOSH &amp; NEBOSH</strong><strong>Level 6 Diploma Leadership</strong><span class="ms-small ms-muted">18+ years frontline industrial experience</span></div>
+            <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">3 Languages</strong><strong>English · French · Arabic</strong><span class="ms-small ms-muted">Multilingual workforce alignment</span></div>
+        </div>
+    </div>
+</div>
+
+<section class="ms-section" id="sg-courses">
+    <div class="ms-container ms-stack ms-stack--lg">
+        <div class="ms-stack" data-reveal>
+            <span class="ms-eyebrow">Public courses</span>
+            <h2 class="ms-display ms-h2">Upcoming Public Courses in Nouakchott</h2>
+        </div>
+        <div class="ms-table-card" data-reveal>
+            <table class="ms-table ms-table--roomy">
+                <thead><tr><th>Course title</th><th>Accreditation</th><th>Next date</th><th>Language</th><th>Duration</th><th class="ms-visually-hidden">Action</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Basic First Aid, CPR &amp; AED</strong></td><td><span class="ms-badge ms-badge--accent">Highfield Accredited</span></td><td class="ms-table__nowrap">14 Dec 2026</td><td><span class="ms-badge">French</span></td><td>1 Day</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
+                    <tr><td><strong>Risk Assessment &amp; Permit-to-Work (PTW) Mastery</strong></td><td><span class="ms-badge">Maurisafe Accredited</span></td><td class="ms-table__nowrap">21–22 Dec 2026</td><td><span class="ms-badge">French</span></td><td>2 Days</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="ms-section ms-section--ink">
+    <div class="ms-container ms-stats-band" data-reveal>
+        <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">years frontline industrial experience</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="5">5</span></span><span class="ms-stats-band__label">Highfield accredited qualifications</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">training languages</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">high-risk sectors served</span></div>
+    </div>
+</section>
+
+<section class="ms-section ms-section--alt">
+    <div class="ms-container ms-stack ms-stack--lg">
+        <div class="ms-stack" data-reveal>
+            <span class="ms-eyebrow">Training programs</span>
+            <h2 class="ms-display ms-h2">Hover the cards and tiles</h2>
+        </div>
+        <div class="ms-grid">
+            @foreach (['Working at Height & Fall Protection', 'Confined Space Entry & Standby Awareness', 'Basic Fire Safety & Emergency Response'] as $program)
+                <a href="#" class="ms-card ms-card--flush ms-card--interactive ms-stack" data-reveal>
+                    <div class="ms-zoom ms-placeholder"><div class="ms-zoom__inner ms-placeholder"></div></div>
+                    <div class="ms-stack ms-stack--sm ms-card__body">
+                        <span class="ms-badge ms-badge--accent">Highfield Accredited</span>
+                        <strong class="ms-h4">{{ $program }}</strong>
+                        <span class="ms-accent-text ms-small ms-cluster">Learn more <x-icon name="arrow-right" class="ms-card__arrow ms-flip-rtl" /></span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+        <div class="ms-grid">
+            @foreach (['Mining & Quarrying', 'Oil, Gas & Energy', 'Construction & Infrastructure', 'Manufacturing, Logistics & Port Operations'] as $sector)
+                <div class="ms-tile" data-reveal>
+                    <div class="ms-zoom"><div class="ms-zoom__inner ms-placeholder ms-placeholder--ink"></div></div>
+                    <span class="ms-tile__label">{{ $sector }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<div class="ms-container ms-section">
     <section class="ms-card ms-card--flush">
         <div class="ms-empty">
             <span class="ms-empty__icon"><x-icon name="inbox" /></span>
@@ -155,6 +244,6 @@
             <button class="ms-btn ms-btn--primary ms-btn--sm">Add the first one</button>
         </div>
     </section>
-</main>
+</div>
 <div class="ms-hazard-bar" aria-hidden="true"></div>
 @endsection
