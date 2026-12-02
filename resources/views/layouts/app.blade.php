@@ -1,65 +1,97 @@
 @extends('layouts.base')
 
 @section('noindex', true)
+@section('body_class', 'ms-app-body')
 
 @php
     $user = auth()->user();
     $inReview = request()->routeIs('review.*');
+    $areaLabel = $inReview ? __('Reviewer portal') : __('Back office');
+    $homeUrl = route($inReview ? 'review.dashboard' : $user->homeRoute());
 
-    // [label, route name or null while the section is not built, icon, phase]
+    // [label, route name or null while the section is not built, icon, phase, shortcut key after "g"]
     $nav = $inReview
         ? [
             __('Review') => [
-                [__('Overview'), 'review.dashboard', 'home', null],
-                [__('Passed trainees'), null, 'clipboard', 5],
-                [__('My comments'), null, 'message', 5],
+                [__('Overview'), 'review.dashboard', 'home', null, 'd'],
+                [__('Passed trainees'), null, 'clipboard', 5, null],
+                [__('My comments'), null, 'message', 5, null],
             ],
         ]
         : [
-            __('Overview') => [
-                [__('Dashboard'), 'admin.dashboard', 'home', null],
+            '' => [
+                [__('Dashboard'), 'admin.dashboard', 'home', null, 'd'],
             ],
             __('Training') => [
-                [__('Courses'), null, 'book', 3],
-                [__('Sessions'), null, 'calendar', 3],
-                [__('Trainees'), null, 'users', 4],
-                [__('Exam papers'), null, 'file', 4],
+                [__('Courses'), null, 'book', 3, null],
+                [__('Sessions'), null, 'calendar', 3, null],
+                [__('Trainees'), null, 'users', 4, null],
+                [__('Exam papers'), null, 'file', 4, null],
             ],
             __('Inbox') => [
-                [__('Registrations'), null, 'inbox', 3],
-                [__('Messages'), null, 'mail', 3],
-                [__('Reviewer comments'), null, 'message', 5],
+                [__('Registrations'), null, 'inbox', 3, null],
+                [__('Messages'), null, 'mail', 3, null],
+                [__('Reviewer comments'), null, 'message', 5, null],
             ],
         ];
 
     if (! $inReview && $user->can('view-audit-log')) {
         $nav[__('Settings')] = [
-            [__('Staff accounts'), 'admin.staff.index', 'shield', null],
-            [__('Audit log'), 'admin.audit-log', 'activity', null],
+            [__('Staff accounts'), 'admin.staff.index', 'shield', null, 's'],
+            [__('Audit log'), 'admin.audit-log', 'activity', null, 'a'],
         ];
     }
+
+    $isCurrent = fn (string $name) => request()->routeIs($name)
+        || (str_ends_with($name, '.index') && request()->routeIs(Str::beforeLast($name, '.').'.*'));
+
+    $otherLocale = collect($locales)->except($currentLocale)->keys()->first();
 @endphp
 
 @section('body')
 <div class="ms-app" data-app>
+    {{-- ── Sidebar ─────────────────────────────────────────── --}}
+    <div class="ms-sidebar-col">
     <aside class="ms-sidebar" id="sidebar" aria-label="{{ __('Main menu') }}">
-        <div class="ms-cluster ms-sidebar__brand">
-            @include('partials.brand', ['logoHref' => route($user->homeRoute()), 'small' => true])
+        <div class="ms-sidebar__top">
+            @include('partials.brand', ['logoHref' => $homeUrl, 'small' => true, 'light' => true])
+            <button type="button" class="ms-sidebar__close" data-nav-toggle aria-controls="sidebar" aria-label="{{ __('Close menu') }}">
+                <x-icon name="close" />
+            </button>
         </div>
 
-        <nav class="ms-stack ms-stack--lg" aria-label="{{ __('Sections') }}">
+        @if ($user->isSuperAdmin())
+            <nav class="ms-areas" aria-label="{{ __('Area') }}">
+                <a href="{{ route('admin.dashboard') }}" class="ms-areas__item" @unless ($inReview) aria-current="true" @endunless>
+                    <x-icon name="settings" />{{ __('Back office') }}
+                </a>
+                <a href="{{ route('review.dashboard') }}" class="ms-areas__item" @if ($inReview) aria-current="true" @endif>
+                    <x-icon name="clipboard" />{{ __('Reviewer') }}
+                </a>
+            </nav>
+        @endif
+
+        <button type="button" class="ms-jump" data-palette-open aria-haspopup="dialog" aria-controls="palette">
+            <x-icon name="search" />
+            <span class="ms-jump__label">{{ __('Search or jump to') }}</span>
+            <kbd class="ms-kbd ms-kbd--dark" data-mod-key>Ctrl K</kbd>
+        </button>
+
+        <nav class="ms-sidebar__nav" aria-label="{{ __('Sections') }}">
             @foreach ($nav as $heading => $items)
                 <div class="ms-sidebar__section">
-                    <p class="ms-sidebar__heading">{{ $heading }}</p>
-                    @foreach ($items as [$label, $routeName, $icon, $phase])
+                    @if ($heading !== '')<p class="ms-sidebar__heading">{{ $heading }}</p>@endif
+                    @foreach ($items as [$label, $routeName, $icon, $phase, $key])
                         @if ($routeName)
-                            <a href="{{ route($routeName) }}" class="ms-nav-link" @if (request()->routeIs($routeName) || (str_ends_with($routeName, '.index') && request()->routeIs(Str::beforeLast($routeName, '.').'.*'))) aria-current="page" @endif>
-                                <x-icon :name="$icon" />{{ $label }}
+                            <a href="{{ route($routeName) }}" class="ms-nav-link" @if ($isCurrent($routeName)) aria-current="page" @endif
+                               @if ($key) data-shortcut="g {{ $key }}" aria-keyshortcuts="G {{ strtoupper($key) }}" @endif>
+                                <x-icon :name="$icon" /><span class="ms-nav-link__label">{{ $label }}</span>
+                                @if ($key)<kbd class="ms-nav-link__key" aria-hidden="true">G {{ strtoupper($key) }}</kbd>@endif
                             </a>
                         @else
                             <span class="ms-nav-link ms-nav-link--soon" title="{{ __('Arrives in phase :n', ['n' => $phase]) }}">
-                                <x-icon :name="$icon" />{{ $label }}
-                                <span class="ms-badge">{{ __('Soon') }}</span>
+                                <x-icon :name="$icon" /><span class="ms-nav-link__label">{{ $label }}</span>
+                                <span class="ms-nav-link__soon">{{ __('Soon') }}</span>
                             </span>
                         @endif
                     @endforeach
@@ -68,47 +100,79 @@
         </nav>
 
         <div class="ms-sidebar__foot">
-            @if ($user->isSuperAdmin())
-                <a href="{{ route($inReview ? 'admin.dashboard' : 'review.dashboard') }}" class="ms-nav-link">
-                    <x-icon name="{{ $inReview ? 'settings' : 'clipboard' }}" />{{ $inReview ? __('Back office') : __('Reviewer portal') }}
-                </a>
-            @endif
-            <a href="{{ route('account.security') }}" class="ms-nav-link" @if (request()->routeIs('account.*')) aria-current="page" @endif>
-                <x-icon name="lock" />{{ __('Account security') }}
+            <a href="{{ localized_route('home') }}" class="ms-nav-link" target="_blank" rel="noopener">
+                <x-icon name="globe" /><span class="ms-nav-link__label">{{ __('View the public site') }}</span>
+                <x-icon name="external" class="ms-nav-link__ext ms-flip-rtl" />
             </a>
-            <div class="ms-cluster">
-                @include('partials.lang-switch')
-            </div>
-            <div class="ms-cluster ms-cluster--between">
-                <div class="ms-user">
-                    <span class="ms-avatar" aria-hidden="true">{{ $user->initials() }}</span>
+
+            <details class="ms-usermenu" data-usermenu>
+                <summary class="ms-usermenu__trigger">
+                    <span class="ms-avatar ms-avatar--sm ms-avatar--{{ $user->role->value }}" aria-hidden="true">{{ $user->initials() }}</span>
                     <span class="ms-user__meta">
                         <span class="ms-user__name">{{ $user->name }}</span>
                         <span class="ms-user__role">{{ $user->role->label() }}</span>
                     </span>
+                    <x-icon name="chevrons" class="ms-usermenu__chev" />
+                </summary>
+                <div class="ms-menu" role="menu">
+                    <div class="ms-menu__head">
+                        <span class="ms-menu__email" dir="ltr">{{ $user->email }}</span>
+                    </div>
+                    <a href="{{ route('account.security') }}" class="ms-menu__item" role="menuitem"><x-icon name="lock" />{{ __('Account security') }}</a>
+                    @if ($otherLocale)
+                        <a href="{{ route('locale', $otherLocale) }}" class="ms-menu__item" role="menuitem" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}"><x-icon name="languages" />{{ $locales[$otherLocale]['native'] }}</a>
+                    @endif
+                    <button type="button" class="ms-menu__item" role="menuitem" data-shortcuts-open><x-icon name="keyboard" />{{ __('Keyboard shortcuts') }}<kbd class="ms-kbd">?</kbd></button>
+                    <form method="POST" action="{{ route('logout') }}" id="logout-form">
+                        @csrf
+                        <button type="submit" class="ms-menu__item ms-menu__item--danger" role="menuitem"><x-icon name="logout" class="ms-flip-rtl" />{{ __('Sign out') }}</button>
+                    </form>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="ms-btn ms-btn--ghost ms-btn--icon ms-btn--sm" aria-label="{{ __('Sign out') }}" title="{{ __('Sign out') }}">
-                        <x-icon name="logout" class="ms-flip-rtl" />
-                    </button>
-                </form>
-            </div>
+            </details>
         </div>
     </aside>
-    <div class="ms-backdrop"></div>
+    </div>
+    <div class="ms-backdrop" data-nav-toggle aria-hidden="true"></div>
 
+    {{-- ── Main column ─────────────────────────────────────── --}}
     <div class="ms-main">
         <header class="ms-topbar">
-            @include('partials.brand', ['logoHref' => route($user->homeRoute()), 'small' => true])
-            <button type="button" class="ms-btn ms-btn--outline ms-btn--icon ms-btn--sm" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="{{ __('Open menu') }}">
+            <button type="button" class="ms-topbar__menu" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="{{ __('Open menu') }}">
                 <x-icon name="menu" />
             </button>
+            <a href="{{ $homeUrl }}" class="ms-topbar__mark" aria-label="{{ $areaLabel }}">
+                <img src="{{ versioned_asset('assets/img/maurisafe-mark.svg') }}" alt="">
+            </a>
+
+            <nav class="ms-crumbs" aria-label="{{ __('You are here') }}">
+                <ol>
+                    <li class="ms-crumbs__area"><a href="{{ $homeUrl }}">{{ $areaLabel }}</a></li>
+                    @hasSection('crumbs')
+                        @yield('crumbs')
+                    @else
+                        @hasSection('title')<li><span aria-current="page">@yield('title')</span></li>@endif
+                    @endif
+                </ol>
+            </nav>
+
+            <div class="ms-topbar__actions">
+                <button type="button" class="ms-topbar__btn" data-palette-open aria-haspopup="dialog" aria-controls="palette" aria-label="{{ __('Search or jump to') }}" title="{{ __('Search or jump to') }}">
+                    <x-icon name="search" />
+                </button>
+                @if ($otherLocale)
+                    <a href="{{ route('locale', $otherLocale) }}" class="ms-topbar__lang" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}" title="{{ $locales[$otherLocale]['native'] }}">
+                        <x-icon name="languages" /><span>{{ $locales[$otherLocale]['native'] }}</span>
+                    </a>
+                @endif
+            </div>
         </header>
-        <main id="main" class="ms-page">
-            @include('partials.flash')
+
+        <main id="main" class="ms-page" tabindex="-1">
             @yield('content')
         </main>
     </div>
 </div>
+
+@include('partials.toasts')
+@include('partials.command-palette', ['nav' => $nav, 'user' => $user, 'inReview' => $inReview, 'otherLocale' => $otherLocale])
 @endsection

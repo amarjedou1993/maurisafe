@@ -158,6 +158,7 @@
 
   // Mobile sidebar
   var app = document.querySelector('[data-app]');
+  var closeNav = function () {};
   if (app) {
     var toggles = document.querySelectorAll('[data-nav-toggle]');
     var setOpen = function (open) {
@@ -168,8 +169,17 @@
     toggles.forEach(function (t) {
       t.addEventListener('click', function () { setOpen(!app.hasAttribute('data-nav-open')); });
     });
-    var backdrop = app.querySelector('.ms-backdrop');
-    if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+    closeNav = function () { setOpen(false); };
+    // Move focus into the drawer when it opens, back to the menu button when it closes.
+    var menuBtn = document.querySelector('.ms-topbar__menu');
+    toggles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        if (app.hasAttribute('data-nav-open')) {
+          var first = app.querySelector('.ms-sidebar .ms-sidebar__close');
+          if (first) setTimeout(function () { first.focus(); }, 50);
+        } else if (menuBtn) menuBtn.focus();
+      });
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && app.hasAttribute('data-nav-open')) setOpen(false);
     });
@@ -224,6 +234,155 @@
   } else {
     document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('is-in'); });
   }
+
+  // ---- Back office -------------------------------------------------------
+
+  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if (isMac) document.querySelectorAll('[data-mod-key]').forEach(function (k) { k.textContent = '⌘K'; });
+
+  var typing = function (el) {
+    return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  };
+
+  // Search or jump to: <dialog data-palette>, opened by [data-palette-open], Ctrl/⌘ K or "/".
+  var palette = document.querySelector('[data-palette]');
+  var openPalette = null;
+  if (palette && typeof palette.showModal === 'function') {
+    var input = palette.querySelector('[data-palette-input]');
+    var items = Array.prototype.slice.call(palette.querySelectorAll('[data-palette-item]'));
+    var groups = palette.querySelectorAll('[data-palette-group]');
+    var empty = palette.querySelector('[data-palette-empty]');
+    var active = -1;
+
+    var visible = function () { return items.filter(function (i) { return !i.hidden; }); };
+    var setActive = function (index) {
+      var list = visible();
+      items.forEach(function (i) { i.classList.remove('is-active'); i.setAttribute('aria-selected', 'false'); });
+      if (!list.length) { active = -1; input.removeAttribute('aria-activedescendant'); return; }
+      active = (index + list.length) % list.length;
+      var el = list[active];
+      el.classList.add('is-active');
+      el.setAttribute('aria-selected', 'true');
+      if (!el.id) el.id = 'palette-item-' + items.indexOf(el);
+      input.setAttribute('aria-activedescendant', el.id);
+      el.scrollIntoView({ block: 'nearest' });
+    };
+    var filter = function () {
+      var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      items.forEach(function (item) {
+        var hay = (item.getAttribute('data-words') || '') + ' ' + item.textContent.toLowerCase();
+        item.hidden = !words.every(function (w) { return hay.indexOf(w) !== -1; });
+      });
+      // Hide a group heading when nothing under it is left.
+      groups.forEach(function (g) {
+        var next = g.nextElementSibling, any = false;
+        while (next && !next.hasAttribute('data-palette-group')) {
+          if (next.hasAttribute('data-palette-item') && !next.hidden) any = true;
+          next = next.nextElementSibling;
+        }
+        g.hidden = !any;
+      });
+      empty.hidden = visible().length > 0;
+      setActive(0);
+    };
+    openPalette = function () {
+      if (palette.open) return;
+      document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+      input.value = '';
+      filter();
+      palette.showModal();
+      input.focus();
+    };
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') {
+        var el = visible()[active];
+        if (el) { e.preventDefault(); el.click(); }
+      }
+    });
+    items.forEach(function (item) {
+      item.addEventListener('mousemove', function () {
+        var i = visible().indexOf(item);
+        if (i !== active) setActive(i);
+      });
+    });
+    palette.addEventListener('click', function (e) { if (e.target === palette) palette.close(); });
+    document.querySelectorAll('[data-palette-open]').forEach(function (b) {
+      b.addEventListener('click', function () { closeNav(); openPalette(); });
+    });
+  }
+
+  // Keyboard shortcuts list
+  var shortcuts = document.querySelector('[data-shortcuts]');
+  var openShortcuts = function () {
+    if (!shortcuts || typeof shortcuts.showModal !== 'function' || shortcuts.open) return;
+    document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+    shortcuts.showModal();
+  };
+  if (shortcuts) {
+    shortcuts.addEventListener('click', function (e) { if (e.target === shortcuts) shortcuts.close(); });
+    shortcuts.querySelectorAll('[data-dialog-close]').forEach(function (c) { c.addEventListener('click', function () { shortcuts.close(); }); });
+  }
+  document.querySelectorAll('[data-shortcuts-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var menu = b.closest('details');
+      if (menu) menu.open = false;
+      openShortcuts();
+    });
+  });
+
+  // Global keys: Ctrl/⌘ K and "/" search, "?" shortcuts, "g" then a letter to go somewhere.
+  var pendingG = 0;
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K') && openPalette) {
+      e.preventDefault();
+      if (palette.open) palette.close(); else openPalette();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+    if (e.key === '/' && openPalette) { e.preventDefault(); openPalette(); return; }
+    if (e.key === '?') { e.preventDefault(); openShortcuts(); return; }
+    if (e.key === 'g' || e.key === 'G') { pendingG = Date.now(); return; }
+    if (pendingG && Date.now() - pendingG < 1200) {
+      pendingG = 0;
+      var link = document.querySelector('[data-shortcut="g ' + e.key.toLowerCase() + '"]');
+      if (link) { e.preventDefault(); window.location.href = link.href; }
+    }
+  });
+
+  // User menu (<details data-usermenu>): close on outside click and Escape.
+  document.querySelectorAll('[data-usermenu]').forEach(function (menu) {
+    document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  });
+
+  // Toasts: leave after a few seconds; hovering or focusing one pauses it.
+  document.querySelectorAll('[data-toast]').forEach(function (toast) {
+    var remaining = toast.getAttribute('role') === 'alert' ? 10000 : 6000;
+    var started, timer;
+    var leave = function () {
+      clearTimeout(timer);
+      if (reduce) { toast.remove(); return; }
+      toast.classList.add('is-leaving');
+      toast.addEventListener('animationend', function () { toast.remove(); }, { once: true });
+      setTimeout(function () { toast.remove(); }, 400);
+    };
+    var run = function () { started = Date.now(); timer = setTimeout(leave, remaining); toast.classList.remove('is-paused'); };
+    var pause = function () { clearTimeout(timer); remaining -= Date.now() - started; toast.classList.add('is-paused'); };
+    toast.style.setProperty('--ms-toast-time', remaining + 'ms');
+    toast.classList.add('is-timing');
+    run();
+    toast.addEventListener('mouseenter', pause);
+    toast.addEventListener('mouseleave', run);
+    toast.addEventListener('focusin', pause);
+    toast.addEventListener('focusout', run);
+    var close = toast.querySelector('[data-toast-close]');
+    if (close) close.addEventListener('click', leave);
+  });
 
   // Stop double submits on any form marked data-once.
   document.querySelectorAll('form[data-once]').forEach(function (form) {

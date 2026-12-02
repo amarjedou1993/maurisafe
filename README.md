@@ -77,6 +77,12 @@ Create the **first** super admin on a server with `php artisan maurisafe:create-
 
 `App\Support\Audit::record('paper.viewed', $paper)` writes an `audit_logs` row with user, IP and user agent. Passwords and 2FA secrets are redacted. The model refuses updates and deletes. Super admins read it at `/admin/audit-log`.
 
+## Back office
+
+- **Dashboard** (`/admin`): sessions in the next 30 days, new registration requests and unread messages (with a 14-day trend), published courses, upcoming sessions with seats requested against capacity, the public inbox, recent activity (super admins see everyone, admins see their own), sign-in security and quick actions. The numbers read the real tables. Local demo requests: `php artisan db:seed --class=DemoInboxSeeder`.
+- **Keyboard:** `Ctrl K` (`⌘K` on Mac) or `/` opens "Search or jump to"; `G` then `D` dashboard, `G S` staff accounts, `G A` audit log; `?` lists every shortcut.
+- Confirmations after an action show as toasts (bottom corner, leave on their own). Audit entries show plain-language labels (`App\Support\AuditAction`); add new actions there.
+
 ## Design system
 
 `public/assets/css/maurisafe.css`: tokens (colour, type, space, radius) at the top, then components (`.ms-btn`, `.ms-field`, `.ms-card`, `.ms-table`, `.ms-alert`, `.ms-badge`, app shell, auth screens, public page pieces). Light corporate look (client brief, Dec 2026): white ground, deep teal ink `#0F2A2E` from the logo, safety orange `#F7941D` for actions (orange text uses `#C2410C` for contrast), Plus Jakarta Sans for Latin and Cairo for Arabic. The logo is vector: `public/assets/img/maurisafe-logo.svg` (use `maurisafe-logo-light.svg` on ink, `maurisafe-mark.svg` for the shield alone), from the client's official logo file. All layout uses logical properties, so Arabic (`dir="rtl"`) mirrors with no extra CSS. `public/assets/js/maurisafe.js` adds small enhancements switched on by `data-` attributes.

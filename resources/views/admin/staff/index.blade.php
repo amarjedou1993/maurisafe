@@ -2,12 +2,16 @@
 
 @section('title', __('Staff accounts'))
 
+@section('crumbs')
+    <li><span>{{ __('Settings') }}</span></li>
+    <li><span aria-current="page">{{ __('Staff accounts') }}</span></li>
+@endsection
+
 @section('content')
     <header class="ms-page__head">
-        <div class="ms-stack ms-stack--sm">
-            <span class="ms-eyebrow">{{ __('Settings') }}</span>
+        <div class="ms-stack ms-stack--xs">
             <h1 class="ms-page__title">{{ __('Staff accounts') }}</h1>
-            <p class="ms-muted">{{ __('Who can sign in to the back office and the reviewer portal, and what each person may do.') }}</p>
+            <p class="ms-page__lede">{{ __('Who can sign in to the back office and the reviewer portal, and what each person may do.') }}</p>
         </div>
         <a href="{{ route('admin.staff.create') }}" class="ms-btn ms-btn--primary">
             <x-icon name="user-plus" />{{ __('Add a staff member') }}

@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
         User::factory()->admin()->create(['name' => 'Office Admin', 'email' => 'admin@maurisafe.test']);
         User::factory()->reviewer()->create(['name' => 'External Reviewer', 'email' => 'reviewer@maurisafe.test']);
 
-        // Public site content: the real course catalogue plus demo dates.
-        $this->call([CourseCatalogSeeder::class, DemoSessionSeeder::class]);
+        // Public site content: the real course catalogue plus demo dates and demo inbox requests.
+        $this->call([CourseCatalogSeeder::class, DemoSessionSeeder::class, DemoInboxSeeder::class]);
     }
 }

@@ -2,11 +2,16 @@
 
 @section('title', __('Account security'))
 
+@section('crumbs')
+    <li><span>{{ __('Your account') }}</span></li>
+    <li><span aria-current="page">{{ __('Account security') }}</span></li>
+@endsection
+
 @section('content')
     <header class="ms-page__head">
-        <div class="ms-stack ms-stack--sm">
-            <span class="ms-eyebrow">{{ __('Your account') }}</span>
+        <div class="ms-stack ms-stack--xs">
             <h1 class="ms-page__title">{{ __('Account security') }}</h1>
+            <p class="ms-page__lede">{{ __('Your password, two-step sign-in and recovery codes.') }}</p>
         </div>
     </header>
 

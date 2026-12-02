@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\AuditAction;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,8 +28,8 @@ class AuditLogController extends Controller
 
         return view('admin.audit-log', [
             'logs' => $logs,
-            'actions' => AuditLog::query()->distinct()->orderBy('action')->pluck('action'),
-            'staff' => User::orderBy('name')->get(['id', 'name']),
+            'actions' => AuditAction::labels(AuditLog::query()->distinct()->pluck('action')),
+            'staff' => User::orderBy('name')->get(['id', 'name', 'role']),
             'filters' => $filters,
         ]);
     }

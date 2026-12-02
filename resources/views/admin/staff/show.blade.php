@@ -8,9 +8,13 @@
     $pending = $status === 'pending' && $member->last_login_at === null;
 @endphp
 
-@section('content')
-    <a href="{{ route('admin.staff.index') }}" class="ms-back"><x-icon name="arrow-left" class="ms-flip-rtl" />{{ __('Staff accounts') }}</a>
+@section('crumbs')
+    <li><span>{{ __('Settings') }}</span></li>
+    <li><a href="{{ route('admin.staff.index') }}">{{ __('Staff accounts') }}</a></li>
+    <li><span aria-current="page">{{ $member->name }}</span></li>
+@endsection
 
+@section('content')
     @include('admin.staff._access-link')
 
     @error('action')
@@ -36,9 +40,9 @@
 
     <div class="ms-cols ms-cols--even">
         {{-- Facts --}}
-        <section class="ms-card">
+        <section class="ms-card ms-card--flush">
             <div class="ms-card__head"><h2 class="ms-card__title">{{ __('Account') }}</h2></div>
-            <dl class="ms-dl">
+            <dl class="ms-dl ms-card__body">
                 <div><dt>{{ __('Role') }}</dt><dd>{{ $member->role->label() }}</dd></div>
                 <div><dt>{{ __('Language') }}</dt><dd>{{ $locales[$member->locale]['native'] ?? $member->locale }}</dd></div>
                 <div>
@@ -136,7 +140,7 @@
     <section class="ms-card ms-card--flush">
         <div class="ms-card__head">
             <h2 class="ms-card__title">{{ __('Recent activity') }}</h2>
-            <a href="{{ route('admin.audit-log', ['user' => $member->id]) }}" class="ms-small">{{ __('All their actions') }}</a>
+            <a href="{{ route('admin.audit-log', ['user' => $member->id]) }}" class="ms-link-arrow">{{ __('All their actions') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a>
         </div>
         @if ($activity->isEmpty())
             <div class="ms-empty"><span class="ms-empty__icon"><x-icon name="activity" /></span><h3>{{ __('Nothing yet') }}</h3></div>

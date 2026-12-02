@@ -2,10 +2,15 @@
 
 @section('title', __('Add a staff member'))
 
+@section('crumbs')
+    <li><span>{{ __('Settings') }}</span></li>
+    <li><a href="{{ route('admin.staff.index') }}">{{ __('Staff accounts') }}</a></li>
+    <li><span aria-current="page">{{ __('Add a staff member') }}</span></li>
+@endsection
+
 @section('content')
     <header class="ms-page__head">
         <div class="ms-stack ms-stack--sm">
-            <a href="{{ route('admin.staff.index') }}" class="ms-back"><x-icon name="arrow-left" class="ms-flip-rtl" />{{ __('Staff accounts') }}</a>
             <h1 class="ms-page__title">{{ __('Add a staff member') }}</h1>
         </div>
     </header>
