@@ -72,7 +72,7 @@ class ReservationController extends Controller
             'seats' => [Rule::requiredIf(! $private), 'nullable', 'integer', 'min:1', 'max:30'],
             'participants' => [Rule::requiredIf($private), 'nullable', 'integer', 'min:1', 'max:500'],
             'preferred_dates' => ['nullable', 'string', 'max:120'],
-            'training_language' => ['nullable', Rule::enum(TrainingLanguage::class)],
+            'training_language' => ['nullable', Rule::in(array_map(fn (TrainingLanguage $l) => $l->value, TrainingLanguage::offered()))],
             'location_preference' => ['nullable', Rule::in(['our_centre', 'client_site', 'online'])],
             'full_name' => ['required', 'string', 'max:120'],
             'email' => ['nullable', 'email:rfc', 'max:160'],

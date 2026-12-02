@@ -24,8 +24,7 @@
     <div class="ms-container">
         <div class="ms-overlap__panel ms-rise ms-delay-5">
             <div class="ms-stack ms-stack--xs">
-                <strong class="ms-h3 ms-accent-text">{{ __('Highfield') }}</strong>
-                <strong>{{ __('Approved Training Center') }}</strong>
+                <x-highfield-badge class="ms-highfield--panel" />
                 <span class="ms-small ms-muted">{{ __('Globally recognized qualifications') }}</span>
             </div>
             <div class="ms-stack ms-stack--xs">
@@ -34,9 +33,9 @@
                 <span class="ms-small ms-muted">{{ __('18+ years frontline industrial experience') }}</span>
             </div>
             <div class="ms-stack ms-stack--xs">
-                <strong class="ms-h3 ms-accent-text">{{ __('3 Languages') }}</strong>
-                <strong>{{ __('English · French · Arabic') }}</strong>
-                <span class="ms-small ms-muted">{{ __('Multilingual workforce alignment') }}</span>
+                <strong class="ms-h3 ms-accent-text">{{ __('2 Languages') }}</strong>
+                <strong>{{ __('Arabic · English') }}</strong>
+                <span class="ms-small ms-muted">{{ __('Bilingual delivery for local and international teams') }}</span>
             </div>
         </div>
     </div>
@@ -73,7 +72,7 @@
         <div class="ms-stats-band" data-reveal>
             <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">{{ __('years frontline industrial experience') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="{{ $highfieldCount }}">{{ $highfieldCount }}</span></span><span class="ms-stats-band__label">{{ __('Highfield accredited qualifications') }}</span></div>
-            <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
+            <div><span class="ms-stats-band__value"><span data-count="2">2</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">{{ __('high-risk sectors served') }}</span></div>
         </div>
     </div>

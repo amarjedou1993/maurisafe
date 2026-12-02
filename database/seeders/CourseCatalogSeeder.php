@@ -84,7 +84,7 @@ class CourseCatalogSeeder extends Seeder
                         'Identifying signs of serious illness or injury',
                     ],
                     'meta_title' => 'Basic First Aid, CPR & AED course in Nouakchott',
-                    'meta_description' => 'One-day Highfield accredited first aid, CPR and AED course in Nouakchott. Hands-on practice for workplace emergencies, taught in French, English or Arabic.',
+                    'meta_description' => 'One-day Highfield accredited first aid, CPR and AED course in Nouakchott. Hands-on practice for workplace emergencies, taught in Arabic or English.',
                 ],
                 'ar' => [
                     'title' => 'الإسعافات الأولية الأساسية والإنعاش القلبي الرئوي ومزيل الرجفان',
