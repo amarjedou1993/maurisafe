@@ -35,6 +35,7 @@ Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 | Page | English | Arabic |
 | --- | --- | --- |
 | Home | `/` | `/ar` |
+| About | `/about` | `/ar/about` |
 | Courses and dates | `/courses` | `/ar/courses` |
 | Course page | `/courses/{slug}` | `/ar/courses/{slug}` |
 | Reserve a seat (public seat or private team session) | `/reserve` | `/ar/reserve` |
@@ -44,7 +45,7 @@ Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 - Public pages show only published courses and public, scheduled, future sessions.
 - Forms store rows in `registrations` and `contact_messages` (no accounts are created). Spam: hidden honeypot field plus 5 posts a minute / 40 a day per IP. Set `MAURISAFE_NOTIFY_EMAIL` to also get each request by email (a mail failure never loses a request).
 - SEO: unique title and description per page, canonical, `hreflang` (en, ar, x-default), Open Graph, schema.org JSON-LD (EducationalOrganization, Course with CourseInstance dates, BreadcrumbList), `/sitemap.xml`, `public/robots.txt` (blocks staff areas). Old addresses `/basic-first-aid`, `/fire-safety` and `/inscription` redirect (301).
-- Course catalogue (six courses, EN + AR): `database/seeders/CourseCatalogSeeder.php`. Safe on the live server: `php artisan db:seed --class=CourseCatalogSeeder`. Demo dates (`DemoSessionSeeder`) are local only.
+- Course catalogue (five courses, EN + AR): `database/seeders/CourseCatalogSeeder.php`. Safe on the live server: `php artisan db:seed --class=CourseCatalogSeeder`. Demo dates (`DemoSessionSeeder`) are local only.
 - Photos: drop files into `public/assets/img/photos/` with the names listed in the README there; placeholders disappear on their own.
 
 ## Staff accounts and roles

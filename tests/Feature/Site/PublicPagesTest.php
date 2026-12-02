@@ -37,7 +37,7 @@ class PublicPagesTest extends TestCase
         $this->makeSession('basic-first-aid-cpr-aed');
 
         foreach (['', '/ar'] as $prefix) {
-            foreach (['/', '/courses', '/courses/basic-first-aid-cpr-aed', '/reserve', '/reserve?type=private_session', '/contact'] as $path) {
+            foreach (['/', '/about', '/courses', '/courses/basic-first-aid-cpr-aed', '/reserve', '/reserve?type=private_session', '/contact'] as $path) {
                 $url = rtrim($prefix.$path, '/') ?: '/';
                 $this->get($url)->assertOk();
             }
@@ -130,7 +130,8 @@ class PublicPagesTest extends TestCase
         $this->assertContains('http://localhost/ar', $locs);
         $this->assertContains('http://localhost/courses/basic-first-aid-cpr-aed', $locs);
         $this->assertContains('http://localhost/ar/courses/basic-first-aid-cpr-aed', $locs);
-        $this->assertCount(2 * (4 + 6), $locs);
+        $this->assertCount(2 * (5 + 5), $locs);
+        $this->assertContains('http://localhost/ar/about', $locs);
         foreach ($locs as $loc) {
             $this->assertStringNotContainsString('/login', $loc);
         }
@@ -188,8 +189,51 @@ class PublicPagesTest extends TestCase
 
         $this->seed(CourseCatalogSeeder::class);
 
-        $this->assertSame(6, Course::count());
+        $this->assertSame(5, Course::count());
         $this->assertSame('work-at-height', $session->fresh()->course->slug);
+    }
+
+    public function test_home_hero_and_about_use_the_clients_copy(): void
+    {
+        $this->get('/')
+            ->assertSee('International Health & <span class="ms-accent-text">Safety</span> Training in Mauritania.', false)
+            ->assertSee('Equip your workforce with globally recognized certifications.')
+            ->assertSee('About Maurisafe Training')
+            ->assertSee('Bilingual Delivery')
+            ->assertSee('href="http://localhost/about"', false);
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertSee('<h1', false)
+            ->assertSee('dedicated to developing competent workforces')
+            ->assertSee('Led by HSE practitioners with 18+ years of field experience')
+            ->assertSee('Accredited Standards')
+            ->assertSee('Practical, Field-Led Instruction')
+            ->assertSee('Flexible Formats')
+            ->assertSee('through live online sessions');
+
+        $this->get('/ar/about')->assertOk()->assertSee('أبرز ما يميزنا')->assertSee('تدريب بلغتين');
+    }
+
+    public function test_the_fire_safety_course_is_gone_everywhere(): void
+    {
+        $this->assertNull(Course::where('slug', 'basic-fire-safety-emergency-response')->first());
+
+        foreach (['/', '/courses', '/ar/courses', '/reserve?type=private_session', '/sitemap.xml'] as $url) {
+            $this->get($url)->assertDontSee('Fire Safety')->assertDontSee('basic-fire-safety-emergency-response');
+        }
+        $this->get('/courses/basic-fire-safety-emergency-response')->assertNotFound();
+    }
+
+    public function test_reseeding_removes_the_dropped_fire_course_from_an_existing_database(): void
+    {
+        Course::create(['slug' => 'basic-fire-safety-emergency-response', 'status' => CourseStatus::Published])
+            ->translations()->create(['locale' => 'en', 'title' => 'Basic Fire Safety & Emergency Response']);
+
+        $this->seed(CourseCatalogSeeder::class);
+
+        $this->get('/courses')->assertDontSee('Fire Safety');
+        $this->assertSoftDeleted('courses', ['slug' => 'basic-fire-safety-emergency-response']);
     }
 
     public function test_robots_txt_keeps_crawlers_out_of_staff_areas(): void
@@ -210,7 +254,7 @@ class PublicPagesTest extends TestCase
     public function test_old_site_addresses_redirect(): void
     {
         $this->get('/basic-first-aid')->assertRedirect('/courses/basic-first-aid-cpr-aed')->assertStatus(301);
-        $this->get('/fire-safety')->assertRedirect('/courses/basic-fire-safety-emergency-response');
+        $this->get('/fire-safety')->assertRedirect('/courses')->assertStatus(301);
         $this->get('/inscription')->assertRedirect('/reserve');
     }
 

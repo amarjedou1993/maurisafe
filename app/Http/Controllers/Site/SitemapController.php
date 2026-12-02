@@ -67,6 +67,7 @@ class SitemapController extends Controller
 
         $add('home', [], $latest, '1.0');
         $add('courses.index', [], $latest, '0.9');
+        $add('about', [], null, '0.7');
         foreach (Course::published()->ordered()->get() as $course) {
             $add('courses.show', ['course' => $course->slug], $course->updated_at?->toDateString(), '0.8');
         }

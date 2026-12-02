@@ -101,6 +101,7 @@
                                 <select class="ms-select" id="location_preference" name="location_preference">
                                     <option value="our_centre" @selected(old('location_preference') === 'our_centre')>{{ __('At our centre, Nouakchott') }}</option>
                                     <option value="client_site" @selected(old('location_preference') === 'client_site')>{{ __('On your site') }}</option>
+                                    <option value="online" @selected(old('location_preference') === 'online')>{{ __('Live online session') }}</option>
                                 </select>
                             </div>
                         </div>

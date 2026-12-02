@@ -11,18 +11,24 @@ use Illuminate\Database\Seeder;
  * The Maurisafe course catalogue in English and Arabic.
  *
  * Sources: the client's "Training Activities & Programs" PDF (course list,
- * accreditation), the old maurisafe.com course pages (first aid and fire
- * safety detail) and the client's official sheets for Work at Height and
+ * accreditation), the old maurisafe.com first aid page and the client's official sheets for Work at Height and
  * Working in Confined Spaces (2 Dec 2026). Texts marked DRAFT below were written for the new site and
  * should be checked by Maurisafe; they become editable in the phase 3 admin.
  *
- * Safe to run on the live server: it only creates or updates these six courses
+ * Safe to run on the live server: it only creates or updates these five courses, and removes retired ones
  * and never touches sessions or requests.  php artisan db:seed --class=CourseCatalogSeeder
  */
 class CourseCatalogSeeder extends Seeder
 {
+    /** Courses the client has dropped. Re-seeding removes them (soft delete, so old requests keep their link). */
+    private const RETIRED = [
+        'basic-fire-safety-emergency-response', // removed at the client's request, 2 Dec 2026
+    ];
+
     public function run(): void
     {
+        Course::whereIn('slug', self::RETIRED)->get()->each->delete();
+
         foreach ($this->courses() as $i => $data) {
             // A course whose address changed keeps its row (and its sessions and requests).
             foreach ($data['previous_slugs'] ?? [] as $old) {
@@ -101,43 +107,6 @@ class CourseCatalogSeeder extends Seeder
                     ],
                     'meta_title' => 'دورة الإسعافات الأولية والإنعاش القلبي الرئوي في نواكشوط',
                     'meta_description' => 'دورة إسعافات أولية وإنعاش قلبي رئوي واستخدام مزيل الرجفان ليوم واحد في نواكشوط، معتمدة من Highfield، مع تطبيق عملي لطوارئ مكان العمل.',
-                ],
-            ],
-
-            // From the old maurisafe.com/fire-safety page ("Fire Awareness Training").
-            [
-                'slug' => 'basic-fire-safety-emergency-response',
-                'category' => 'fire',
-                'accreditation' => Accreditation::Highfield,
-                'days' => 1,
-                'hours' => 6,
-                'en' => [
-                    'title' => 'Basic Fire Safety & Emergency Response',
-                    'summary' => 'Identify fire hazards, prevent workplace fires and respond safely in an emergency, including the correct use of firefighting equipment.',
-                    'overview' => "A one-day (6-hour) course on identifying fire hazards, preventing fires in the workplace and responding effectively in an emergency. It is designed for workers in all sectors.\n\nThe course stresses individual responsibility, safe behaviour and the correct use of firefighting equipment.",
-                    'target_audience' => 'Employees at any level, in any sector.',
-                    'objectives' => [
-                        'Identify common workplace fire hazards',
-                        'Apply preventive measures',
-                        'Demonstrate safe behaviour during a fire emergency',
-                        'Use firefighting equipment correctly in an emergency',
-                    ],
-                    'meta_title' => 'Fire safety and emergency response course in Nouakchott',
-                    'meta_description' => 'One-day fire safety course in Nouakchott: fire hazards, prevention, evacuation and safe use of extinguishers. For workers in every sector.',
-                ],
-                'ar' => [
-                    'title' => 'السلامة من الحرائق والاستجابة للطوارئ',
-                    'summary' => 'تحديد مخاطر الحريق، والوقاية من حرائق مكان العمل، والاستجابة بأمان في حالات الطوارئ، بما في ذلك الاستخدام الصحيح لمعدات الإطفاء.',
-                    'overview' => "دورة ليوم واحد (6 ساعات) حول تحديد مخاطر الحريق، والوقاية من الحرائق في مكان العمل، والاستجابة الفعالة في حالات الطوارئ. وهي موجهة للعاملين في جميع القطاعات.\n\nتركز الدورة على المسؤولية الفردية والسلوك الآمن والاستخدام الصحيح لمعدات مكافحة الحريق.",
-                    'target_audience' => 'الموظفون على جميع المستويات وفي جميع القطاعات.',
-                    'objectives' => [
-                        'تحديد مخاطر الحريق الشائعة في مكان العمل',
-                        'تطبيق التدابير الوقائية',
-                        'إظهار السلوك الآمن أثناء حالات الحريق',
-                        'استخدام معدات مكافحة الحريق بشكل صحيح عند الطوارئ',
-                    ],
-                    'meta_title' => 'دورة السلامة من الحرائق والاستجابة للطوارئ في نواكشوط',
-                    'meta_description' => 'دورة ليوم واحد في نواكشوط عن مخاطر الحريق والوقاية والإخلاء والاستخدام الآمن لطفايات الحريق، للعاملين في كل القطاعات.',
                 ],
             ],
 

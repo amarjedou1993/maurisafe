@@ -28,7 +28,6 @@ class DemoSessionSeeder extends Seeder
             ['basic-first-aid-cpr-aed', 12, 1, TrainingLanguage::French],
             ['health-and-safety-awareness', 15, 1, TrainingLanguage::English],
             ['risk-assessment-permit-to-work', 19, 2, TrainingLanguage::French],
-            ['basic-fire-safety-emergency-response', 26, 1, TrainingLanguage::Arabic],
             ['work-at-height', 33, 1, TrainingLanguage::Arabic],
             ['basic-first-aid-cpr-aed', 40, 1, TrainingLanguage::English],
             ['working-in-confined-spaces', 47, 1, TrainingLanguage::English],
