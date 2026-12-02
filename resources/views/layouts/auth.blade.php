@@ -5,7 +5,7 @@
 @section('body')
 <div class="ms-auth">
     <aside class="ms-auth__panel" aria-hidden="true">
-        @include('partials.brand')
+        @include('partials.brand', ['light' => true])
         <div class="ms-stack ms-stack--lg">
             <span class="ms-eyebrow">{{ __('Staff area') }}</span>
             <p class="ms-display ms-auth__headline">{!! __('Safety <span class="ms-accent-text">starts</span> here') !!}</p>

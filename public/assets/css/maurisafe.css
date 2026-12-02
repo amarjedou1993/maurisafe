@@ -997,7 +997,7 @@ p, dd, dl { margin: 0; }
 .ms-logo { display: inline-flex; align-items: center; }
 .ms-logo img { block-size: 44px; inline-size: auto; }
 .ms-logo--sm img { block-size: 36px; }
-.ms-footer .ms-logo, .ms-auth__panel .ms-logo { align-self: flex-start; background: #FFFFFF; border-radius: var(--ms-radius-md); padding: var(--ms-space-2) var(--ms-space-3); }
+.ms-auth__panel .ms-logo { align-self: flex-start; }
 
 /* Section grounds */
 .ms-section--alt { background: var(--ms-surface-2); }
