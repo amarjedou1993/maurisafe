@@ -136,6 +136,30 @@ class PublicPagesTest extends TestCase
         }
     }
 
+    public function test_sitemap_is_valid_xml_with_hreflang_links(): void
+    {
+        $content = $this->get('/sitemap.xml')->getContent();
+
+        $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $content);
+        $xml = simplexml_load_string($content);
+        $this->assertNotFalse($xml);
+        $xml->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $xml->registerXPathNamespace('xhtml', 'http://www.w3.org/1999/xhtml');
+        $links = $xml->xpath('//s:url[s:loc="http://localhost/ar/courses/basic-first-aid-cpr-aed"]/xhtml:link');
+        $this->assertSame(['en', 'ar', 'x-default'], array_map(fn ($l) => (string) $l['hreflang'], $links));
+    }
+
+    /** "<?xml" in a template is read as PHP code where short_open_tag is on (XAMPP, some hosts). */
+    public function test_no_view_contains_a_php_short_open_tag(): void
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if ($file->isFile()) {
+                $this->assertDoesNotMatchRegularExpression('/<\?(?!php|=)/', file_get_contents($file->getPathname()), $file->getPathname());
+            }
+        }
+    }
+
     public function test_robots_txt_keeps_crawlers_out_of_staff_areas(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));
