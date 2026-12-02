@@ -2,10 +2,16 @@
 
 @section('title', __('Edit :name', ['name' => $member->name]))
 
+@section('crumbs')
+    <li><span>{{ __('Settings') }}</span></li>
+    <li><a href="{{ route('admin.staff.index') }}">{{ __('Staff accounts') }}</a></li>
+    <li><a href="{{ route('admin.staff.show', $member) }}">{{ $member->name }}</a></li>
+    <li><span aria-current="page">{{ __('Edit details') }}</span></li>
+@endsection
+
 @section('content')
     <header class="ms-page__head">
         <div class="ms-stack ms-stack--sm">
-            <a href="{{ route('admin.staff.show', $member) }}" class="ms-back"><x-icon name="arrow-left" class="ms-flip-rtl" />{{ $member->name }}</a>
             <h1 class="ms-page__title">{{ __('Edit details') }}</h1>
         </div>
     </header>
