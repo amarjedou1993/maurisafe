@@ -9,10 +9,38 @@ use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
+use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\CourseController;
+use App\Http\Controllers\Site\HomeController;
+use App\Http\Controllers\Site\ReservationController;
+use App\Http\Controllers\Site\SitemapController;
 use Illuminate\Support\Facades\Route;
 
-// Public site: a holding page until phase 2.
-Route::view('/', 'home')->name('home');
+// ── Public site ─────────────────────────────────────────────
+// Every page exists once per language: English at the root, Arabic under /ar.
+// Route names: site.en.courses.show, site.ar.courses.show... Use localized_route().
+foreach (config('maurisafe.locales') as $code => $locale) {
+    Route::prefix($locale['prefix'])
+        ->name("site.{$code}.")
+        ->middleware("site.locale:{$code}")
+        ->group(function () {
+            Route::get('/', HomeController::class)->name('home');
+            Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+            Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
+            Route::get('/reserve', [ReservationController::class, 'create'])->name('reserve');
+            Route::post('/reserve', [ReservationController::class, 'store'])->middleware('throttle:public-forms')->name('reserve.store');
+            Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+            Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:public-forms')->name('contact.store');
+        });
+}
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Old maurisafe.com addresses, kept alive for links and search results.
+Route::permanentRedirect('/basic-first-aid', '/courses/basic-first-aid-cpr-aed');
+Route::permanentRedirect('/fire-safety', '/courses/basic-fire-safety-emergency-response');
+Route::permanentRedirect('/inscription', '/reserve');
+
 Route::get('/lang/{locale}', LocaleController::class)->name('locale');
 
 // Design system reference, never on the live site.

@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\SessionStatus;
+use App\Enums\TrainingLanguage;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * One dated run of a course.
+ *
+ * @property Carbon $starts_on
+ * @property Carbon|null $ends_on
+ * @property SessionStatus $status
+ * @property TrainingLanguage $language
+ */
+class CourseSession extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'course_id', 'reference', 'starts_on', 'ends_on', 'start_time', 'delivery_mode', 'language', 'location',
+        'city', 'fee_amount', 'currency', 'capacity', 'instructor_name', 'status', 'is_public', 'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_on' => 'date',
+            'ends_on' => 'date',
+            'status' => SessionStatus::class,
+            'language' => TrainingLanguage::class,
+            'is_public' => 'boolean',
+            'fee_amount' => 'decimal:2',
+        ];
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    /** Public, still scheduled, not started yet, and its course is published. */
+    public function scopePublicUpcoming(Builder $query): void
+    {
+        $query->where('is_public', true)
+            ->where('status', SessionStatus::Scheduled)
+            ->whereDate('starts_on', '>=', today())
+            ->whereHas('course', fn (Builder $q) => $q->published());
+    }
+
+    /** "14 Dec 2026", "17–18 Dec 2026", "30 Dec 2026 – 2 Jan 2027", in the current language. */
+    public function dateLabel(): string
+    {
+        $start = $this->starts_on->locale(app()->getLocale());
+        $end = $this->ends_on?->locale(app()->getLocale());
+
+        if ($end === null || $end->isSameDay($start)) {
+            return $start->translatedFormat('j M Y');
+        }
+        if ($end->isSameMonth($start)) {
+            return $start->translatedFormat('j').'–'.$end->translatedFormat('j M Y');
+        }
+        if ($end->isSameYear($start)) {
+            return $start->translatedFormat('j M').' – '.$end->translatedFormat('j M Y');
+        }
+
+        return $start->translatedFormat('j M Y').' – '.$end->translatedFormat('j M Y');
+    }
+
+    public function placeLabel(): string
+    {
+        return $this->city ?: __('Nouakchott');
+    }
+
+    public function feeLabel(): ?string
+    {
+        if ($this->fee_amount === null) {
+            return null;
+        }
+
+        $amount = rtrim(rtrim(number_format((float) $this->fee_amount, 2, '.', ','), '0'), '.');
+
+        return $amount.' '.__($this->currency);
+    }
+}

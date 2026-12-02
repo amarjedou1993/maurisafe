@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Local development only. Creates one account per role, all with the
+ * Local development only. Creates the course catalogue with demo dates, and one account per role, all with the
  * password "password" and no two-factor yet (each is asked to set it up
  * on first sign-in). On the live server, create the first super admin with
  * `php artisan maurisafe:create-staff` instead.
@@ -24,5 +24,8 @@ class DatabaseSeeder extends Seeder
         User::factory()->superAdmin()->create(['name' => 'Super Admin', 'email' => 'super@maurisafe.test']);
         User::factory()->admin()->create(['name' => 'Office Admin', 'email' => 'admin@maurisafe.test']);
         User::factory()->reviewer()->create(['name' => 'External Reviewer', 'email' => 'reviewer@maurisafe.test']);
+
+        // Public site content: the real course catalogue plus demo dates.
+        $this->call([CourseCatalogSeeder::class, DemoSessionSeeder::class]);
     }
 }

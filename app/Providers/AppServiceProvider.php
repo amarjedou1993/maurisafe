@@ -6,6 +6,7 @@ use App\Enums\StaffRole;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('ip:'.$request->ip()),
         ]);
 
+        // Public forms (reserve a seat, contact): stop floods from one address.
+        RateLimiter::for('public-forms', fn (Request $request) => [
+            Limit::perMinute(5)->by('ip:'.$request->ip()),
+            Limit::perDay(40)->by('day:'.$request->ip()),
+        ]);
+
         Gate::define('view-audit-log', fn (User $user) => $user->role === StaffRole::SuperAdmin);
 
         View::composer('*', function ($view) {
@@ -38,6 +45,21 @@ class AppServiceProvider extends ServiceProvider
             $view->with('locales', $locales)
                 ->with('currentLocale', $current)
                 ->with('dir', $locales[$current]['dir'] ?? 'ltr');
+        });
+
+        // Public pages: the same page in every language, for the language switch and hreflang.
+        View::composer('layouts.site', function ($view) {
+            $route = request()->route();
+            $alternates = [];
+            if ($route && preg_match('/^site\.[a-z]{2}\.(.+)$/', (string) $route->getName(), $m)) {
+                $params = collect($route->parameters())
+                    ->map(fn ($value) => $value instanceof Model ? $value->getRouteKey() : $value)
+                    ->all();
+                foreach (array_keys(config('maurisafe.locales')) as $code) {
+                    $alternates[$code] = localized_route($m[1], $params, $code);
+                }
+            }
+            $view->with('alternates', $alternates);
         });
     }
 }

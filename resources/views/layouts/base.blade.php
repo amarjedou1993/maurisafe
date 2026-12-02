@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0F2A2E">
     @hasSection('noindex')<meta name="robots" content="noindex, nofollow">@endif
-    <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
+    <title>@hasSection('title')@yield('title') · @endif{{ __('Maurisafe') }}</title>
     <link rel="icon" href="{{ versioned_asset('assets/favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

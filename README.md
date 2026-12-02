@@ -8,8 +8,8 @@ The rebuilt maurisafe.com: public site, back office and reviewer portal for Maur
 
 ## Build phases
 
-1. **Foundation** (this code): schema, staff sign-in with mandatory two-factor and lockout, roles, audit log, design system.
-2. Public site (home, courses, registration and contact forms, EN/AR).
+1. **Foundation** (done): schema, staff sign-in with mandatory two-factor and lockout, roles, audit log, design system.
+2. **Public site** (done): home, courses, course pages, "Reserve a seat" and contact forms, English and Arabic, SEO.
 3. Courses and sessions admin, registrations inbox, staff accounts screen.
 4. Trainees, results and exam papers.
 5. Reviewer portal.
@@ -26,9 +26,26 @@ php artisan migrate --seed      # demo staff, password "password"
 php artisan serve
 ```
 
-Then open http://localhost:8000/login. Seeded accounts: `super@maurisafe.test`, `admin@maurisafe.test`, `reviewer@maurisafe.test`. Each is asked to set up two-factor at first sign-in. The design system reference is at http://localhost:8000/styleguide (never served in production).
+Then open http://localhost:8000 (English) or http://localhost:8000/ar (Arabic). Staff sign-in is at http://localhost:8000/login. Seeded accounts: `super@maurisafe.test`, `admin@maurisafe.test`, `reviewer@maurisafe.test`. Each is asked to set up two-factor at first sign-in. The design system reference is at http://localhost:8000/styleguide (never served in production).
 
 Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
+
+## Public site
+
+| Page | English | Arabic |
+| --- | --- | --- |
+| Home | `/` | `/ar` |
+| Courses and dates | `/courses` | `/ar/courses` |
+| Course page | `/courses/{slug}` | `/ar/courses/{slug}` |
+| Reserve a seat (public seat or private team session) | `/reserve` | `/ar/reserve` |
+| Contact | `/contact` | `/ar/contact` |
+
+- The URL decides the language, so each page has one address per language (good for Google). Use `localized_route('courses.show', [...])` in code; routes are named `site.en.*` and `site.ar.*`.
+- Public pages show only published courses and public, scheduled, future sessions.
+- Forms store rows in `registrations` and `contact_messages` (no accounts are created). Spam: hidden honeypot field plus 5 posts a minute / 40 a day per IP. Set `MAURISAFE_NOTIFY_EMAIL` to also get each request by email (a mail failure never loses a request).
+- SEO: unique title and description per page, canonical, `hreflang` (en, ar, x-default), Open Graph, schema.org JSON-LD (EducationalOrganization, Course with CourseInstance dates, BreadcrumbList), `/sitemap.xml`, `public/robots.txt` (blocks staff areas). Old addresses `/basic-first-aid`, `/fire-safety` and `/inscription` redirect (301).
+- Course catalogue (six courses, EN + AR): `database/seeders/CourseCatalogSeeder.php`. Safe on the live server: `php artisan db:seed --class=CourseCatalogSeeder`. Demo dates (`DemoSessionSeeder`) are local only.
+- Photos: drop files into `public/assets/img/photos/` with the names listed in the README there; placeholders disappear on their own.
 
 ## Staff accounts and roles
 
