@@ -58,7 +58,11 @@ Trainees never log in. Every account is staff (`App\Enums\StaffRole`):
 | admin | yes | no | no |
 | reviewer | no | yes | no |
 
-Create the first super admin on a server with `php artisan maurisafe:create-staff`.
+Create the **first** super admin on a server with `php artisan maurisafe:create-staff`. Everyone after that is added in the back office under **Settings > Staff accounts** (`/admin/staff`, super admins only):
+
+- Add a person (name, email, role, language). They get an email with a private link, valid 7 days, to choose their own password; the link is also shown once on screen in case the email does not arrive. Then they set up two-step sign-in.
+- Change role, disable / enable, reset password (old one stops working, new link sent), reset two-step sign-in (lost phone), unlock a locked account.
+- Accounts are never deleted, only disabled. You cannot demote or disable yourself, nor the last active super admin. Every action is in the audit log.
 
 ## Sign-in security
 

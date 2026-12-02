@@ -16,7 +16,7 @@ use function Laravel\Prompts\text;
 
 /**
  * Creates a staff account from the command line. Used once on the live
- * server to make the first super admin; later accounts get a screen in the back office.
+ * server to make the first super admin; later accounts are added under Back office > Staff accounts.
  */
 class CreateStaff extends Command
 {

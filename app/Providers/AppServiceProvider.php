@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -38,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         Gate::define('view-audit-log', fn (User $user) => $user->role === StaffRole::SuperAdmin);
+        Gate::define('manage-staff', fn (User $user) => $user->role === StaffRole::SuperAdmin);
+
+        // {member} in /admin/staff/{member} is a staff account.
+        Route::model('member', User::class);
 
         View::composer('*', function ($view) {
             $locales = config('maurisafe.locales');
