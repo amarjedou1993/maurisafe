@@ -7,6 +7,39 @@
 (function () {
   'use strict';
 
+  // Lets CSS know enhancements are running (the public menu collapses only then).
+  document.documentElement.classList.add('ms-js');
+
+  // Public site menu on small screens: <button data-menu-toggle aria-controls="site-nav">
+  var siteHeader = document.querySelector('[data-site-header]');
+  var menuButton = document.querySelector('[data-menu-toggle]');
+  if (siteHeader && menuButton) {
+    var setMenu = function (open) {
+      if (open) siteHeader.setAttribute('data-menu-open', '');
+      else siteHeader.removeAttribute('data-menu-open');
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.querySelectorAll('[data-icon]').forEach(function (icon) {
+        icon.toggleAttribute('hidden', icon.getAttribute('data-icon') !== (open ? 'close' : 'open')); // SVG has no .hidden property
+      });
+    };
+    menuButton.addEventListener('click', function () { setMenu(!siteHeader.hasAttribute('data-menu-open')); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && siteHeader.hasAttribute('data-menu-open')) { setMenu(false); menuButton.focus(); }
+    });
+    // Close after following an in-page link (e.g. /#about).
+    siteHeader.querySelectorAll('.ms-site-nav a').forEach(function (a) {
+      a.addEventListener('click', function () { setMenu(false); });
+    });
+  }
+
+  // Move focus to a confirmation panel so screen readers announce it: <div data-autofocus tabindex="-1">
+  var autofocus = document.querySelector('[data-autofocus]');
+  if (autofocus) autofocus.focus({ preventScroll: true });
+
+  // Forms with errors: focus the first invalid field.
+  var invalid = document.querySelector('form [aria-invalid="true"]');
+  if (invalid) invalid.focus();
+
   // Show / hide password: <button data-toggle-password="input-id">
   document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
     var input = document.getElementById(button.getAttribute('data-toggle-password'));
@@ -17,7 +50,7 @@
       button.setAttribute('aria-pressed', String(show));
       button.setAttribute('aria-label', show ? button.dataset.labelHide : button.dataset.labelShow);
       button.querySelectorAll('[data-icon]').forEach(function (icon) {
-        icon.hidden = icon.getAttribute('data-icon') !== (show ? 'hide' : 'show');
+        icon.toggleAttribute('hidden', icon.getAttribute('data-icon') !== (show ? 'hide' : 'show')); // SVG has no .hidden property
       });
     });
   });

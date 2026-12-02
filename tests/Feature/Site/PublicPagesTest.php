@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature\Site;
+
+use App\Enums\CourseStatus;
+use App\Enums\SessionStatus;
+use App\Models\Course;
+use App\Models\CourseSession;
+use Database\Seeders\CourseCatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(CourseCatalogSeeder::class);
+    }
+
+    private function makeSession(string $slug, array $attributes = []): CourseSession
+    {
+        return CourseSession::create($attributes + [
+            'course_id' => Course::where('slug', $slug)->value('id'),
+            'starts_on' => today()->addDays(10),
+            'language' => 'fr',
+            'city' => 'Nouakchott',
+            'status' => SessionStatus::Scheduled,
+            'is_public' => true,
+        ]);
+    }
+
+    public function test_every_public_page_loads_in_english_and_arabic(): void
+    {
+        $this->makeSession('basic-first-aid-cpr-aed');
+
+        foreach (['', '/ar'] as $prefix) {
+            foreach (['/', '/courses', '/courses/basic-first-aid-cpr-aed', '/reserve', '/reserve?type=private_session', '/contact'] as $path) {
+                $url = rtrim($prefix.$path, '/') ?: '/';
+                $this->get($url)->assertOk();
+            }
+        }
+    }
+
+    public function test_arabic_pages_are_right_to_left_with_arabic_text(): void
+    {
+        $this->get('/ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('موريسيف')
+            ->assertSee('الدورات العامة القادمة في نواكشوط');
+
+        $this->get('/ar/courses/basic-first-aid-cpr-aed')
+            ->assertSee('الإسعافات الأولية الأساسية والإنعاش القلبي الرئوي ومزيل الرجفان');
+    }
+
+    public function test_the_url_decides_the_language_not_the_session(): void
+    {
+        $this->get('/ar')->assertSee('dir="rtl"', false);
+        $this->get('/')->assertSee('<html lang="en" dir="ltr">', false);
+    }
+
+    public function test_pages_carry_seo_tags(): void
+    {
+        $this->get('/courses/basic-first-aid-cpr-aed')
+            ->assertSee('<title>Basic First Aid, CPR &amp; AED course in Nouakchott · Maurisafe</title>', false)
+            ->assertSee('<meta name="description"', false)
+            ->assertSee('<link rel="canonical" href="http://localhost/courses/basic-first-aid-cpr-aed">', false)
+            ->assertSee('hreflang="ar" href="http://localhost/ar/courses/basic-first-aid-cpr-aed"', false)
+            ->assertSee('hreflang="x-default" href="http://localhost/courses/basic-first-aid-cpr-aed"', false)
+            ->assertSee('"@type":"Course"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertDontSee('name="robots"', false);
+
+        $this->get('/ar/courses/basic-first-aid-cpr-aed')
+            ->assertSee('<link rel="canonical" href="http://localhost/ar/courses/basic-first-aid-cpr-aed">', false);
+    }
+
+    public function test_home_lists_upcoming_public_sessions_only(): void
+    {
+        $this->makeSession('basic-first-aid-cpr-aed', ['starts_on' => today()->addDays(5)]);
+        $this->makeSession('health-and-safety-awareness', ['starts_on' => today()->subDay()]);              // past
+        $this->makeSession('working-at-height-fall-protection', ['is_public' => false]);                       // private
+        $this->makeSession('confined-space-entry-standby-awareness', ['status' => SessionStatus::Cancelled]); // cancelled
+
+        $response = $this->get('/');
+        $table = substr($response->getContent(), strpos($response->getContent(), 'id="upcoming"'), 8000);
+        $table = substr($table, 0, strpos($table, '</table>'));
+
+        $this->assertStringContainsString('Basic First Aid, CPR &amp; AED', $table);
+        $this->assertStringNotContainsString('Health and Safety Awareness', $table);
+        $this->assertStringNotContainsString('Working at Height', $table);
+        $this->assertStringNotContainsString('Confined Space', $table);
+    }
+
+    public function test_draft_and_archived_courses_are_hidden(): void
+    {
+        $course = Course::where('slug', 'risk-assessment-permit-to-work')->first();
+        $this->makeSession('risk-assessment-permit-to-work');
+
+        foreach ([CourseStatus::Draft, CourseStatus::Archived] as $status) {
+            $course->update(['status' => $status]);
+            $this->get('/courses/risk-assessment-permit-to-work')->assertNotFound();
+            $this->get('/courses')->assertDontSee('Permit-to-Work');
+            $this->get('/')->assertDontSee('Permit-to-Work');
+            $this->get('/sitemap.xml')->assertDontSee('risk-assessment-permit-to-work');
+        }
+
+        $course->update(['status' => CourseStatus::Published, 'published_at' => now()->addWeek()]);
+        $this->get('/courses/risk-assessment-permit-to-work')->assertNotFound();
+    }
+
+    public function test_empty_calendar_offers_a_private_session(): void
+    {
+        $this->get('/')->assertOk()->assertSee('New public dates are being scheduled');
+        $this->get('/reserve')->assertOk()->assertSee('No public dates are open right now.');
+    }
+
+    public function test_sitemap_lists_every_page_in_both_languages(): void
+    {
+        $response = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+
+        $xml = simplexml_load_string($response->getContent());
+        $this->assertNotFalse($xml);
+        $locs = array_map('strval', $xml->xpath('//*[local-name()="loc"]'));
+
+        $this->assertContains('http://localhost', $locs);
+        $this->assertContains('http://localhost/ar', $locs);
+        $this->assertContains('http://localhost/courses/basic-first-aid-cpr-aed', $locs);
+        $this->assertContains('http://localhost/ar/courses/basic-first-aid-cpr-aed', $locs);
+        $this->assertCount(2 * (4 + 6), $locs);
+        foreach ($locs as $loc) {
+            $this->assertStringNotContainsString('/login', $loc);
+        }
+    }
+
+    public function test_robots_txt_keeps_crawlers_out_of_staff_areas(): void
+    {
+        $robots = file_get_contents(public_path('robots.txt'));
+
+        foreach (['/login', '/admin', '/review'] as $path) {
+            $this->assertStringContainsString("Disallow: {$path}", $robots);
+        }
+        $this->assertStringContainsString('Sitemap: https://maurisafe.com/sitemap.xml', $robots);
+    }
+
+    public function test_staff_pages_are_noindex(): void
+    {
+        $this->get('/login')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    }
+
+    public function test_old_site_addresses_redirect(): void
+    {
+        $this->get('/basic-first-aid')->assertRedirect('/courses/basic-first-aid-cpr-aed')->assertStatus(301);
+        $this->get('/fire-safety')->assertRedirect('/courses/basic-fire-safety-emergency-response');
+        $this->get('/inscription')->assertRedirect('/reserve');
+    }
+
+    public function test_language_switch_links_to_the_same_page(): void
+    {
+        $this->get('/courses/basic-first-aid-cpr-aed')
+            ->assertSee('href="http://localhost/ar/courses/basic-first-aid-cpr-aed" lang="ar" hreflang="ar"', false);
+    }
+
+    public function test_unknown_pages_get_a_friendly_404(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()->assertSee('Page not found');
+    }
+}

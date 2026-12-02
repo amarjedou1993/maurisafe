@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureStaffArea;
 use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SiteLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff.active' => EnsureActiveStaff::class,
             'staff.area' => EnsureStaffArea::class,
             'two-factor' => EnsureTwoFactorEnabled::class,
+            'site.locale' => SiteLocale::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

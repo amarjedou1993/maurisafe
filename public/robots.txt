@@ -1,2 +1,13 @@
+# maurisafe.com
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /admin
+Disallow: /review
+Disallow: /account
+Disallow: /two-factor
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /lang/
+Disallow: /styleguide
+
+Sitemap: https://maurisafe.com/sitemap.xml
