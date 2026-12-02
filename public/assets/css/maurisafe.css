@@ -72,7 +72,7 @@
   --ms-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --ms-display-stretch: 100%;
   --ms-display-case: none;
-  --ms-display-tracking: -0.02em;
+  --ms-display-tracking: -0.03em;
   --ms-display-weight: 800;
 
   --ms-text-xs: 0.8125rem;   /* 13 */
@@ -83,7 +83,7 @@
   --ms-h4: 1.25rem;
   --ms-h3: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
   --ms-h2: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
-  --ms-h1: clamp(2.5rem, 1.7rem + 3vw, 4rem);
+  --ms-h1: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
 
   /* Space (4px grid) */
   --ms-space-1: 0.25rem;
@@ -116,6 +116,7 @@
 
   --ms-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ms-fast: 160ms;
+  --ms-slow: 800ms;
 
   /* Brand rule: the short orange bar used above headings and under panels.
      (Was hazard tape in the dark theme; the token name is kept so markup still works.) */
@@ -1060,6 +1061,102 @@ p, dd, dl { margin: 0; }
 .ms-swatch--danger .ms-swatch__chip { background: var(--ms-danger); }
 .ms-swatch--info .ms-swatch__chip { background: var(--ms-info); }
 
+/* 13b. Motion -------------------------------------------------------------
+   Calm, purposeful movement: things rise into place, cards lift, numbers count.
+   Scroll reveals only hide content once maurisafe.js has added .ms-motion to
+   <html>, and it never does under prefers-reduced-motion, so nothing is ever
+   stuck invisible. Section 15 switches every animation off for reduced motion. */
+@keyframes ms-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes ms-kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes ms-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ms-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* On load: hero copy rises in sequence */
+.ms-rise { animation: ms-rise 0.9s var(--ms-ease) both; }
+.ms-delay-1 { animation-delay: 0.1s; transition-delay: 0.1s; }
+.ms-delay-2 { animation-delay: 0.22s; transition-delay: 0.22s; }
+.ms-delay-3 { animation-delay: 0.34s; transition-delay: 0.34s; }
+.ms-delay-4 { animation-delay: 0.46s; transition-delay: 0.46s; }
+.ms-delay-5 { animation-delay: 0.6s; transition-delay: 0.6s; }
+
+/* Photo heroes drift slowly into frame */
+.ms-hero--photo .ms-hero__media { animation: ms-kenburns 14s ease-out both; }
+
+/* Slide progress: <span class="ms-hero__progress"><i></i></span> */
+.ms-hero__progress { position: relative; display: inline-block; inline-size: 64px; block-size: 2px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+.ms-hero__progress > i { position: absolute; inset: 0; background: var(--ms-accent); transform-origin: left; animation: ms-fill 6s linear infinite; }
+:root[dir="rtl"] .ms-hero__progress > i { transform-origin: right; }
+
+/* On scroll: [data-reveal] rises in when it enters the viewport */
+.ms-motion [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity var(--ms-slow) var(--ms-ease), transform var(--ms-slow) var(--ms-ease); }
+.ms-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Eyebrow draws a short leading line */
+.ms-eyebrow { gap: var(--ms-space-3); }
+.ms-eyebrow::before { content: ""; inline-size: 28px; block-size: 2px; background: currentColor; transform-origin: left; animation: ms-draw 0.8s 0.2s var(--ms-ease) both; }
+:root[dir="rtl"] .ms-eyebrow::before { transform-origin: right; }
+
+/* Buttons lift; primary gets a soft glow and a sheen; arrows nudge forward */
+.ms-btn { position: relative; overflow: hidden; }
+.ms-btn:hover { transform: translateY(-2px); }
+.ms-btn--primary { box-shadow: 0 8px 20px -8px rgba(247, 148, 29, 0.7); }
+.ms-btn--primary:hover { box-shadow: 0 14px 28px -10px rgba(247, 148, 29, 0.8); }
+.ms-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -60%;
+  inline-size: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  transition: inset-inline-start 0.6s var(--ms-ease);
+  pointer-events: none;
+}
+.ms-btn--primary:hover::after { inset-inline-start: 130%; }
+.ms-btn__arrow, .ms-card__arrow { transition: transform 0.25s var(--ms-ease); }
+.ms-btn:hover .ms-btn__arrow, .ms-card--interactive:hover .ms-card__arrow { transform: translateX(4px); }
+:root[dir="rtl"] .ms-btn:hover .ms-btn__arrow, :root[dir="rtl"] .ms-card--interactive:hover .ms-card__arrow { transform: scaleX(-1) translateX(4px); }
+
+/* Header nav: underline sweeps in */
+.ms-navlink { position: relative; padding-block: 6px; color: var(--ms-text); font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+.ms-navlink:hover { color: var(--ms-text); }
+.ms-navlink::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 2px; background: var(--ms-accent); transform: scaleX(0); transform-origin: right; transition: transform 0.35s var(--ms-ease); }
+.ms-navlink:hover::after, .ms-navlink[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+.ms-header { transition: box-shadow 0.3s var(--ms-ease); }
+.ms-header.is-scrolled { box-shadow: 0 10px 30px -18px rgba(15, 42, 46, 0.35); }
+
+/* Interactive cards: orange top bar sweeps across, image zooms */
+.ms-card--interactive { position: relative; overflow: hidden; }
+.ms-card--interactive::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 3px; background: var(--ms-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ms-ease); z-index: 1; }
+:root[dir="rtl"] .ms-card--interactive::before { transform-origin: right; }
+.ms-card--interactive:hover { transform: translateY(-6px); border-color: transparent; box-shadow: 0 24px 48px -20px rgba(15, 42, 46, 0.25); }
+.ms-card--interactive:hover::before { transform: scaleX(1); }
+.ms-zoom { overflow: hidden; }
+.ms-zoom > img, .ms-zoom > .ms-zoom__inner { inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 1.2s var(--ms-ease); }
+.ms-card--interactive:hover .ms-zoom > *, .ms-tile:hover .ms-zoom > * { transform: scale(1.08); }
+
+/* Photo tiles (sectors) */
+.ms-tile { position: relative; overflow: hidden; border-radius: var(--ms-radius-lg); background: var(--ms-ink-2); color: var(--ms-on-ink); min-block-size: 280px; display: flex; align-items: flex-end; }
+.ms-tile .ms-zoom { position: absolute; inset: 0; }
+.ms-tile__label { position: relative; inline-size: 100%; padding: var(--ms-space-5); font-weight: 700; font-size: var(--ms-text-lg); background: linear-gradient(0deg, rgba(15, 42, 46, 0.95), rgba(15, 42, 46, 0)); transition: transform 0.4s var(--ms-ease); }
+.ms-tile:hover .ms-tile__label { transform: translateY(-6px); }
+
+/* Public table rows: warm highlight with an orange edge */
+.ms-table--roomy tbody tr:hover { background: #FFF7ED; box-shadow: inset 3px 0 0 var(--ms-accent); }
+:root[dir="rtl"] .ms-table--roomy tbody tr:hover { box-shadow: inset -3px 0 0 var(--ms-accent); }
+
+.ms-card--interactive, .ms-card--interactive:hover { color: var(--ms-text); text-decoration: none; }
+.ms-stack > .ms-badge { align-self: flex-start; }
+.ms-hero--photo .ms-accent-text, .ms-section--ink .ms-accent-text { color: var(--ms-accent); }
+
+/* Photo placeholder until real images arrive; card body padding for flush cards */
+.ms-placeholder { block-size: 190px; background: #DCE4E6; }
+.ms-placeholder--ink { block-size: 100%; background: var(--ms-ink-2); }
+.ms-card__body { padding: var(--ms-card-pad, clamp(1.25rem, 0.9rem + 1.5vw, 2rem)); }
+
+/* Count-up numbers keep their width while counting */
+[data-count] { font-variant-numeric: tabular-nums; }
+
 /* 14. Utilities ------------------------------------------------------------ */
 .ms-visually-hidden {
   position: absolute !important;
@@ -1101,6 +1198,7 @@ p, dd, dl { margin: 0; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .ms-btn:hover, .ms-card--interactive:hover { transform: none; }
 }
 
 @media print {

@@ -21,7 +21,7 @@
             <h1 class="ms-display ms-h1">{!! __('Lead with <span class="ms-accent-text">safety</span> excellence') !!}</h1>
             <p class="ms-lead">{{ __('Empowering Mauritania with world-class safety training. Our new website is on its way.') }}</p>
             <div class="ms-cluster">
-                <a href="mailto:contact@maurisafe.com" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('Ask about a course') }} <x-icon name="arrow-right" class="ms-flip-rtl" /></a>
+                <a href="mailto:contact@maurisafe.com" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('Ask about a course') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
                 <a href="tel:+22246029522" class="ms-btn ms-btn--outline ms-btn--lg ms-ltr">+222 46 02 95 22</a>
             </div>
         </div>

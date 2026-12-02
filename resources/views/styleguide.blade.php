@@ -158,19 +158,20 @@
     <div class="ms-hero__media" aria-hidden="true"></div>
     <div class="ms-hero__scrim" aria-hidden="true"></div>
     <div class="ms-container ms-section ms-stack ms-stack--lg">
-        <span class="ms-eyebrow">Maurisafe Training · Nouakchott, Mauritania</span>
-        <h1 class="ms-display ms-h1">Occupational Health &amp; Safety Excellence</h1>
-        <p class="ms-lead">Certified HSE training and consultancy for high-risk industries across Mauritania.</p>
-        <div class="ms-cluster">
-            <a href="#sg-courses" class="ms-btn ms-btn--primary">View upcoming courses</a>
+        <span class="ms-eyebrow ms-rise ms-delay-1">Maurisafe Training · Nouakchott, Mauritania</span>
+        <h1 class="ms-display ms-h1 ms-rise ms-delay-2">Occupational Health &amp; <span class="ms-accent-text">Safety</span> Excellence</h1>
+        <p class="ms-lead ms-rise ms-delay-3">Certified HSE training and consultancy for high-risk industries across Mauritania.</p>
+        <div class="ms-cluster ms-rise ms-delay-4">
+            <a href="#sg-courses" class="ms-btn ms-btn--primary">View upcoming courses <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
             <a href="#sg-courses" class="ms-btn ms-btn--outline-light">Request a private session</a>
         </div>
+        <div class="ms-cluster ms-rise ms-delay-5" aria-hidden="true"><span class="ms-hero__progress"><i></i></span></div>
     </div>
 </section>
 
 <div class="ms-overlap">
     <div class="ms-container">
-        <div class="ms-overlap__panel">
+        <div class="ms-overlap__panel ms-rise ms-delay-5">
             <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">Highfield</strong><strong>Approved Training Center</strong><span class="ms-small ms-muted">Globally recognized qualifications</span></div>
             <div class="ms-stack ms-stack--xs"><strong class="ms-h3">IOSH &amp; NEBOSH</strong><strong>Level 6 Diploma Leadership</strong><span class="ms-small ms-muted">18+ years frontline industrial experience</span></div>
             <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">3 Languages</strong><strong>English · French · Arabic</strong><span class="ms-small ms-muted">Multilingual workforce alignment</span></div>
@@ -180,11 +181,11 @@
 
 <section class="ms-section" id="sg-courses">
     <div class="ms-container ms-stack ms-stack--lg">
-        <div class="ms-stack">
+        <div class="ms-stack" data-reveal>
             <span class="ms-eyebrow">Public courses</span>
             <h2 class="ms-display ms-h2">Upcoming Public Courses in Nouakchott</h2>
         </div>
-        <div class="ms-table-card">
+        <div class="ms-table-card" data-reveal>
             <table class="ms-table ms-table--roomy">
                 <thead><tr><th>Course title</th><th>Accreditation</th><th>Next date</th><th>Language</th><th>Duration</th><th class="ms-visually-hidden">Action</th></tr></thead>
                 <tbody>
@@ -197,11 +198,40 @@
 </section>
 
 <section class="ms-section ms-section--ink">
-    <div class="ms-container ms-stats-band">
-        <div><span class="ms-stats-band__value">18+</span><span class="ms-stats-band__label">years frontline industrial experience</span></div>
-        <div><span class="ms-stats-band__value">5</span><span class="ms-stats-band__label">Highfield accredited qualifications</span></div>
-        <div><span class="ms-stats-band__value">3</span><span class="ms-stats-band__label">training languages</span></div>
-        <div><span class="ms-stats-band__value">4</span><span class="ms-stats-band__label">high-risk sectors served</span></div>
+    <div class="ms-container ms-stats-band" data-reveal>
+        <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">years frontline industrial experience</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="5">5</span></span><span class="ms-stats-band__label">Highfield accredited qualifications</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">training languages</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">high-risk sectors served</span></div>
+    </div>
+</section>
+
+<section class="ms-section ms-section--alt">
+    <div class="ms-container ms-stack ms-stack--lg">
+        <div class="ms-stack" data-reveal>
+            <span class="ms-eyebrow">Training programs</span>
+            <h2 class="ms-display ms-h2">Hover the cards and tiles</h2>
+        </div>
+        <div class="ms-grid">
+            @foreach (['Working at Height & Fall Protection', 'Confined Space Entry & Standby Awareness', 'Basic Fire Safety & Emergency Response'] as $program)
+                <a href="#" class="ms-card ms-card--flush ms-card--interactive ms-stack" data-reveal>
+                    <div class="ms-zoom ms-placeholder"><div class="ms-zoom__inner ms-placeholder"></div></div>
+                    <div class="ms-stack ms-stack--sm ms-card__body">
+                        <span class="ms-badge ms-badge--accent">Highfield Accredited</span>
+                        <strong class="ms-h4">{{ $program }}</strong>
+                        <span class="ms-accent-text ms-small ms-cluster">Learn more <x-icon name="arrow-right" class="ms-card__arrow ms-flip-rtl" /></span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+        <div class="ms-grid">
+            @foreach (['Mining & Quarrying', 'Oil, Gas & Energy', 'Construction & Infrastructure', 'Manufacturing, Logistics & Port Operations'] as $sector)
+                <div class="ms-tile" data-reveal>
+                    <div class="ms-zoom"><div class="ms-zoom__inner ms-placeholder ms-placeholder--ink"></div></div>
+                    <span class="ms-tile__label">{{ $sector }}</span>
+                </div>
+            @endforeach
+        </div>
     </div>
 </section>
 

@@ -92,6 +92,56 @@
     });
   }
 
+  // ---- Motion (skipped entirely when the visitor prefers reduced motion) ----
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Header gains a shadow once the page scrolls.
+  var header = document.querySelector('.ms-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    // Scroll reveals: <div data-reveal>. CSS only hides them once .ms-motion is set.
+    document.documentElement.classList.add('ms-motion');
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        revealer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+    document.querySelectorAll('[data-reveal]').forEach(function (el) { revealer.observe(el); });
+
+    // Count-up: <span data-count="18">18</span>. The real number is in the HTML;
+    // this only animates from 0 the first time it scrolls into view.
+    var counter = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        counter.unobserve(entry.target);
+        var el = entry.target;
+        var to = parseInt(el.getAttribute('data-count'), 10);
+        if (isNaN(to)) return;
+        var from = to >= 1000 ? to - 25 : 0;
+        var start = null;
+        var duration = 1600;
+        var step = function (now) {
+          if (start === null) start = now;
+          var p = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = String(Math.round(from + (to - from) * eased));
+          if (p < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-count]').forEach(function (el) { counter.observe(el); });
+  } else {
+    document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('is-in'); });
+  }
+
   // Stop double submits on any form marked data-once.
   document.querySelectorAll('form[data-once]').forEach(function (form) {
     form.addEventListener('submit', function () {
