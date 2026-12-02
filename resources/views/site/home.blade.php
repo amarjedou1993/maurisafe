@@ -8,7 +8,8 @@
 <section class="ms-hero ms-hero--photo ms-hero--home">
     <x-photo name="hero-home" class="ms-hero__media" :eager="true" icon="hard-hat" />
     <div class="ms-hero__scrim" aria-hidden="true"></div>
-    <div class="ms-container ms-section ms-stack ms-stack--lg">
+    <div class="ms-container ms-section ms-hero__grid">
+      <div class="ms-stack ms-stack--lg ms-hero__copy">
         <span class="ms-eyebrow ms-rise ms-delay-1">{{ __('Maurisafe Training · Nouakchott, Mauritania') }}</span>
         <h1 class="ms-display ms-h1 ms-hero__title ms-rise ms-delay-2">{!! __('International Health & <span class="ms-accent-text">Safety</span> Training in Mauritania.') !!}</h1>
         <p class="ms-lead ms-rise ms-delay-3">{{ __('Equip your workforce with globally recognized certifications. Practical, compliance-driven Occupational Health, Safety, and Environment (HSE) training delivered in Nouakchott or on-site at your operational facility.') }}</p>
@@ -16,6 +17,33 @@
             <a href="#upcoming" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('View upcoming courses') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
             <a href="{{ localized_route('reserve', ['type' => 'private_session']) }}" class="ms-btn ms-btn--outline-light ms-btn--lg">{{ __('Request a private session') }}</a>
         </div>
+      </div>
+      @if ($sessions->isNotEmpty())
+        {{-- Next sessions at a glance (desktop) --}}
+        <aside class="ms-hero__aside ms-rise ms-delay-4" aria-label="{{ __('Next public courses') }}">
+            <div class="ms-next">
+                <div class="ms-next__head">
+                    <span class="ms-next__live" aria-hidden="true"></span>
+                    <span>{{ __('Next public courses') }}</span>
+                </div>
+                <ul class="ms-next__list">
+                    @foreach ($sessions->take(3) as $session)
+                        <li>
+                            <a href="{{ localized_route('reserve', ['session' => $session->id]) }}" class="ms-next__item">
+                                @include('site.partials.date-chip', ['date' => $session->starts_on])
+                                <span class="ms-next__text">
+                                    <strong>{{ $session->course->title() }}</strong>
+                                    <span>{{ $session->language->label() }} · {{ $session->course->durationLabel() }}</span>
+                                </span>
+                                <x-icon name="arrow-right" class="ms-next__arrow ms-flip-rtl" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <a href="{{ localized_route('courses.index') }}#calendar" class="ms-next__all">{{ __('Full calendar') }} <x-icon name="arrow-right" class="ms-flip-rtl" /></a>
+            </div>
+        </aside>
+      @endif
     </div>
 </section>
 
@@ -28,12 +56,14 @@
                 <span class="ms-small ms-muted">{{ __('Globally recognized qualifications') }}</span>
             </div>
             <div class="ms-stack ms-stack--xs">
+                <span class="ms-overlap__icon" aria-hidden="true"><x-icon name="award" /></span>
                 <strong class="ms-h3">{{ __('IOSH & NEBOSH') }}</strong>
                 <strong>{{ __('Level 6 Diploma Leadership') }}</strong>
                 <span class="ms-small ms-muted">{{ __('18+ years frontline industrial experience') }}</span>
             </div>
             <div class="ms-stack ms-stack--xs">
-                <strong class="ms-h3 ms-accent-text">{{ __('2 Languages') }}</strong>
+                <span class="ms-overlap__icon" aria-hidden="true"><x-icon name="languages" /></span>
+                <strong class="ms-h3">{{ __('2 Languages') }}</strong>
                 <strong>{{ __('Arabic · English') }}</strong>
                 <span class="ms-small ms-muted">{{ __('Bilingual delivery for local and international teams') }}</span>
             </div>
@@ -93,15 +123,7 @@
             @foreach ($courses as $course)
                 @include('site.partials.course-card')
             @endforeach
-            <div class="ms-card ms-card--ink ms-stack ms-advisory-card" data-reveal>
-                <span class="ms-eyebrow">{{ __('Corporate HSE advisory') }}</span>
-                <h3 class="ms-h3">{{ __('Custom programs for your site') }}</h3>
-                <ul class="ms-ticks">
-                    <li><x-icon name="check" />{{ __('Site-specific safety inductions and toolbox talk campaigns') }}</li>
-                    <li><x-icon name="check" />{{ __('Bespoke corporate training packages designed around client Safe Work Procedures (SWPs) and PPE matrices') }}</li>
-                </ul>
-                <a href="{{ localized_route('reserve', ['type' => 'private_session']) }}" class="ms-btn ms-btn--primary ms-mt-auto">{{ __('Request a private session') }}</a>
-            </div>
+            @include('site.partials.advisory-card')
         </div>
     </div>
 </section>
@@ -134,6 +156,10 @@
         <div class="ms-split__media" data-reveal>
             <x-photo name="consultancy" class="ms-split__photo" icon="clipboard" />
             <span class="ms-split__accent" aria-hidden="true"></span>
+            <div class="ms-float-card" aria-hidden="true">
+                <span class="ms-float-card__icon"><x-icon name="check-circle" /></span>
+                <span><strong>{{ __('HSE Plans Preparation') }}</strong><span>{{ __('Risk Assessments') }} · {{ __('Site Inspections') }}</span></span>
+            </div>
         </div>
     </div>
 </section>

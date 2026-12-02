@@ -127,7 +127,7 @@
                                 <span class="ms-badge">{{ $session->language->label() }}</span>
                                 <span class="ms-muted ms-small"><x-icon name="map-pin" />{{ $session->placeLabel() }}</span>
                             </div>
-                            <a href="{{ localized_route('reserve', ['session' => $session->id]) }}" class="ms-btn ms-btn--primary ms-btn--sm">
+                            <a href="{{ localized_route('reserve', ['session' => $session->id]) }}" class="ms-btn ms-btn--reserve ms-btn--sm">
                                 {{ __('Reserve seat') }}<span class="ms-visually-hidden">: {{ $session->dateLabel() }}</span>
                             </a>
                         </div>

@@ -40,6 +40,7 @@
             @foreach ($courses as $course)
                 @include('site.partials.course-card')
             @endforeach
+            @include('site.partials.advisory-card')
         </div>
     </div>
 </section>
