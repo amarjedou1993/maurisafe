@@ -44,7 +44,7 @@
 <div class="ms-app" data-app>
     <aside class="ms-sidebar" id="sidebar" aria-label="{{ __('Main menu') }}">
         <div class="ms-cluster ms-sidebar__brand">
-            @include('partials.brand', ['href' => route($user->homeRoute()), 'small' => true])
+            @include('partials.brand', ['logoHref' => route($user->homeRoute()), 'small' => true])
         </div>
 
         <nav class="ms-stack ms-stack--lg" aria-label="{{ __('Sections') }}">
@@ -100,7 +100,7 @@
 
     <div class="ms-main">
         <header class="ms-topbar">
-            @include('partials.brand', ['href' => route($user->homeRoute()), 'small' => true])
+            @include('partials.brand', ['logoHref' => route($user->homeRoute()), 'small' => true])
             <button type="button" class="ms-btn ms-btn--outline ms-btn--icon ms-btn--sm" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="{{ __('Open menu') }}">
                 <x-icon name="menu" />
             </button>
