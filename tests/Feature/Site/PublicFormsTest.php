@@ -27,7 +27,7 @@ class PublicFormsTest extends TestCase
         $this->session = CourseSession::create([
             'course_id' => Course::where('slug', 'basic-first-aid-cpr-aed')->value('id'),
             'starts_on' => today()->addDays(10),
-            'language' => 'fr',
+            'language' => 'en',
             'status' => SessionStatus::Scheduled,
             'is_public' => true,
         ]);
@@ -62,7 +62,7 @@ class PublicFormsTest extends TestCase
         $this->assertSame($this->session->id, $r->course_session_id);
         $this->assertSame($this->session->course_id, $r->course_id);
         $this->assertSame(2, $r->participants);
-        $this->assertSame('fr', $r->training_language);
+        $this->assertSame('en', $r->training_language);
         $this->assertSame('en', $r->locale);
         $this->assertSame('new', $r->status);
 
@@ -103,6 +103,21 @@ class PublicFormsTest extends TestCase
         $this->assertSame('online', Registration::sole()->location_preference);
     }
 
+    public function test_training_is_offered_in_arabic_and_english_only(): void
+    {
+        $this->get('/reserve')
+            ->assertSee('<option value="ar"', false)
+            ->assertSee('<option value="en" selected', false)
+            ->assertDontSee('<option value="fr"', false);
+
+        $this->get('/ar/reserve')->assertSee('<option value="ar" selected', false);
+
+        $this->post('/reserve', [
+            'request_type' => 'private_session', 'participants' => 8, 'training_language' => 'fr',
+            'full_name' => 'Team Lead', 'phone' => '46000000',
+        ])->assertSessionHasErrors('training_language');
+    }
+
     public function test_a_private_request_can_be_for_a_custom_program(): void
     {
         $this->post('/reserve', [
@@ -120,11 +135,11 @@ class PublicFormsTest extends TestCase
 
         $past = CourseSession::create([
             'course_id' => $this->session->course_id, 'starts_on' => today()->subDays(3),
-            'language' => 'fr', 'status' => SessionStatus::Scheduled, 'is_public' => true,
+            'language' => 'en', 'status' => SessionStatus::Scheduled, 'is_public' => true,
         ]);
         $hidden = CourseSession::create([
             'course_id' => $this->session->course_id, 'starts_on' => today()->addDays(3),
-            'language' => 'fr', 'status' => SessionStatus::Scheduled, 'is_public' => false,
+            'language' => 'en', 'status' => SessionStatus::Scheduled, 'is_public' => false,
         ]);
 
         foreach ([$past, $hidden] as $session) {

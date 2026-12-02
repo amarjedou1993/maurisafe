@@ -174,7 +174,7 @@
         <div class="ms-overlap__panel ms-rise ms-delay-5">
             <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">Highfield</strong><strong>Approved Training Center</strong><span class="ms-small ms-muted">Globally recognized qualifications</span></div>
             <div class="ms-stack ms-stack--xs"><strong class="ms-h3">IOSH &amp; NEBOSH</strong><strong>Level 6 Diploma Leadership</strong><span class="ms-small ms-muted">18+ years frontline industrial experience</span></div>
-            <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">3 Languages</strong><strong>English · French · Arabic</strong><span class="ms-small ms-muted">Multilingual workforce alignment</span></div>
+            <div class="ms-stack ms-stack--xs"><strong class="ms-h3 ms-accent-text">2 Languages</strong><strong>Arabic · English</strong><span class="ms-small ms-muted">Bilingual delivery for local and international teams</span></div>
         </div>
     </div>
 </div>
@@ -189,8 +189,8 @@
             <table class="ms-table ms-table--roomy">
                 <thead><tr><th>Course title</th><th>Accreditation</th><th>Next date</th><th>Language</th><th>Duration</th><th class="ms-visually-hidden">Action</th></tr></thead>
                 <tbody>
-                    <tr><td><strong>Basic First Aid, CPR &amp; AED</strong></td><td><span class="ms-badge ms-badge--accent">Highfield Accredited</span></td><td class="ms-table__nowrap">14 Dec 2026</td><td><span class="ms-badge">French</span></td><td>1 Day</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
-                    <tr><td><strong>Risk Assessment &amp; Permit-to-Work (PTW) Mastery</strong></td><td><span class="ms-badge">Maurisafe Accredited</span></td><td class="ms-table__nowrap">21–22 Dec 2026</td><td><span class="ms-badge">French</span></td><td>2 Days</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
+                    <tr><td><strong>Basic First Aid, CPR &amp; AED</strong></td><td><span class="ms-badge ms-badge--accent">Highfield Accredited</span></td><td class="ms-table__nowrap">14 Dec 2026</td><td><span class="ms-badge">English</span></td><td>1 Day</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
+                    <tr><td><strong>Risk Assessment &amp; Permit-to-Work (PTW) Mastery</strong></td><td><span class="ms-badge">Maurisafe Accredited</span></td><td class="ms-table__nowrap">21–22 Dec 2026</td><td><span class="ms-badge">English</span></td><td>2 Days</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
                 </tbody>
             </table>
         </div>
@@ -201,7 +201,7 @@
     <div class="ms-container ms-stats-band" data-reveal>
         <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">years frontline industrial experience</span></div>
         <div><span class="ms-stats-band__value"><span data-count="5">5</span></span><span class="ms-stats-band__label">Highfield accredited qualifications</span></div>
-        <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">training languages</span></div>
+        <div><span class="ms-stats-band__value"><span data-count="2">2</span></span><span class="ms-stats-band__label">training languages</span></div>
         <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">high-risk sectors served</span></div>
     </div>
 </section>

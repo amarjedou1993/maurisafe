@@ -50,7 +50,7 @@
                 @if ($t->certification)
                     <div><dt>{{ __('Certification') }}</dt><dd>{{ $t->certification }}</dd></div>
                 @endif
-                <div><dt>{{ __('Languages') }}</dt><dd>{{ __('English · French · Arabic') }}</dd></div>
+                <div><dt>{{ __('Languages') }}</dt><dd>{{ __('Arabic · English') }}</dd></div>
             @endif
         </dl>
     </div>

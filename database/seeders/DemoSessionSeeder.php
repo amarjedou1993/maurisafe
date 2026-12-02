@@ -25,9 +25,9 @@ class DemoSessionSeeder extends Seeder
 
         $plan = [
             // slug, starts in N days, length in days, language
-            ['basic-first-aid-cpr-aed', 12, 1, TrainingLanguage::French],
+            ['basic-first-aid-cpr-aed', 12, 1, TrainingLanguage::Arabic],
             ['health-and-safety-awareness', 15, 1, TrainingLanguage::English],
-            ['risk-assessment-permit-to-work', 19, 2, TrainingLanguage::French],
+            ['risk-assessment-permit-to-work', 19, 2, TrainingLanguage::Arabic],
             ['work-at-height', 33, 1, TrainingLanguage::Arabic],
             ['basic-first-aid-cpr-aed', 40, 1, TrainingLanguage::English],
             ['working-in-confined-spaces', 47, 1, TrainingLanguage::English],

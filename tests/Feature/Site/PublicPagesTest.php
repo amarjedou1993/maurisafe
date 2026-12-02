@@ -25,7 +25,7 @@ class PublicPagesTest extends TestCase
         return CourseSession::create($attributes + [
             'course_id' => Course::where('slug', $slug)->value('id'),
             'starts_on' => today()->addDays(10),
-            'language' => 'fr',
+            'language' => 'en',
             'city' => 'Nouakchott',
             'status' => SessionStatus::Scheduled,
             'is_public' => true,
@@ -200,6 +200,9 @@ class PublicPagesTest extends TestCase
             ->assertSee('Equip your workforce with globally recognized certifications.')
             ->assertSee('About Maurisafe Training')
             ->assertSee('Bilingual Delivery')
+            ->assertSee('2 Languages')
+            ->assertSee('Arabic · English')
+            ->assertDontSee('French')
             ->assertSee('href="http://localhost/about"', false);
 
         $this->get('/about')

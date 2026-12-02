@@ -91,8 +91,8 @@
                             <div class="ms-field">
                                 <label class="ms-label" for="training_language">{{ __('Training language') }}</label>
                                 <select class="ms-select" id="training_language" name="training_language">
-                                    @foreach (\App\Enums\TrainingLanguage::cases() as $lang)
-                                        <option value="{{ $lang->value }}" @selected(old('training_language', 'fr') === $lang->value)>{{ $lang->label() }}</option>
+                                    @foreach (\App\Enums\TrainingLanguage::offered() as $lang)
+                                        <option value="{{ $lang->value }}" @selected(old('training_language', app()->getLocale() === 'ar' ? 'ar' : 'en') === $lang->value)>{{ $lang->label() }}</option>
                                     @endforeach
                                 </select>
                             </div>
