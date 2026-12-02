@@ -189,7 +189,7 @@
             <table class="ms-table ms-table--roomy">
                 <thead><tr><th>Course title</th><th>Accreditation</th><th>Next date</th><th>Language</th><th>Duration</th><th class="ms-visually-hidden">Action</th></tr></thead>
                 <tbody>
-                    <tr><td><strong>International Award in Emergency First Aid at Work</strong></td><td><span class="ms-badge ms-badge--accent">Highfield Accredited</span></td><td class="ms-table__nowrap">14 Dec 2026</td><td><span class="ms-badge">French</span></td><td>1 Day</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
+                    <tr><td><strong>Basic First Aid, CPR &amp; AED</strong></td><td><span class="ms-badge ms-badge--accent">Highfield Accredited</span></td><td class="ms-table__nowrap">14 Dec 2026</td><td><span class="ms-badge">French</span></td><td>1 Day</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
                     <tr><td><strong>Risk Assessment &amp; Permit-to-Work (PTW) Mastery</strong></td><td><span class="ms-badge">Maurisafe Accredited</span></td><td class="ms-table__nowrap">21–22 Dec 2026</td><td><span class="ms-badge">French</span></td><td>2 Days</td><td><a href="#" class="ms-btn ms-btn--primary ms-btn--sm">Reserve Seat</a></td></tr>
                 </tbody>
             </table>
