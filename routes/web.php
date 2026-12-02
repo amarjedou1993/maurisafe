@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Account\SecurityController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\Auth\TwoFactorSetupController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
+use Illuminate\Support\Facades\Route;
+
+// Public site: a holding page until phase 2.
+Route::view('/', 'home')->name('home');
+Route::get('/lang/{locale}', LocaleController::class)->name('locale');
+
+// Design system reference, never on the live site.
+if (! app()->isProduction()) {
+    Route::view('/styleguide', 'styleguide')->name('styleguide');
+}
+
+// ── Staff sign-in ───────────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:staff-login');
+
+    Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:staff-login');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:staff-login')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:staff-login')->name('password.update');
+});
+
+// ── Signed-in staff ─────────────────────────────────────────
+Route::middleware(['auth', 'staff.active'])->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // Reachable before two-factor is set up.
+    Route::get('/two-factor/setup', [TwoFactorSetupController::class, 'show'])->name('two-factor.setup');
+    Route::post('/two-factor/setup', [TwoFactorSetupController::class, 'store'])->middleware('throttle:staff-login');
+    Route::get('/two-factor/recovery-codes', [TwoFactorSetupController::class, 'recoveryCodes'])->name('two-factor.recovery-codes');
+
+    Route::middleware('two-factor')->group(function () {
+        Route::get('/account/security', [SecurityController::class, 'show'])->name('account.security');
+        Route::put('/account/password', [SecurityController::class, 'updatePassword'])->name('account.password');
+        Route::post('/account/recovery-codes', [SecurityController::class, 'regenerateRecoveryCodes'])->name('account.recovery-codes');
+
+        // Back office: super admins and admins.
+        Route::prefix('admin')->name('admin.')->middleware('staff.area:admin')->group(function () {
+            Route::get('/', AdminDashboard::class)->name('dashboard');
+            Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:view-audit-log')->name('audit-log');
+        });
+
+        // Reviewer portal: reviewers (and super admins, to check what reviewers see).
+        Route::prefix('review')->name('review.')->middleware('staff.area:review')->group(function () {
+            Route::get('/', ReviewDashboard::class)->name('dashboard');
+        });
+    });
+});
