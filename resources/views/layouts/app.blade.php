@@ -34,7 +34,7 @@
 
     if (! $inReview && $user->can('view-audit-log')) {
         $nav[__('Settings')] = [
-            [__('Staff accounts'), null, 'users', 3],
+            [__('Staff accounts'), 'admin.staff.index', 'shield', null],
             [__('Audit log'), 'admin.audit-log', 'activity', null],
         ];
     }
@@ -53,7 +53,7 @@
                     <p class="ms-sidebar__heading">{{ $heading }}</p>
                     @foreach ($items as [$label, $routeName, $icon, $phase])
                         @if ($routeName)
-                            <a href="{{ route($routeName) }}" class="ms-nav-link" @if (request()->routeIs($routeName)) aria-current="page" @endif>
+                            <a href="{{ route($routeName) }}" class="ms-nav-link" @if (request()->routeIs($routeName) || (str_ends_with($routeName, '.index') && request()->routeIs(Str::beforeLast($routeName, '.').'.*'))) aria-current="page" @endif>
                                 <x-icon :name="$icon" />{{ $label }}
                             </a>
                         @else

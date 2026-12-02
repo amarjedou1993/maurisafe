@@ -3,6 +3,7 @@
 @section('title', __('Two-step check'))
 
 @section('content')
+    @include('partials.flash')
     <header class="ms-stack ms-stack--sm">
         <span class="ms-stat__icon"><x-icon name="phone" /></span>
         <h1 class="ms-auth__title">{{ __('Two-step check') }}</h1>
