@@ -188,6 +188,29 @@ class PublicPagesTest extends TestCase
             ->assertSee('href="http://localhost/ar/courses/basic-first-aid-cpr-aed" lang="ar" hreflang="ar"', false);
     }
 
+    public function test_logo_links_to_home_in_the_current_language(): void
+    {
+        $pages = ['/' => 'site.en.home', '/courses' => 'site.en.home', '/ar' => 'site.ar.home', '/ar/courses' => 'site.ar.home'];
+        foreach ($pages as $url => $home) {
+            $html = $this->get($url)->assertOk()->getContent();
+            preg_match_all('/<a href="([^"]*)" class="ms-logo/', $html, $m);
+            $this->assertCount(2, $m[1], "header and footer logos on {$url}");
+            foreach ($m[1] as $href) {
+                $this->assertSame(route($home), $href, "logo link on {$url}");
+            }
+        }
+    }
+
+    public function test_logo_image_has_no_fixed_width_or_height(): void
+    {
+        $html = $this->get('/')->getContent();
+        preg_match_all('/<img src="[^"]*maurisafe-logo[^"]*"[^>]*>/', $html, $m);
+        $this->assertNotEmpty($m[0]);
+        foreach ($m[0] as $img) {
+            $this->assertDoesNotMatchRegularExpression('/\s(width|height)=/', $img);
+        }
+    }
+
     public function test_unknown_pages_get_a_friendly_404(): void
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee('Page not found');
