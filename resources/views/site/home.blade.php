@@ -24,8 +24,7 @@
     <div class="ms-container">
         <div class="ms-overlap__panel ms-rise ms-delay-5">
             <div class="ms-stack ms-stack--xs">
-                <strong class="ms-h3 ms-accent-text">{{ __('Highfield') }}</strong>
-                <strong>{{ __('Approved Training Center') }}</strong>
+                <x-highfield-badge class="ms-highfield--panel" />
                 <span class="ms-small ms-muted">{{ __('Globally recognized qualifications') }}</span>
             </div>
             <div class="ms-stack ms-stack--xs">

@@ -294,4 +294,27 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee('Page not found');
     }
+
+    public function test_the_official_highfield_badge_is_shown_where_accreditation_is(): void
+    {
+        $dark = 'assets/img/highfield-approved-centre-768.png';
+        $light = 'assets/img/highfield-approved-centre-light-768.png';
+
+        $this->get('/')->assertSee($dark, false)->assertSee($light, false)->assertSee('width="1536" height="397"', false);
+        $this->get('/about')->assertSee($dark, false);
+        $this->get('/ar/about')->assertSee('alt="مركز معتمد من Highfield"', false);
+
+        $highfield = Course::where('accreditation', 'highfield')->firstOrFail();
+        $own = Course::where('accreditation', 'maurisafe')->firstOrFail();
+        $this->get($highfield->url())->assertSee('ms-highfield--hero', false);
+        $this->get($own->url())->assertDontSee('ms-highfield--hero', false);
+
+        foreach (['highfield-approved-centre', 'highfield-approved-centre-light'] as $name) {
+            foreach (['.png' => 1536, '-768.png' => 768] as $suffix => $width) {
+                [$w, $h] = getimagesize(public_path("assets/img/{$name}{$suffix}"));
+                $this->assertSame($width, $w);
+                $this->assertEqualsWithDelta(1536 / 397, $w / $h, 0.01);
+            }
+        }
+    }
 }

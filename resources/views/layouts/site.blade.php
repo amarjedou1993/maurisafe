@@ -97,7 +97,7 @@
             <div class="ms-stack">
                 @include('partials.brand', ['light' => true])
                 <p>{{ __('Empowering safer workplaces through world-class training.') }}</p>
-                <span class="ms-site-footer__accr"><x-icon name="shield" />{{ __('Highfield Approved Training Center') }}</span>
+                <x-highfield-badge :light="true" class="ms-highfield--footer" />
             </div>
             <nav class="ms-stack ms-stack--sm" aria-label="{{ __('Training') }}">
                 <span class="ms-site-footer__title">{{ __('Training') }}</span>

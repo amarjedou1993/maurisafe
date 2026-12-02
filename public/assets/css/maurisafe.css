@@ -1464,8 +1464,6 @@ h3.ms-tile__label { color: var(--ms-on-ink); line-height: 1.3; }
 @media (max-width: 900px) { .ms-site-footer__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); } }
 .ms-site-footer__grid nav a, .ms-site-footer__grid > div > a, .ms-site-footer__grid > div > span { padding-block: 2px; }
 .ms-site-footer__title { color: var(--ms-on-ink); font-weight: 700; font-size: var(--ms-text-md); }
-.ms-site-footer__accr { display: inline-flex; align-items: center; gap: var(--ms-space-2); color: var(--ms-on-ink); font-weight: 600; }
-.ms-site-footer__accr svg { inline-size: 18px; block-size: 18px; color: var(--ms-accent); }
 .ms-site-footer .ms-logo img { block-size: 60px; }
 .ms-site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ms-space-4); padding-block-start: var(--ms-space-6); border-block-start: 1px solid rgba(255, 255, 255, 0.1); font-size: var(--ms-text-xs); }
 
@@ -1598,3 +1596,11 @@ h3.ms-tile__label { color: var(--ms-on-ink); line-height: 1.3; }
 .ms-values--flush { margin-block-start: 0; }
 .ms-section--alt .ms-values { margin-block-start: 0; }
 .ms-about-copy { font-size: var(--ms-text-lg); }
+
+/* Official Highfield Approved Centre mark: sized by width only so its 1536x397 ratio is kept */
+.ms-highfield { display: block; inline-size: 100%; max-inline-size: 220px; block-size: auto; aspect-ratio: 1536 / 397; object-fit: contain; }
+.ms-highfield--panel { max-inline-size: 200px; margin-block-end: var(--ms-space-2); }
+.ms-highfield--about { max-inline-size: 240px; margin-block-start: var(--ms-space-2); }
+.ms-highfield--footer { max-inline-size: 190px; opacity: 0.92; }
+.ms-highfield--hero { max-inline-size: 200px; margin-block-start: var(--ms-space-2); }
+@media (max-width: 600px) { .ms-highfield--panel, .ms-highfield--hero { max-inline-size: 170px; } }
