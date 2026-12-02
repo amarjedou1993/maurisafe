@@ -64,7 +64,7 @@ class PublicFormsTest extends TestCase
         $this->assertSame(2, $r->participants);
         $this->assertSame('en', $r->training_language);
         $this->assertSame('en', $r->locale);
-        $this->assertSame('new', $r->status);
+        $this->assertSame('new', $r->status->value);
 
         $this->get('/reserve')->assertSee('Request received');
     }
@@ -175,7 +175,7 @@ class PublicFormsTest extends TestCase
 
         $m = ContactMessage::sole();
         $this->assertSame('consultancy', $m->subject);
-        $this->assertSame('new', $m->status);
+        $this->assertSame('new', $m->status->value);
     }
 
     public function test_contact_needs_a_way_to_reply(): void

@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\Account\SecurityController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -89,6 +93,43 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
         Route::prefix('admin')->name('admin.')->middleware('staff.area:admin')->group(function () {
             Route::get('/', AdminDashboard::class)->name('dashboard');
             Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:view-audit-log')->name('audit-log');
+
+            // Courses shown on the public site (admins and super admins).
+            Route::prefix('courses')->name('courses.')->controller(AdminCourseController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{course:id}/edit', 'edit')->name('edit');
+                Route::put('/{course:id}', 'update')->name('update');
+                Route::post('/{course:id}/publish', 'publish')->name('publish');
+                Route::post('/{course:id}/unpublish', 'unpublish')->name('unpublish');
+                Route::post('/{course:id}/archive', 'archive')->name('archive');
+                Route::post('/{course:id}/restore', 'restore')->name('restore');
+            });
+
+            // Dated sessions of a course.
+            Route::prefix('sessions')->name('sessions.')->controller(SessionController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{session}/edit', 'edit')->name('edit');
+                Route::put('/{session}', 'update')->name('update');
+                Route::delete('/{session}', 'destroy')->name('destroy');
+            });
+
+            // Inbox: requests and messages from the public site.
+            Route::prefix('registrations')->name('registrations.')->controller(RegistrationController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{registration}', 'show')->name('show');
+                Route::put('/{registration}/status', 'updateStatus')->name('status');
+                Route::post('/{registration}/notes', 'addNote')->name('notes');
+            });
+            Route::prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{message}', 'show')->name('show');
+                Route::put('/{message}/status', 'updateStatus')->name('status');
+                Route::post('/{message}/notes', 'addNote')->name('notes');
+            });
 
             // Staff accounts: super admins only.
             Route::prefix('staff')->name('staff.')->middleware('can:manage-staff')->controller(StaffController::class)->group(function () {

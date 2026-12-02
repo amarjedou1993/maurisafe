@@ -10,6 +10,9 @@
                     <x-icon name="arrow-right" class="ms-flip-rtl" /> {{ $targets[$log->auditable_id] }}
                 @endif
             @endisset
+            @isset($subjects[$log->auditable_type.':'.$log->auditable_id])
+                <x-icon name="arrow-right" class="ms-flip-rtl" /> <span dir="auto">{{ Str::limit($subjects[$log->auditable_type.':'.$log->auditable_id][0], 40) }}</span>
+            @endisset
         </p>
     </div>
     <time class="ms-feed__time" datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->format('Y-m-d H:i') }}">{{ $log->created_at->locale(app()->getLocale())->shortRelativeDiffForHumans() }}</time>

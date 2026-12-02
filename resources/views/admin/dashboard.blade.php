@@ -60,7 +60,7 @@
                     <h2 class="ms-card__title" id="upcoming-title">{{ __('Upcoming sessions') }}</h2>
                     <p class="ms-card__sub">{{ __('Seats requested from the public site against each session’s capacity.') }}</p>
                 </div>
-                <span class="ms-soon-chip" title="{{ __('Arrives in phase :n', ['n' => 3]) }}"><x-icon name="calendar" />{{ __('Managing sessions arrives in phase 3') }}</span>
+                <a href="{{ route('admin.sessions.index') }}" class="ms-link-arrow">{{ __('All sessions') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a>
             </div>
             @if ($upcoming->isEmpty())
                 <div class="ms-empty ms-empty--compact">
@@ -71,42 +71,7 @@
             @else
                 <ul class="ms-sessions">
                     @foreach ($upcoming as $session)
-                        @php
-                            $start = $session->starts_on->locale(app()->getLocale());
-                            $seats = (int) $session->requested_seats;
-                            $capacity = (int) $session->capacity;
-                            $fill = $capacity > 0 ? min(100, (int) round($seats / $capacity * 100)) : 0;
-                            $days = (int) today()->diffInDays($session->starts_on, false);
-                        @endphp
-                        <li class="ms-sessions__row">
-                            <span class="ms-datechip" aria-hidden="true">
-                                <span class="ms-datechip__month">{{ $start->translatedFormat('M') }}</span>
-                                <span class="ms-datechip__day">{{ $start->format('j') }}</span>
-                            </span>
-                            <div class="ms-sessions__main">
-                                <a href="{{ $session->course->url() }}" class="ms-sessions__title" target="_blank" rel="noopener">{{ $session->course->title() }}</a>
-                                <p class="ms-sessions__meta">
-                                    <span>{{ $session->dateLabel() }}</span>
-                                    <span>{{ $session->language->label() }}</span>
-                                    <span>{{ $session->placeLabel() }}</span>
-                                    @unless ($session->is_public)<span class="ms-badge ms-badge--info">{{ __('Private') }}</span>@endunless
-                                </p>
-                            </div>
-                            <div class="ms-seats" @if ($capacity) title="{{ __(':seats of :capacity seats requested', ['seats' => $seats, 'capacity' => $capacity]) }}" @endif>
-                                @if ($capacity)
-                                    <span class="ms-seats__text">{!! __(':seats of :capacity seats', ['seats' => '<strong>'.$seats.'</strong>', 'capacity' => $capacity]) !!}</span>
-                                    <svg class="ms-meter @if ($fill >= 90) ms-meter--full @elseif ($fill >= 60) ms-meter--warm @endif" viewBox="0 0 100 6" preserveAspectRatio="none" role="meter" aria-valuemin="0" aria-valuemax="{{ $capacity }}" aria-valuenow="{{ $seats }}" aria-label="{{ __('Seats requested') }}"><rect class="ms-meter__track" width="100" height="6" rx="3"/><rect class="ms-meter__fill" width="{{ max($fill, $seats ? 4 : 0) }}" height="6" rx="3"/></svg>
-                                @else
-                                    <span class="ms-seats__text">{{ trans_choice('{0} No seats requested|{1} 1 seat requested|[2,*] :count seats requested', $seats) }}</span>
-                                @endif
-                            </div>
-                            <span class="ms-sessions__when">
-                                @if ($days === 0) {{ __('Today') }}
-                                @elseif ($days === 1) {{ __('Tomorrow') }}
-                                @else {{ trans_choice('{1} in 1 day|[2,*] in :count days', $days) }}
-                                @endif
-                            </span>
-                        </li>
+                        @include('admin.sessions._row', ['session' => $session])
                     @endforeach
                 </ul>
             @endif
@@ -135,7 +100,7 @@
                             <span class="ms-inbox__icon ms-inbox__icon--{{ $item['kind'] }}"><x-icon :name="$item['kind'] === 'registration' ? 'inbox' : 'mail'" /></span>
                             <div class="ms-inbox__main">
                                 <p class="ms-inbox__who" dir="auto">
-                                    <strong>{{ $item['name'] }}</strong>
+                                    <a href="{{ $item['url'] }}" class="ms-inbox__link"><strong>{{ $item['name'] }}</strong></a>
                                     @if ($item['company'])<span class="ms-faint">· {{ $item['company'] }}</span>@endif
                                 </p>
                                 <p class="ms-inbox__what" dir="auto">
@@ -150,7 +115,10 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="ms-card__foot">{{ __('Replying, assigning and archiving arrive with the inbox screen in phase 3.') }}</p>
+                <p class="ms-card__foot ms-card__foot--links">
+                    <a href="{{ route('admin.registrations.index') }}" class="ms-link-arrow">{{ __('All registrations') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a>
+                    <a href="{{ route('admin.messages.index') }}" class="ms-link-arrow">{{ __('All messages') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a>
+                </p>
             @endif
         </section>
 
@@ -220,7 +188,8 @@
                     @can('view-audit-log')
                         <a href="{{ route('admin.audit-log') }}" class="ms-quick__item"><x-icon name="activity" /><span>{{ __('Audit log') }}</span></a>
                     @endcan
-                    <span class="ms-quick__item is-soon" title="{{ __('Arrives in phase :n', ['n' => 3]) }}"><x-icon name="calendar" /><span>{{ __('Schedule a session') }}</span><em>{{ __('Soon') }}</em></span>
+                    <a href="{{ route('admin.sessions.create') }}" class="ms-quick__item"><x-icon name="calendar" /><span>{{ __('Schedule a session') }}</span></a>
+                    <a href="{{ route('admin.courses.create') }}" class="ms-quick__item"><x-icon name="book" /><span>{{ __('Add a course') }}</span></a>
                     <span class="ms-quick__item is-soon" title="{{ __('Arrives in phase :n', ['n' => 4]) }}"><x-icon name="file" /><span>{{ __('Upload exam papers') }}</span><em>{{ __('Soon') }}</em></span>
                 </div>
                 <p class="ms-card__hint"><x-icon name="keyboard" />{!! __('Press :keys anywhere to search or jump.', ['keys' => '<kbd class="ms-kbd" data-mod-key>Ctrl K</kbd>']) !!}</p>

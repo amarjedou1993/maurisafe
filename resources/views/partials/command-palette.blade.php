@@ -11,6 +11,10 @@
     }
 
     $do = [];
+    if (! $inReview) {
+        $do[] = ['label' => __('Add a course'), 'href' => route('admin.courses.create'), 'icon' => 'plus', 'words' => 'new course create training'];
+        $do[] = ['label' => __('Schedule a session'), 'href' => route('admin.sessions.create'), 'icon' => 'calendar', 'words' => 'new session date class'];
+    }
     if (! $inReview && $user->can('manage-staff')) {
         $do[] = ['label' => __('Add a staff member'), 'href' => route('admin.staff.create'), 'icon' => 'user-plus', 'words' => 'invite new user person'];
     }

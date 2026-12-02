@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\DeliveryMode;
 use App\Models\Course;
 use App\Models\CourseSession;
 
@@ -71,7 +72,7 @@ class StructuredData
         $sessions = $course->relationLoaded('upcomingSessions') ? $course->upcomingSessions : collect();
         $data['hasCourseInstance'] = $sessions->map(fn (CourseSession $s) => array_filter([
             '@type' => 'CourseInstance',
-            'courseMode' => $s->delivery_mode === 'online' ? 'Online' : 'Onsite',
+            'courseMode' => $s->delivery_mode === DeliveryMode::Online ? 'Online' : 'Onsite',
             'startDate' => $s->starts_on->toDateString(),
             'endDate' => ($s->ends_on ?? $s->starts_on)->toDateString(),
             'inLanguage' => $s->language->value,

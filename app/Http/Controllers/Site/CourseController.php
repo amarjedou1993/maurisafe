@@ -37,13 +37,16 @@ class CourseController extends Controller
 
     public function show(Course $course): View
     {
-        // Drafts, archived and future-dated courses are not public.
-        abort_unless(Course::published()->whereKey($course->getKey())->exists(), 404);
+        // Drafts, archived and future-dated courses are not public. Signed-in back office
+        // staff may still open them, as a preview with a banner (never indexed).
+        $preview = ! Course::published()->whereKey($course->getKey())->exists();
+        abort_if($preview && ! request()->user()?->role?->canAccessAdmin(), 404);
 
         $course->load(['translations', 'upcomingSessions']);
 
         return view('site.courses.show', [
             'course' => $course,
+            'preview' => $preview,
             't' => $course->translation(),
             'sessions' => $course->upcomingSessions,
             'others' => Course::published()->ordered()->with('translations')->whereKeyNot($course->getKey())->limit(3)->get(),

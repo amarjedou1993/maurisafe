@@ -10,7 +10,7 @@ The rebuilt maurisafe.com: public site, back office and reviewer portal for Maur
 
 1. **Foundation** (done): schema, staff sign-in with mandatory two-factor and lockout, roles, audit log, design system.
 2. **Public site** (done): home, courses, course pages, "Reserve a seat" and contact forms, English and Arabic, SEO.
-3. Courses and sessions admin, registrations inbox, staff accounts screen.
+3. **Courses admin** (done): courses (English and Arabic side by side, photo, SEO, publish / take off / archive), sessions, registrations and messages inbox with status and notes, staff accounts screen.
 4. Trainees, results and exam papers.
 5. Reviewer portal.
 6. Launch on LWS.
@@ -47,6 +47,17 @@ Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 - SEO: unique title and description per page, canonical, `hreflang` (en, ar, x-default), Open Graph, schema.org JSON-LD (EducationalOrganization, Course with CourseInstance dates, BreadcrumbList), `/sitemap.xml`, `public/robots.txt` (blocks staff areas). Old addresses `/basic-first-aid`, `/fire-safety` and `/inscription` redirect (301).
 - Course catalogue (five courses, EN + AR): `database/seeders/CourseCatalogSeeder.php`. Safe on the live server: `php artisan db:seed --class=CourseCatalogSeeder`. Demo dates (`DemoSessionSeeder`) are local only.
 - Photos: drop files into `public/assets/img/photos/` with the names listed in the README there; placeholders disappear on their own.
+
+## Back office: courses, sessions, inbox
+
+| Screen | Address | What it does |
+| --- | --- | --- |
+| Courses | `/admin/courses` | Add and edit courses, English and Arabic side by side. Drafts are not public; staff can preview them on the public URL. Publishing needs both titles and summaries. Archive hides a course and its dates without deleting anything. |
+| Sessions | `/admin/sessions` | Dates, place, language (Arabic or English), fee or "price on request", seats, public or private. Public, scheduled, future sessions of a published course show on the site by themselves. |
+| Registrations | `/admin/registrations` | "Reserve a seat" requests: call / WhatsApp buttons, status (new, contacted, enrolled, declined), internal notes. |
+| Messages | `/admin/messages` | Contact form messages: opening one marks it read; answered status; notes. |
+
+Every change is written to the audit log. Course photos are saved in `public/uploads/courses` (no `storage:link` needed), scaled to at most 2000 px wide without cropping. The GD extension makes them lighter; without it the file is kept as sent.
 
 ## Staff accounts and roles
 

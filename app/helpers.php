@@ -73,3 +73,15 @@ if (! function_exists('duration_label')) {
         return $hoursText && $n == 1 ? $text.' ('.$hoursText.')' : $text;
     }
 }
+
+if (! function_exists('name_initials')) {
+    /** "Aïcha Mint Ahmed" → "AA". For avatars of people who have no account. */
+    function name_initials(?string $name): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $name)) ?: [];
+        $first = mb_substr($parts[0] ?? '', 0, 1);
+        $last = count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '';
+
+        return mb_strtoupper($first.$last) ?: '?';
+    }
+}

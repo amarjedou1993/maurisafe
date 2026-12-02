@@ -384,6 +384,195 @@
     if (close) close.addEventListener('click', leave);
   });
 
+  // ---- Course and session forms -------------------------------------------
+
+  // Live character count: <input data-char-count="160"> gets "52 / 160" under it (turns orange past the limit).
+  document.querySelectorAll('[data-char-count]').forEach(function (field) {
+    var max = parseInt(field.getAttribute('data-char-count'), 10);
+    if (!max) return;
+    var out = document.createElement('span');
+    out.className = 'ms-counter';
+    out.setAttribute('aria-hidden', 'true');
+    out.setAttribute('dir', 'ltr');
+    field.insertAdjacentElement('afterend', out);
+    var update = function () {
+      var n = field.value.length;
+      out.textContent = n + ' / ' + max;
+      out.classList.toggle('is-over', n > max);
+    };
+    field.addEventListener('input', update);
+    update();
+  });
+
+  // Web address made from the English title until it is typed by hand: <input data-slug data-slug-from="id">
+  var slugify = function (text) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120);
+  };
+  document.querySelectorAll('[data-slug]').forEach(function (slug) {
+    var source = document.getElementById(slug.getAttribute('data-slug-from') || '');
+    var touched = slug.value !== '';
+    slug.addEventListener('input', function () {
+      touched = slug.value !== '';
+      slug.value = slug.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+      slug.dispatchEvent(new Event('ms:slug'));
+    });
+    if (source) {
+      source.addEventListener('input', function () {
+        if (touched) return;
+        slug.value = slugify(source.value);
+        slug.dispatchEvent(new Event('ms:slug'));
+      });
+    }
+  });
+
+  // Google previews follow the title, description and address fields: <div data-serp="en">
+  document.querySelectorAll('[data-serp]').forEach(function (card) {
+    var lang = card.getAttribute('data-serp');
+    var get = function (field) { return document.getElementById('t-' + lang + '-' + field); };
+    var title = card.querySelector('[data-serp-title]');
+    var desc = card.querySelector('[data-serp-desc]');
+    var slugOut = card.querySelector('[data-serp-slug]');
+    var slug = document.querySelector('[data-slug]');
+    var cut = function (text, n) { return text.length > n ? text.slice(0, n - 1).trim() + '…' : text; };
+    var update = function () {
+      var t = (get('meta_title') && get('meta_title').value) || (get('title') && get('title').value) || '…';
+      var d = (get('meta_description') && get('meta_description').value) || (get('summary') && get('summary').value) || '…';
+      title.textContent = cut(t, 62);
+      desc.textContent = cut(d, 158);
+      if (slug && slugOut) slugOut.textContent = slug.value || '…';
+    };
+    ['title', 'meta_title', 'summary', 'meta_description'].forEach(function (f) {
+      var el = get(f);
+      if (el) el.addEventListener('input', update);
+    });
+    if (slug) slug.addEventListener('ms:slug', update);
+    update();
+  });
+
+  // Repeating rows (course highlights): [data-repeater] list, <template data-repeater-template>,
+  // [data-repeater-add] and [data-repeater-remove] buttons. Without JavaScript one empty row is always there.
+  document.querySelectorAll('[data-repeater]').forEach(function (list) {
+    var section = list.parentElement;
+    var template = section.querySelector('template[data-repeater-template]');
+    var add = section.querySelector('[data-repeater-add]');
+    if (!template || !add) return;
+    var next = list.children.length;
+    var wire = function (row) {
+      var remove = row.querySelector('[data-repeater-remove]');
+      if (!remove) return;
+      remove.hidden = false;
+      remove.addEventListener('click', function () {
+        if (list.children.length === 1) {
+          row.querySelectorAll('input, textarea').forEach(function (el) { el.value = ''; });
+          return;
+        }
+        row.remove();
+        add.focus();
+      });
+    };
+    Array.prototype.forEach.call(list.children, wire);
+    add.hidden = false;
+    add.addEventListener('click', function () {
+      var html = template.innerHTML.replace(/__INDEX__/g, String(next++));
+      var holder = document.createElement('ol');
+      holder.innerHTML = html.trim();
+      var row = holder.firstElementChild;
+      list.appendChild(row);
+      wire(row);
+      var first = row.querySelector('input');
+      if (first) first.focus();
+    });
+  });
+
+  // Photo field: preview the chosen file before saving (keeps its own shape), show its size.
+  document.querySelectorAll('[data-photo-field]').forEach(function (box) {
+    var input = box.querySelector('[data-photo-input]');
+    var img = box.querySelector('[data-photo-preview]');
+    var empty = box.querySelector('[data-photo-empty]');
+    var size = box.querySelector('[data-photo-size]');
+    var name = box.querySelector('[data-photo-name]');
+    var remove = box.querySelector('[data-photo-remove]');
+    var original = img ? img.getAttribute('src') : '';
+    if (!input || !img) return;
+    var show = function (src) {
+      img.hidden = !src;
+      if (empty) empty.hidden = !!src;
+      if (src) img.src = src; else img.removeAttribute('src');
+    };
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (name) name.textContent = file ? file.name : '';
+      if (!file) { show(original); return; }
+      if (remove) remove.checked = false;
+      var reader = new FileReader();
+      reader.onload = function () {
+        img.removeAttribute('width');
+        img.removeAttribute('height');
+        show(reader.result);
+        img.onload = function () {
+          if (size) size.textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px';
+          img.onload = null;
+        };
+      };
+      reader.readAsDataURL(file);
+    });
+    if (remove) {
+      remove.addEventListener('change', function () {
+        box.classList.toggle('is-removing', remove.checked);
+      });
+    }
+    // Drag a file onto the drop area.
+    var drop = box.querySelector('.ms-drop');
+    if (drop) {
+      ['dragenter', 'dragover'].forEach(function (type) {
+        drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (type) {
+        drop.addEventListener(type, function () { drop.classList.remove('is-over'); });
+      });
+      drop.addEventListener('drop', function (e) {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          input.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+  });
+
+  // Long forms: warn before leaving with unsaved changes. <form data-dirty-guard>
+  document.querySelectorAll('form[data-dirty-guard]').forEach(function (form) {
+    var dirty = false;
+    form.addEventListener('input', function () { dirty = true; });
+    form.addEventListener('change', function () { dirty = true; });
+    form.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) {
+      if (!dirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+  });
+
+  // Form section links: highlight the section in view.
+  var formNav = document.querySelector('.ms-form-nav');
+  if (formNav && 'IntersectionObserver' in window) {
+    var links = {};
+    formNav.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        Object.keys(links).forEach(function (id) { links[id].removeAttribute('aria-current'); });
+        var link = links[entry.target.id];
+        if (link) link.setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(links).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
+
   // Stop double submits on any form marked data-once.
   document.querySelectorAll('form[data-once]').forEach(function (form) {
     form.addEventListener('submit', function () {
