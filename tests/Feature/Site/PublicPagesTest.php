@@ -82,8 +82,8 @@ class PublicPagesTest extends TestCase
     {
         $this->makeSession('basic-first-aid-cpr-aed', ['starts_on' => today()->addDays(5)]);
         $this->makeSession('health-and-safety-awareness', ['starts_on' => today()->subDay()]);              // past
-        $this->makeSession('working-at-height-fall-protection', ['is_public' => false]);                       // private
-        $this->makeSession('confined-space-entry-standby-awareness', ['status' => SessionStatus::Cancelled]); // cancelled
+        $this->makeSession('work-at-height', ['is_public' => false]);                       // private
+        $this->makeSession('working-in-confined-spaces', ['status' => SessionStatus::Cancelled]); // cancelled
 
         $response = $this->get('/');
         $table = substr($response->getContent(), strpos($response->getContent(), 'id="upcoming"'), 8000);
@@ -91,8 +91,8 @@ class PublicPagesTest extends TestCase
 
         $this->assertStringContainsString('Basic First Aid, CPR &amp; AED', $table);
         $this->assertStringNotContainsString('Health and Safety Awareness', $table);
-        $this->assertStringNotContainsString('Working at Height', $table);
-        $this->assertStringNotContainsString('Confined Space', $table);
+        $this->assertStringNotContainsString('Work at Height', $table);
+        $this->assertStringNotContainsString('Confined Spaces', $table);
     }
 
     public function test_draft_and_archived_courses_are_hidden(): void
@@ -158,6 +158,38 @@ class PublicPagesTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('/<\?(?!php|=)/', file_get_contents($file->getPathname()), $file->getPathname());
             }
         }
+    }
+
+    public function test_course_page_shows_the_clients_course_at_a_glance(): void
+    {
+        $this->get('/courses/work-at-height')
+            ->assertOk()
+            ->assertSee('Highfield Level 1 International Award in Work at Height')
+            ->assertSee('Course at a glance')
+            ->assertSee('Highfield Qualifications (UK)')
+            ->assertSee('30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)')
+            ->assertSee('Nouakchott training center or on-site at client locations (Arabic and English)')
+            ->assertSee('What you will learn')
+            ->assertSee('Planning and following a Safe System of Work (SSOW)')
+            ->assertSee('Request Group Booking / Course Dates');
+
+        $this->get('/ar/courses/working-in-confined-spaces')
+            ->assertOk()
+            ->assertSee('شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة')
+            ->assertSee('الدورة في لمحة')
+            ->assertSee('اطلب حجزًا جماعيًا / مواعيد الدورة');
+    }
+
+    public function test_reseeding_moves_a_renamed_course_instead_of_duplicating_it(): void
+    {
+        $course = Course::where('slug', 'work-at-height')->first();
+        $course->update(['slug' => 'working-at-height-fall-protection']);
+        $session = $this->makeSession('working-at-height-fall-protection');
+
+        $this->seed(CourseCatalogSeeder::class);
+
+        $this->assertSame(6, Course::count());
+        $this->assertSame('work-at-height', $session->fresh()->course->slug);
     }
 
     public function test_robots_txt_keeps_crawlers_out_of_staff_areas(): void

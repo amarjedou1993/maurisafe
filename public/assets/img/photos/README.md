@@ -12,6 +12,6 @@ Use these exact names (`.jpg`, `.webp` or `.png`). Landscape, at least 1600 px w
 | og-image.jpg | Picture shown when a page is shared on WhatsApp, Facebook, LinkedIn (1200 x 630). Without it, assets/img/og-default.jpg is used |
 
 Course slugs: basic-first-aid-cpr-aed, basic-fire-safety-emergency-response, health-and-safety-awareness,
-working-at-height-fall-protection, confined-space-entry-standby-awareness, risk-assessment-permit-to-work.
+work-at-height, working-in-confined-spaces, risk-assessment-permit-to-work.
 
 Keep each file under ~400 KB (export at quality 80). Outside production, each placeholder shows the file name it expects.
