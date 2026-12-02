@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
+use App\Http\Controllers\Site\AboutController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CourseController;
 use App\Http\Controllers\Site\HomeController;
@@ -25,6 +26,7 @@ foreach (config('maurisafe.locales') as $code => $locale) {
         ->middleware("site.locale:{$code}")
         ->group(function () {
             Route::get('/', HomeController::class)->name('home');
+            Route::get('/about', AboutController::class)->name('about');
             Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
             Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
             Route::get('/reserve', [ReservationController::class, 'create'])->name('reserve');
@@ -38,7 +40,8 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Old maurisafe.com addresses, kept alive for links and search results.
 Route::permanentRedirect('/basic-first-aid', '/courses/basic-first-aid-cpr-aed');
-Route::permanentRedirect('/fire-safety', '/courses/basic-fire-safety-emergency-response');
+// The fire safety course was dropped (Dec 2026): send old links to the course list.
+Route::permanentRedirect('/fire-safety', '/courses');
 Route::permanentRedirect('/inscription', '/reserve');
 
 Route::get('/lang/{locale}', LocaleController::class)->name('locale');

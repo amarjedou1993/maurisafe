@@ -15,7 +15,7 @@
     $pageTitle = trim($__env->yieldContent('title'));
     $ogImage = photo_url('og-image') ?? asset('assets/img/og-default.jpg');
     $nav = [
-        ['about', __('About'), localized_route('home').'#about'],
+        ['about', __('About'), localized_route('about')],
         ['courses', __('Training'), localized_route('courses.index')],
         ['consultancy', __('Consultancy'), localized_route('home').'#consultancy'],
         ['sectors', __('Sectors'), localized_route('home').'#sectors'],
@@ -108,7 +108,7 @@
             </nav>
             <nav class="ms-stack ms-stack--sm" aria-label="{{ __('Company') }}">
                 <span class="ms-site-footer__title">{{ __('Company') }}</span>
-                <a href="{{ localized_route('home') }}#about">{{ __('About us') }}</a>
+                <a href="{{ localized_route('about') }}">{{ __('About us') }}</a>
                 <a href="{{ localized_route('home') }}#sectors">{{ __('Sectors') }}</a>
                 <a href="{{ localized_route('reserve') }}">{{ __('Reserve a seat') }}</a>
                 <a href="{{ localized_route('contact') }}">{{ __('Contact') }}</a>

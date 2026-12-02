@@ -4,6 +4,7 @@
 @section('description', $t->meta_description ?: $t->summary)
 
 @php($next = $sessions->first())
+@php($cta = $t->cta_label ?: __('Request a private session'))
 
 @section('content')
 <section class="ms-hero ms-hero--photo ms-hero--course">
@@ -23,17 +24,36 @@
     </div>
 </section>
 
-<section class="ms-facts" aria-label="{{ __('Key facts') }}">
-    <dl class="ms-container ms-facts__grid">
-        @if ($course->durationLabel() || $t->duration_text)
-            <div><dt>{{ __('Duration') }}</dt><dd>{{ $t->duration_text ?: $course->durationLabel() }}</dd></div>
-        @endif
-        <div><dt>{{ __('Format') }}</dt><dd>{{ __('In Nouakchott or on your site') }}</dd></div>
-        @if ($t->certification)
-            <div><dt>{{ __('Certification') }}</dt><dd>{{ $t->certification }}</dd></div>
-        @endif
-        <div><dt>{{ __('Languages') }}</dt><dd>{{ __('English · French · Arabic') }}</dd></div>
-    </dl>
+@php($glance = $t->awarding_body || $t->assessment || $t->delivery_options)
+<section class="ms-facts" aria-labelledby="glance-title">
+    <div class="ms-container">
+        <h2 id="glance-title" class="{{ $glance ? 'ms-facts__title' : 'ms-visually-hidden' }}">{{ __('Course at a glance') }}</h2>
+        <dl class="ms-facts__grid">
+            @if ($glance)
+                @if ($t->awarding_body)
+                    <div><dt>{{ __('Awarding body') }}</dt><dd>{{ $t->awarding_body }}</dd></div>
+                @endif
+                @if ($course->durationLabel() || $t->duration_text)
+                    <div><dt>{{ __('Duration') }}</dt><dd>{{ $t->duration_text ?: $course->durationLabel() }}</dd></div>
+                @endif
+                @if ($t->assessment)
+                    <div><dt>{{ __('Assessment') }}</dt><dd>{{ $t->assessment }}</dd></div>
+                @endif
+                @if ($t->delivery_options)
+                    <div><dt>{{ __('Delivery options') }}</dt><dd>{{ $t->delivery_options }}</dd></div>
+                @endif
+            @else
+                @if ($course->durationLabel() || $t->duration_text)
+                    <div><dt>{{ __('Duration') }}</dt><dd>{{ $t->duration_text ?: $course->durationLabel() }}</dd></div>
+                @endif
+                <div><dt>{{ __('Format') }}</dt><dd>{{ __('In Nouakchott or on your site') }}</dd></div>
+                @if ($t->certification)
+                    <div><dt>{{ __('Certification') }}</dt><dd>{{ $t->certification }}</dd></div>
+                @endif
+                <div><dt>{{ __('Languages') }}</dt><dd>{{ __('English · French · Arabic') }}</dd></div>
+            @endif
+        </dl>
+    </div>
 </section>
 
 <div class="ms-container ms-section">
@@ -74,7 +94,7 @@
 
             @if ($t->objectives)
                 <section class="ms-stack" data-reveal>
-                    <h2 class="ms-title">{{ __('Learning outcomes') }}</h2>
+                    <h2 class="ms-title">{{ __('What you will learn') }}</h2>
                     <ul class="ms-checklist">
                         @foreach ($t->objectives as $item)
                             <li><x-icon name="check" />{{ $item }}</li>
@@ -113,7 +133,7 @@
                     @endforelse
                     <div class="ms-session-list__foot">
                         {{ __('Need custom dates for your team?') }}
-                        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}">{{ __('Request a private session') }}</a>
+                        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}">{{ $cta }}</a>
                     </div>
                 </div>
             </section>
@@ -139,14 +159,17 @@
                     @else
                         <span class="ms-eyebrow">{{ __('Next session') }}</span>
                         <p class="ms-muted">{{ __('New dates are being scheduled. Leave your details and we will call you.') }}</p>
-                        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-btn ms-btn--primary ms-btn--block">{{ __('Request this course') }}</a>
+                        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-btn ms-btn--primary ms-btn--block">{{ $t->cta_label ?: __('Request this course') }}</a>
+                    @endif
+                    @if ($next && $t->cta_label)
+                        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-btn ms-btn--ink ms-btn--block ms-btn--wrap">{{ $t->cta_label }}</a>
                     @endif
                     <a href="{{ config('maurisafe.contact.whatsapp') }}" class="ms-btn ms-btn--outline ms-btn--block" rel="noopener" target="_blank"><x-icon name="whatsapp" />{{ __('Ask on WhatsApp') }}</a>
                 </div>
                 <div class="ms-booking-card__team">
                     <strong>{{ __('Training a team?') }}</strong>
                     <span class="ms-small">{{ __('We run this course on-site, built around your Safe Work Procedures.') }}</span>
-                    <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-small">{{ __('Request a private session') }}</a>
+                    <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-small">{{ $cta }}</a>
                 </div>
             </div>
         </aside>

@@ -71,7 +71,7 @@ class PublicFormsTest extends TestCase
 
     public function test_a_private_session_request_is_stored_from_the_arabic_page(): void
     {
-        $course = Course::where('slug', 'working-at-height-fall-protection')->first();
+        $course = Course::where('slug', 'work-at-height')->first();
 
         $this->post('/ar/reserve', [
             'request_type' => 'private_session',
@@ -91,6 +91,16 @@ class PublicFormsTest extends TestCase
         $this->assertSame(12, $r->participants);
         $this->assertSame('client_site', $r->location_preference);
         $this->assertSame('ar', $r->locale);
+    }
+
+    public function test_a_private_request_can_ask_for_a_live_online_session(): void
+    {
+        $this->post('/reserve', [
+            'request_type' => 'private_session', 'participants' => 8, 'location_preference' => 'online',
+            'full_name' => 'Team Lead', 'phone' => '46000000',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('online', Registration::sole()->location_preference);
     }
 
     public function test_a_private_request_can_be_for_a_custom_program(): void

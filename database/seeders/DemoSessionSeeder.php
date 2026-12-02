@@ -28,10 +28,9 @@ class DemoSessionSeeder extends Seeder
             ['basic-first-aid-cpr-aed', 12, 1, TrainingLanguage::French],
             ['health-and-safety-awareness', 15, 1, TrainingLanguage::English],
             ['risk-assessment-permit-to-work', 19, 2, TrainingLanguage::French],
-            ['basic-fire-safety-emergency-response', 26, 1, TrainingLanguage::Arabic],
-            ['working-at-height-fall-protection', 33, 1, TrainingLanguage::French],
+            ['work-at-height', 33, 1, TrainingLanguage::Arabic],
             ['basic-first-aid-cpr-aed', 40, 1, TrainingLanguage::English],
-            ['confined-space-entry-standby-awareness', 47, 1, TrainingLanguage::French],
+            ['working-in-confined-spaces', 47, 1, TrainingLanguage::English],
         ];
 
         foreach ($plan as $i => [$slug, $in, $length, $language]) {

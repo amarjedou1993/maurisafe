@@ -11,18 +11,32 @@ use Illuminate\Database\Seeder;
  * The Maurisafe course catalogue in English and Arabic.
  *
  * Sources: the client's "Training Activities & Programs" PDF (course list,
- * accreditation) and the old maurisafe.com course pages (first aid and fire
- * safety detail). Texts marked DRAFT below were written for the new site and
+ * accreditation), the old maurisafe.com first aid page and the client's official sheets for Work at Height and
+ * Working in Confined Spaces (2 Dec 2026). Texts marked DRAFT below were written for the new site and
  * should be checked by Maurisafe; they become editable in the phase 3 admin.
  *
- * Safe to run on the live server: it only creates or updates these six courses
+ * Safe to run on the live server: it only creates or updates these five courses, and removes retired ones
  * and never touches sessions or requests.  php artisan db:seed --class=CourseCatalogSeeder
  */
 class CourseCatalogSeeder extends Seeder
 {
+    /** Courses the client has dropped. Re-seeding removes them (soft delete, so old requests keep their link). */
+    private const RETIRED = [
+        'basic-fire-safety-emergency-response', // removed at the client's request, 2 Dec 2026
+    ];
+
     public function run(): void
     {
+        Course::whereIn('slug', self::RETIRED)->get()->each->delete();
+
         foreach ($this->courses() as $i => $data) {
+            // A course whose address changed keeps its row (and its sessions and requests).
+            foreach ($data['previous_slugs'] ?? [] as $old) {
+                Course::withTrashed()->where('slug', $old)->whereNot('slug', $data['slug'])
+                    ->whereNotExists(fn ($q) => $q->from('courses as c2')->where('c2.slug', $data['slug']))
+                    ->update(['slug' => $data['slug']]);
+            }
+
             $course = Course::updateOrCreate(['slug' => $data['slug']], [
                 'status' => CourseStatus::Published,
                 'category' => $data['category'],
@@ -96,43 +110,6 @@ class CourseCatalogSeeder extends Seeder
                 ],
             ],
 
-            // From the old maurisafe.com/fire-safety page ("Fire Awareness Training").
-            [
-                'slug' => 'basic-fire-safety-emergency-response',
-                'category' => 'fire',
-                'accreditation' => Accreditation::Highfield,
-                'days' => 1,
-                'hours' => 6,
-                'en' => [
-                    'title' => 'Basic Fire Safety & Emergency Response',
-                    'summary' => 'Identify fire hazards, prevent workplace fires and respond safely in an emergency, including the correct use of firefighting equipment.',
-                    'overview' => "A one-day (6-hour) course on identifying fire hazards, preventing fires in the workplace and responding effectively in an emergency. It is designed for workers in all sectors.\n\nThe course stresses individual responsibility, safe behaviour and the correct use of firefighting equipment.",
-                    'target_audience' => 'Employees at any level, in any sector.',
-                    'objectives' => [
-                        'Identify common workplace fire hazards',
-                        'Apply preventive measures',
-                        'Demonstrate safe behaviour during a fire emergency',
-                        'Use firefighting equipment correctly in an emergency',
-                    ],
-                    'meta_title' => 'Fire safety and emergency response course in Nouakchott',
-                    'meta_description' => 'One-day fire safety course in Nouakchott: fire hazards, prevention, evacuation and safe use of extinguishers. For workers in every sector.',
-                ],
-                'ar' => [
-                    'title' => 'السلامة من الحرائق والاستجابة للطوارئ',
-                    'summary' => 'تحديد مخاطر الحريق، والوقاية من حرائق مكان العمل، والاستجابة بأمان في حالات الطوارئ، بما في ذلك الاستخدام الصحيح لمعدات الإطفاء.',
-                    'overview' => "دورة ليوم واحد (6 ساعات) حول تحديد مخاطر الحريق، والوقاية من الحرائق في مكان العمل، والاستجابة الفعالة في حالات الطوارئ. وهي موجهة للعاملين في جميع القطاعات.\n\nتركز الدورة على المسؤولية الفردية والسلوك الآمن والاستخدام الصحيح لمعدات مكافحة الحريق.",
-                    'target_audience' => 'الموظفون على جميع المستويات وفي جميع القطاعات.',
-                    'objectives' => [
-                        'تحديد مخاطر الحريق الشائعة في مكان العمل',
-                        'تطبيق التدابير الوقائية',
-                        'إظهار السلوك الآمن أثناء حالات الحريق',
-                        'استخدام معدات مكافحة الحريق بشكل صحيح عند الطوارئ',
-                    ],
-                    'meta_title' => 'دورة السلامة من الحرائق والاستجابة للطوارئ في نواكشوط',
-                    'meta_description' => 'دورة ليوم واحد في نواكشوط عن مخاطر الحريق والوقاية والإخلاء والاستخدام الآمن لطفايات الحريق، للعاملين في كل القطاعات.',
-                ],
-            ],
-
             // DRAFT text: only the title and accreditation come from the client's PDF.
             [
                 'slug' => 'health-and-safety-awareness',
@@ -167,71 +144,101 @@ class CourseCatalogSeeder extends Seeder
                 ],
             ],
 
-            // DRAFT text: only the title and accreditation come from the client's PDF.
+            // Official text from the client (sent 2 Dec 2026). Arabic is our translation.
             [
-                'slug' => 'working-at-height-fall-protection',
+                'slug' => 'work-at-height',
+                'previous_slugs' => ['working-at-height-fall-protection'],
                 'category' => 'height',
                 'accreditation' => Accreditation::Highfield,
                 'days' => 1,
                 'en' => [
-                    'title' => 'Working at Height & Fall Protection',
-                    'summary' => 'Plan and carry out work at height safely, choose the right access equipment and use fall protection correctly.',
-                    'overview' => 'Falls from height remain one of the main causes of serious injury at work. This course covers the hierarchy of controls for work at height, safe use of ladders, scaffolds and mobile platforms, and the selection, inspection and use of personal fall protection equipment.',
-                    'target_audience' => 'Workers and supervisors who work at height or plan work at height in construction, mining, energy and industrial sites.',
+                    'title' => 'Highfield Level 1 International Award in Work at Height',
+                    'summary' => 'Falls from height remain one of the leading causes of serious workplace injuries and fatalities.',
+                    'overview' => 'Falls from height remain one of the leading causes of serious workplace injuries and fatalities. Designed for frontline workers, technicians, contractors, and site personnel across construction, mining, oil & gas, and industrial facilities, this internationally recognized qualification introduces the hazards of working at height and the practical controls required to prevent falls and work safely.',
+                    'target_audience' => null,
                     'objectives' => [
-                        'Identify the hazards of working at height',
-                        'Apply the hierarchy of controls to work at height',
-                        'Inspect and use harnesses, lanyards and anchor points',
-                        'Know what to do if a fall happens',
+                        'Defining work at height and identifying common workplace hazards (fragile surfaces, voids, edges, and access equipment)',
+                        'Applying the hierarchy of control measures for working at height',
+                        'Planning and following a Safe System of Work (SSOW)',
+                        'Selecting, inspecting, and safely using access and fall-protection equipment',
+                        'Knowing when to stop work if site conditions or risks change',
                     ],
-                    'meta_description' => 'Highfield accredited Working at Height and Fall Protection course in Nouakchott: safe access, harness inspection and fall rescue awareness.',
+                    'awarding_body' => 'Highfield Qualifications (UK)',
+                    'duration_text' => '1 day',
+                    'assessment' => '30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)',
+                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic and English)',
+                    'cta_label' => 'Request Group Booking / Course Dates',
+                    'meta_title' => 'Highfield Level 1 Award in Work at Height, Nouakchott',
+                    'meta_description' => 'One-day Highfield Level 1 International Award in Work at Height in Nouakchott or on your site, in Arabic and English. Hazards, controls, safe systems of work.',
                 ],
                 'ar' => [
-                    'title' => 'العمل على المرتفعات والحماية من السقوط',
-                    'summary' => 'تخطيط العمل على المرتفعات وتنفيذه بأمان، واختيار معدات الوصول المناسبة، واستخدام معدات الحماية من السقوط بشكل صحيح.',
-                    'overview' => 'لا يزال السقوط من المرتفعات أحد أهم أسباب الإصابات الخطيرة في العمل. تغطي هذه الدورة تسلسل تدابير السيطرة للعمل على المرتفعات، والاستخدام الآمن للسلالم والسقالات والمنصات المتحركة، واختيار معدات الحماية الشخصية من السقوط وفحصها واستخدامها.',
-                    'target_audience' => 'العاملون والمشرفون الذين يعملون على المرتفعات أو يخططون لهذا العمل في مواقع البناء والتعدين والطاقة والصناعة.',
+                    'title' => 'شهادة Highfield الدولية من المستوى الأول في العمل على المرتفعات',
+                    'summary' => 'لا يزال السقوط من المرتفعات أحد الأسباب الرئيسية للإصابات الخطيرة والوفيات في أماكن العمل.',
+                    'overview' => 'لا يزال السقوط من المرتفعات أحد الأسباب الرئيسية للإصابات الخطيرة والوفيات في أماكن العمل. صُمّم هذا المؤهل المعترف به دوليًا للعاملين في الخطوط الأمامية والفنيين والمقاولين وموظفي المواقع في قطاعات البناء والتعدين والنفط والغاز والمنشآت الصناعية، ويعرّفهم بمخاطر العمل على المرتفعات والتدابير العملية اللازمة لمنع السقوط والعمل بأمان.',
+                    'target_audience' => null,
                     'objectives' => [
-                        'تحديد مخاطر العمل على المرتفعات',
+                        'تعريف العمل على المرتفعات وتحديد المخاطر الشائعة في مكان العمل (الأسطح الهشة والفتحات والحواف ومعدات الوصول)',
                         'تطبيق تسلسل تدابير السيطرة على العمل على المرتفعات',
-                        'فحص واستخدام أحزمة الأمان والحبال ونقاط التثبيت',
-                        'معرفة ما يجب فعله عند وقوع السقوط',
+                        'تخطيط نظام عمل آمن (SSOW) واتباعه',
+                        'اختيار معدات الوصول والحماية من السقوط وفحصها واستخدامها بأمان',
+                        'معرفة متى يجب إيقاف العمل إذا تغيّرت ظروف الموقع أو المخاطر',
                     ],
-                    'meta_description' => 'دورة العمل على المرتفعات والحماية من السقوط المعتمدة من Highfield في نواكشوط: الوصول الآمن وفحص الأحزمة والتوعية بالإنقاذ.',
+                    'awarding_body' => 'مؤسسة Highfield Qualifications (المملكة المتحدة)',
+                    'duration_text' => 'يوم واحد',
+                    'assessment' => 'امتحان اختيار من متعدد مدته 30 دقيقة (15 سؤالًا؛ النجاح 60%، والامتياز 80%)',
+                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والإنجليزية)',
+                    'cta_label' => 'اطلب حجزًا جماعيًا / مواعيد الدورة',
+                    'meta_title' => 'شهادة Highfield المستوى الأول في العمل على المرتفعات، نواكشوط',
+                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل على المرتفعات ليوم واحد في نواكشوط أو في موقعكم، بالعربية والإنجليزية: المخاطر والتدابير ونظام العمل الآمن.',
                 ],
             ],
 
-            // DRAFT text: only the title and accreditation come from the client's PDF.
+            // Official text from the client (sent 2 Dec 2026). Arabic is our translation.
             [
-                'slug' => 'confined-space-entry-standby-awareness',
+                'slug' => 'working-in-confined-spaces',
+                'previous_slugs' => ['confined-space-entry-standby-awareness'],
                 'category' => 'confined-space',
                 'accreditation' => Accreditation::Highfield,
                 'days' => 1,
                 'en' => [
-                    'title' => 'Confined Space Entry & Standby Awareness',
-                    'summary' => 'Recognise confined spaces, understand their hazards and the role of the standby person in safe entry.',
-                    'overview' => 'Tanks, pits, vessels and sewers can hold toxic or oxygen-deficient atmospheres. This course explains how confined spaces are identified, why entry needs a permit and a safe system of work, how the atmosphere is tested, and what the standby person must do before, during and after entry.',
-                    'target_audience' => 'Workers who enter confined spaces, standby attendants and supervisors who issue or control entry permits.',
+                    'title' => 'Highfield Level 1 International Award in Working in Confined Spaces',
+                    'summary' => 'Confined spaces present severe, often hidden life-threatening risks—including oxygen depletion, toxic gases, engulfment, and restricted entry or exit.',
+                    'overview' => 'Confined spaces present severe, often hidden life-threatening risks—including oxygen depletion, toxic gases, engulfment, and restricted entry or exit. Designed for operatives, technicians, standby attendants, and supervisors working in or around tanks, vessels, silos, trenches, or enclosed industrial spaces, this internationally accredited qualification builds essential awareness to recognize confined space hazards and follow safe entry procedures.',
+                    'target_audience' => null,
                     'objectives' => [
-                        'Recognise a confined space and its specific hazards',
-                        'Understand permits to work and safe systems of entry',
-                        'Know how gas testing and ventilation keep entrants safe',
-                        'Carry out the standby role and raise the alarm correctly',
+                        'Identifying what constitutes a confined space and recognizing key atmospheric and physical dangers',
+                        'Understanding the duties and legal responsibilities of employers, entrants, standby attendants, and entry supervisors',
+                        'Following Safe System of Work requirements (Permit-to-Work, isolation, and atmospheric testing)',
+                        'Selecting and using protective and monitoring equipment safely',
+                        'Understanding emergency arrangements, rescue considerations, and stopping work when risks change',
                     ],
-                    'meta_description' => 'Highfield accredited Confined Space Entry and Standby Awareness course in Nouakchott: hazards, permits, gas testing and the standby role.',
+                    'awarding_body' => 'Highfield Qualifications (UK)',
+                    'duration_text' => '1 day',
+                    'assessment' => '30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)',
+                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic and English)',
+                    'cta_label' => 'Request Group Booking / Course Dates',
+                    'meta_title' => 'Highfield Level 1 Award in Working in Confined Spaces, Nouakchott',
+                    'meta_description' => 'One-day Highfield Level 1 International Award in Working in Confined Spaces in Nouakchott or on your site, in Arabic and English. Hazards, permits, safe entry.',
                 ],
                 'ar' => [
-                    'title' => 'الدخول إلى الأماكن المحصورة والتوعية بدور المراقب',
-                    'summary' => 'التعرف على الأماكن المحصورة وفهم مخاطرها ودور الشخص المراقب في الدخول الآمن.',
-                    'overview' => 'قد تحتوي الخزانات والحفر والأوعية وشبكات الصرف على أجواء سامة أو ناقصة الأكسجين. تشرح هذه الدورة كيفية تحديد الأماكن المحصورة، ولماذا يتطلب الدخول إليها تصريح عمل ونظام عمل آمنًا، وكيف يتم فحص الأجواء، وما يجب على الشخص المراقب فعله قبل الدخول وأثناءه وبعده.',
-                    'target_audience' => 'العاملون الذين يدخلون الأماكن المحصورة، والمراقبون، والمشرفون الذين يصدرون تصاريح الدخول أو يتحكمون فيها.',
+                    'title' => 'شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة',
+                    'summary' => 'تنطوي الأماكن المحصورة على مخاطر جسيمة تهدد الحياة وغالبًا ما تكون خفية، منها نقص الأكسجين والغازات السامة والغمر وصعوبة الدخول أو الخروج.',
+                    'overview' => 'تنطوي الأماكن المحصورة على مخاطر جسيمة تهدد الحياة وغالبًا ما تكون خفية، منها نقص الأكسجين والغازات السامة والغمر وصعوبة الدخول أو الخروج. صُمّم هذا المؤهل المعتمد دوليًا للعمال والفنيين والمراقبين والمشرفين الذين يعملون داخل الخزانات والأوعية والصوامع والخنادق والأماكن الصناعية المغلقة أو بالقرب منها، ويبني لديهم الوعي الأساسي للتعرف على مخاطر الأماكن المحصورة واتباع إجراءات الدخول الآمن.',
+                    'target_audience' => null,
                     'objectives' => [
-                        'التعرف على المكان المحصور ومخاطره الخاصة',
-                        'فهم تصاريح العمل وأنظمة الدخول الآمن',
-                        'معرفة كيف يحمي فحص الغاز والتهوية الداخلين',
-                        'أداء دور المراقب وإطلاق الإنذار بشكل صحيح',
+                        'تحديد ما يُعدّ مكانًا محصورًا والتعرف على أهم المخاطر الجوية والمادية',
+                        'فهم واجبات ومسؤوليات أصحاب العمل والداخلين والمراقبين ومشرفي الدخول، بما فيها المسؤوليات القانونية',
+                        'اتباع متطلبات نظام العمل الآمن (تصريح العمل والعزل وفحص الأجواء)',
+                        'اختيار معدات الحماية والمراقبة واستخدامها بأمان',
+                        'فهم ترتيبات الطوارئ واعتبارات الإنقاذ وإيقاف العمل عند تغيّر المخاطر',
                     ],
-                    'meta_description' => 'دورة الدخول إلى الأماكن المحصورة والتوعية بدور المراقب المعتمدة من Highfield في نواكشوط: المخاطر والتصاريح وفحص الغاز.',
+                    'awarding_body' => 'مؤسسة Highfield Qualifications (المملكة المتحدة)',
+                    'duration_text' => 'يوم واحد',
+                    'assessment' => 'امتحان اختيار من متعدد مدته 30 دقيقة (15 سؤالًا؛ النجاح 60%، والامتياز 80%)',
+                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والإنجليزية)',
+                    'cta_label' => 'اطلب حجزًا جماعيًا / مواعيد الدورة',
+                    'meta_title' => 'شهادة Highfield المستوى الأول في العمل في الأماكن المحصورة، نواكشوط',
+                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة ليوم واحد في نواكشوط أو في موقعكم، بالعربية والإنجليزية: المخاطر والتصاريح والدخول الآمن.',
                 ],
             ],
 

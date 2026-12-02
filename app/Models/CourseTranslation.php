@@ -9,6 +9,7 @@ class CourseTranslation extends Model
 {
     protected $fillable = [
         'locale', 'title', 'summary', 'overview', 'target_audience', 'duration_text', 'certification',
+        'awarding_body', 'assessment', 'delivery_options', 'cta_label',
         'objectives', 'modules', 'practical_skills', 'meta_title', 'meta_description',
     ];
 

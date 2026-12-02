@@ -74,7 +74,7 @@ class CourseSession extends Model
 
     public function placeLabel(): string
     {
-        return $this->city ?: __('Nouakchott');
+        return __($this->city ?: 'Nouakchott');
     }
 
     public function feeLabel(): ?string

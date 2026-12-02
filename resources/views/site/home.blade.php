@@ -1,6 +1,6 @@
 @extends('layouts.site', ['active' => null])
 
-@section('title', __('Certified HSE training in Mauritania'))
+@section('title', __('International Health & Safety Training in Mauritania'))
 @section('description', __('Highfield approved HSE training centre in Nouakchott: first aid, fire safety, work at height, confined space and risk assessment courses, plus HSE consultancy.'))
 
 @section('content')
@@ -10,8 +10,8 @@
     <div class="ms-hero__scrim" aria-hidden="true"></div>
     <div class="ms-container ms-section ms-stack ms-stack--lg">
         <span class="ms-eyebrow ms-rise ms-delay-1">{{ __('Maurisafe Training · Nouakchott, Mauritania') }}</span>
-        <h1 class="ms-display ms-h1 ms-hero__title ms-rise ms-delay-2">{!! __('Occupational Health & <span class="ms-accent-text">Safety</span> Excellence') !!}</h1>
-        <p class="ms-lead ms-rise ms-delay-3">{{ __('Certified HSE training and consultancy for high-risk industries across Mauritania.') }}</p>
+        <h1 class="ms-display ms-h1 ms-hero__title ms-rise ms-delay-2">{!! __('International Health & <span class="ms-accent-text">Safety</span> Training in Mauritania.') !!}</h1>
+        <p class="ms-lead ms-rise ms-delay-3">{{ __('Equip your workforce with globally recognized certifications. Practical, compliance-driven Occupational Health, Safety, and Environment (HSE) training delivered in Nouakchott or on-site at your operational facility.') }}</p>
         <div class="ms-cluster ms-rise ms-delay-4">
             <a href="#upcoming" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('View upcoming courses') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
             <a href="{{ localized_route('reserve', ['type' => 'private_session']) }}" class="ms-btn ms-btn--outline-light ms-btn--lg">{{ __('Request a private session') }}</a>
@@ -72,7 +72,7 @@
         </div>
         <div class="ms-stats-band" data-reveal>
             <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">{{ __('years frontline industrial experience') }}</span></div>
-            <div><span class="ms-stats-band__value"><span data-count="5">5</span></span><span class="ms-stats-band__label">{{ __('Highfield accredited qualifications') }}</span></div>
+            <div><span class="ms-stats-band__value"><span data-count="{{ $highfieldCount }}">{{ $highfieldCount }}</span></span><span class="ms-stats-band__label">{{ __('Highfield accredited qualifications') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">{{ __('high-risk sectors served') }}</span></div>
         </div>
@@ -162,41 +162,21 @@
     </div>
 </section>
 
-{{-- About, mission, vision, values --}}
+{{-- About (client copy), mission, vision, key highlights --}}
 <section class="ms-section" id="about">
     <div class="ms-container ms-split ms-split--top">
         <div class="ms-stack ms-stack--lg" data-reveal>
-            <span class="ms-eyebrow">{{ __('About Maurisafe Training') }}</span>
-            <h2 class="ms-display ms-h2">{{ __('Bridging global safety frameworks with local operational realities') }}</h2>
-            <div class="ms-prose">
-                <p>{{ __('Founded in April 2025 and headquartered in Nouakchott, Maurisafe Training is a specialized Occupational Health, Safety, and Environment (HSE) training provider dedicated to elevating workplace safety standards across Mauritania.') }}</p>
-                <p>{{ __('Operating as an approved Highfield Qualifications international training center, Maurisafe equips workforces across high-risk industries with practical, life-saving competencies.') }}</p>
-            </div>
+            <span class="ms-eyebrow">{{ __('Who we are') }}</span>
+            <h2 class="ms-display ms-h2">{{ __('About Maurisafe Training') }}</h2>
+            @include('site.partials.about-copy')
+            <a href="{{ localized_route('about') }}" class="ms-btn ms-btn--outline">{{ __('More about us') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
         </div>
         <div class="ms-stack">
-            <div class="ms-card ms-mission" data-reveal>
-                <span class="ms-eyebrow">{{ __('Our mission') }}</span>
-                <h3 class="ms-h3">{{ __('Protect Lives & Elevate Standards') }}</h3>
-                <p class="ms-muted">{{ __('Deliver practical, internationally accredited HSE training and technical consultancy that turn awareness into operational excellence.') }}</p>
-            </div>
-            <div class="ms-card ms-mission" data-reveal>
-                <span class="ms-eyebrow">{{ __('Our vision') }}</span>
-                <h3 class="ms-h3">{{ __('Mauritania’s Safety Benchmark') }}</h3>
-                <p class="ms-muted">{{ __('Be the most trusted, innovative safety partner empowering organizations across Mauritania to achieve zero-harm workplaces.') }}</p>
-            </div>
+            @include('site.partials.mission-vision')
         </div>
     </div>
     <div class="ms-container">
-        <ul class="ms-values" data-reveal>
-            @foreach ([
-                [__('Integrity & Quality'), __('Strict international quality assurance and ethical standards in every assessment and certification.')],
-                [__('Practical Impact'), __('Hands-on, behavior-based learning that workers can immediately apply on site.')],
-                [__('Prevention First'), __('Proactive hazard identification and a non-punitive safety culture where every worker takes ownership of safety.')],
-                [__('Adaptability'), __('Flexible training tailored to client schedules, site environments, and operational risks.')],
-            ] as [$value, $text])
-                <li><strong>{{ $value }}</strong><span>{{ $text }}</span></li>
-            @endforeach
-        </ul>
+        @include('site.partials.key-highlights')
     </div>
 </section>
 
