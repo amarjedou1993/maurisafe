@@ -6,6 +6,7 @@ use App\Enums\StaffRole;
 use App\Support\Totp;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
@@ -38,6 +39,26 @@ class User extends Authenticatable
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    /** The super admin who created this account from the back office. */
+    public function inviter(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'invited_by');
+    }
+
+    /**
+     * Where the account stands, for the Staff accounts screen:
+     * disabled, locked, pending (has not finished first sign-in) or active.
+     */
+    public function staffStatus(): string
+    {
+        return match (true) {
+            ! $this->is_active => 'disabled',
+            $this->isLocked() => 'locked',
+            ! $this->hasTwoFactorEnabled() => 'pending',
+            default => 'active',
+        };
     }
 
     // ── Roles ───────────────────────────────────────────────
