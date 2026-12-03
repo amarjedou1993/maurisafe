@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ContactMessage;
 use App\Support\Audit;
+use App\Support\ListView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,9 +21,20 @@ class MessageController extends Controller
         $filters = $request->validate([
             'status' => ['nullable', Rule::enum(MessageStatus::class)],
             'q' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
+        $list = ListView::from($request, [
+            'received' => 'created_at',
+            'name' => 'name',
+            'subject' => 'subject',
+            'status' => fn ($q, $dir) => $q->orderByRaw("case status when 'new' then 0 when 'read' then 1 else 2 end ".$dir),
+        ], 'received', 'desc');
+
         $base = fn () => ContactMessage::query()
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->when($filters['q'] ?? null, function ($q, $term) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('company', 'like', $like)
@@ -33,8 +45,9 @@ class MessageController extends Controller
         $byStatus = $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('admin.messages.index', [
-            'messages' => $base()->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-                ->withCount('notes')->latest('id')->paginate(30)->withQueryString(),
+            'messages' => $list->paginate($base()->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+                ->withCount('notes')),
+            'list' => $list,
             'filters' => $filters,
             'counts' => ['' => $byStatus->sum()] + collect(MessageStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($byStatus[$s->value] ?? 0)])->all(),
         ]);

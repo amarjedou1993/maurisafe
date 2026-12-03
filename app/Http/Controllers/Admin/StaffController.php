@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\ListView;
 use App\Support\StaffAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +29,15 @@ class StaffController extends Controller
             'status' => ['nullable', 'in:active,pending,disabled'],
         ]);
 
-        $staff = User::query()
+        $list = ListView::from($request, [
+            'default' => fn ($q, $dir) => $q->orderBy('is_active', $dir === 'asc' ? 'desc' : 'asc')
+                ->orderByRaw("case role when 'super_admin' then 0 when 'admin' then 1 else 2 end ".$dir)->orderBy('name', $dir),
+            'name' => 'name',
+            'role' => fn ($q, $dir) => $q->orderByRaw("case role when 'super_admin' then 0 when 'admin' then 1 else 2 end ".$dir),
+            'login' => fn ($q, $dir) => $q->orderByRaw('last_login_at is null')->orderBy('last_login_at', $dir),
+        ], 'default');
+
+        $staff = $list->paginate(User::query()
             ->when($filters['q'] ?? null, function ($q, $term) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
@@ -39,10 +48,7 @@ class StaffController extends Controller
                 'pending' => $q->where('is_active', true)->whereNull('two_factor_confirmed_at'),
                 default => $q->where('is_active', true)->whereNotNull('two_factor_confirmed_at'),
             })
-            ->orderByDesc('is_active')
-            ->orderByRaw("case role when 'super_admin' then 0 when 'admin' then 1 else 2 end")
-            ->orderBy('name')
-            ->get();
+        );
 
         $all = User::query()->get(['id', 'role', 'is_active', 'two_factor_confirmed_at']);
         $counts = [
@@ -52,7 +58,7 @@ class StaffController extends Controller
             'disabled' => $all->where('is_active', false)->count(),
         ];
 
-        return view('admin.staff.index', compact('staff', 'filters', 'counts'));
+        return view('admin.staff.index', compact('staff', 'list', 'filters', 'counts'));
     }
 
     public function create(): View

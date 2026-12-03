@@ -11,7 +11,9 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\CourseSession;
+use App\Models\CourseTranslation;
 use App\Support\Audit;
+use App\Support\ListView;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,29 +35,42 @@ class SessionController extends Controller
             'when' => ['nullable', 'in:upcoming,past,cancelled,all'],
             'course' => ['nullable', 'integer'],
             'visibility' => ['nullable', 'in:public,private'],
+            'language' => ['nullable', Rule::enum(TrainingLanguage::class)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'q' => ['nullable', 'string', 'max:100'],
         ]);
         $when = $filters['when'] ?? 'upcoming';
 
-        $scopes = [
-            'upcoming' => fn (Builder $q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today()),
-            'past' => fn (Builder $q) => $q->where('status', '!=', SessionStatus::Cancelled)
-                ->where(fn ($w) => $w->where('status', SessionStatus::Completed)->orWhereDate('starts_on', '<', today())),
-            'cancelled' => fn (Builder $q) => $q->where('status', SessionStatus::Cancelled),
-            'all' => fn (Builder $q) => $q,
-        ];
+        $list = ListView::from($request, [
+            'date' => 'starts_on',
+            'course' => fn ($q, $dir) => $q->orderBy(CourseTranslation::select('title')->whereColumn('course_id', 'course_sessions.course_id')
+                ->where('locale', app()->getLocale())->limit(1), $dir),
+            'seats' => 'requested_seats',
+        ], 'date', $when === 'upcoming' ? 'asc' : 'desc');
 
+        // Archived sessions, and the sessions of archived courses, live on the Archive page.
         $base = fn () => CourseSession::query()
+            ->active()
             ->when($filters['course'] ?? null, fn ($q, $id) => $q->where('course_id', $id))
-            ->when($filters['visibility'] ?? null, fn ($q, $v) => $q->where('is_public', $v === 'public'));
+            ->when($filters['visibility'] ?? null, fn ($q, $v) => $q->where('is_public', $v === 'public'))
+            ->when($filters['language'] ?? null, fn ($q, $l) => $q->where('language', $l))
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('starts_on', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('starts_on', '<=', $d))
+            ->when($filters['q'] ?? null, function ($q, $term) {
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+                $q->where(fn ($w) => $w->where('reference', 'like', $like)->orWhere('location', 'like', $like)
+                    ->orWhere('city', 'like', $like)->orWhere('instructor_name', 'like', $like)
+                    ->orWhereHas('course.translations', fn ($t) => $t->where('title', 'like', $like)));
+            });
 
-        $sessions = $base()
+        $scopes = self::scopes();
+
+        $sessions = $list->paginate($base()
             ->tap($scopes[$when])
             ->with('course.translations')
             ->withSum(['registrations as requested_seats' => fn ($q) => $q->where('status', '!=', RegistrationStatus::Declined->value)], 'participants')
-            ->withCount(['registrations as new_requests' => fn ($q) => $q->where('status', RegistrationStatus::New->value)])
-            ->orderBy('starts_on', $when === 'upcoming' ? 'asc' : 'desc')
-            ->limit(200)
-            ->get();
+            ->withCount(['registrations as new_requests' => fn ($q) => $q->where('status', RegistrationStatus::New->value)]));
 
         $counts = [];
         foreach ($scopes as $key => $scope) {
@@ -64,12 +79,73 @@ class SessionController extends Controller
 
         return view('admin.sessions.index', [
             'sessions' => $sessions,
-            'months' => $sessions->groupBy(fn ($s) => $s->starts_on->format('Y-m')),
+            'list' => $list,
             'filters' => $filters,
             'when' => $when,
             'counts' => $counts,
             'courses' => $this->courseOptions(),
         ]);
+    }
+
+    /** @return array<string, \Closure(Builder): mixed> */
+    private static function scopes(): array
+    {
+        return [
+            'upcoming' => fn (Builder $q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today()),
+            'past' => fn (Builder $q) => $q->where('status', '!=', SessionStatus::Cancelled)
+                ->where(fn ($w) => $w->where('status', SessionStatus::Completed)->orWhereDate('starts_on', '<', today())),
+            'cancelled' => fn (Builder $q) => $q->where('status', SessionStatus::Cancelled),
+            'all' => fn (Builder $q) => $q,
+        ];
+    }
+
+    /** Sessions that may go to the archive: finished, cancelled, or already in the past. */
+    private static function archivable(Builder $q): Builder
+    {
+        return $q->where(fn ($w) => $w->whereIn('status', [SessionStatus::Completed, SessionStatus::Cancelled])
+            ->orWhereDate('ends_on', '<', today())
+            ->orWhere(fn ($x) => $x->whereNull('ends_on')->whereDate('starts_on', '<', today())));
+    }
+
+    public function archive(Request $request, CourseSession $session): RedirectResponse
+    {
+        if ($session->archived_at) {
+            return back()->with('status', __('Nothing to change.'));
+        }
+        if (! $session->canBeArchived()) {
+            return back()->withErrors(['action' => __('Only past or cancelled sessions can be archived. Cancel this session first if it will not run.')]);
+        }
+
+        $session->forceFill(['archived_at' => now()])->save();
+        Audit::record('session.archived', $session, [], ['course' => $session->course?->translation('en')->title, 'starts_on' => $session->starts_on->toDateString()]);
+
+        return redirect()->route('admin.sessions.index', $request->only('when'))
+            ->with('status', __('Session moved to the archive. Find it under Archive in the menu.'));
+    }
+
+    /** Move every finished or cancelled session out of the main list at once. */
+    public function archivePast(Request $request): RedirectResponse
+    {
+        $when = $request->input('when') === 'cancelled' ? 'cancelled' : 'past';
+        $ids = CourseSession::active()->tap(self::scopes()[$when])->tap(fn ($q) => self::archivable($q))->pluck('id');
+        if ($ids->isNotEmpty()) {
+            CourseSession::whereIn('id', $ids)->update(['archived_at' => now()]);
+            Audit::record('session.archived', null, [], ['sessions' => (string) $ids->count(), 'via' => 'archive_all_past']);
+        }
+
+        return redirect()->route('admin.sessions.index', ['when' => $when])
+            ->with('status', trans_choice('{0} Nothing to archive.|{1} 1 session moved to the archive.|[2,*] :count sessions moved to the archive.', $ids->count()));
+    }
+
+    public function restore(Request $request, CourseSession $session): RedirectResponse
+    {
+        if ($session->archived_at) {
+            $session->forceFill(['archived_at' => null])->save();
+            Audit::record('session.restored', $session, [], ['course' => $session->course?->translation('en')->title, 'starts_on' => $session->starts_on->toDateString()]);
+        }
+
+        return redirect()->route('admin.archive.index', ['type' => 'sessions'])
+            ->with('status', __('Session restored. It is back in the Sessions list.'));
     }
 
     public function create(Request $request): View
@@ -146,6 +222,10 @@ class SessionController extends Controller
 
         Audit::record('session.deleted', $session, $this->auditValues($session->load('course.translations')));
         $session->delete();
+
+        if (request('back') === 'archive') {
+            return redirect()->route('admin.archive.index', ['type' => 'sessions'])->with('status', __('Session deleted.'));
+        }
 
         return redirect()->route('admin.sessions.index')->with('status', __('Session deleted.'));
     }

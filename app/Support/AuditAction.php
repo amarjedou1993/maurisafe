@@ -49,6 +49,9 @@ class AuditAction
         'course.unpublished' => ['Course taken off the site', 'eye-off', 'warning'],
         'course.archived' => ['Course archived', 'archive', 'neutral'],
         'course.restored' => ['Course restored', 'refresh', 'info'],
+        'course.deleted' => ['Course deleted', 'trash', 'danger'],
+        'session.archived' => ['Session archived', 'archive', 'neutral'],
+        'session.restored' => ['Session restored', 'refresh', 'info'],
         'session.created' => ['Session scheduled', 'calendar', 'success'],
         'session.updated' => ['Session changed', 'pencil', 'info'],
         'session.cancelled' => ['Session cancelled', 'x-circle', 'warning'],
@@ -126,7 +129,7 @@ class AuditAction
         if ($list = $ids[$morph(Course::class)] ?? null) {
             Course::withTrashed()->with('translations')->whereIn('id', array_unique($list))->get()
                 ->each(function (Course $c) use (&$out) {
-                    $out[$c->getMorphClass().':'.$c->id] = [$c->title(), route('admin.courses.edit', $c)];
+                    $out[$c->getMorphClass().':'.$c->id] = [$c->title(), $c->trashed() ? null : route('admin.courses.edit', $c)];
                 });
         }
         if ($list = $ids[$morph(CourseSession::class)] ?? null) {

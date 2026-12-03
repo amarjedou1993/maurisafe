@@ -27,6 +27,7 @@
                 [__('Sessions'), 'admin.sessions.index', 'calendar', null, 'e'],
                 [__('Trainees'), null, 'users', 4, null],
                 [__('Exam papers'), null, 'file', 4, null],
+                [__('Archive'), 'admin.archive.index', 'archive', null, 'h'],
             ],
             __('Inbox') => [
                 [__('Registrations'), 'admin.registrations.index', 'inbox', null, 'r', \App\Models\Registration::where('status', 'new')->count()],

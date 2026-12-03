@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CourseStatus;
 use App\Enums\DeliveryMode;
 use App\Enums\RegistrationStatus;
 use App\Enums\SessionStatus;
@@ -40,6 +41,7 @@ class CourseSession extends Model
             'language' => TrainingLanguage::class,
             'is_public' => 'boolean',
             'fee_amount' => 'decimal:2',
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -54,10 +56,24 @@ class CourseSession extends Model
         return $this->hasMany(Registration::class);
     }
 
+    /** Not in the archive, and its course is not archived either (what the Sessions list shows). */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereNull('archived_at')
+            ->whereHas('course', fn (Builder $q) => $q->where('status', '!=', CourseStatus::Archived));
+    }
+
+    /** Finished, cancelled or dated in the past: may be moved to the archive. */
+    public function canBeArchived(): bool
+    {
+        return in_array($this->status, [SessionStatus::Completed, SessionStatus::Cancelled], true) || $this->isPast();
+    }
+
     /** Public, still scheduled, not started yet, and its course is published. */
     public function scopePublicUpcoming(Builder $query): void
     {
         $query->where('is_public', true)
+            ->whereNull('archived_at')
             ->where('status', SessionStatus::Scheduled)
             ->whereDate('starts_on', '>=', today())
             ->whereHas('course', fn (Builder $q) => $q->published());

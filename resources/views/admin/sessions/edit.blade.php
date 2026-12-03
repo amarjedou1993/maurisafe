@@ -28,6 +28,15 @@
         <div class="ms-alert ms-alert--danger" role="alert"><x-icon name="alert" /><div>{{ $message }}</div></div>
     @enderror
 
+    @if ($session->archived_at)
+        <div class="ms-alert ms-alert--info"><x-icon name="archive" />
+            <div class="ms-alert__row">
+                <span>{{ __('This session is in the archive, so it is not in the Sessions list.') }}</span>
+                <form method="POST" action="{{ route('admin.sessions.restore', $session) }}" data-once>@csrf<button type="submit" class="ms-btn ms-btn--outline ms-btn--sm"><x-icon name="refresh" />{{ __('Restore') }}</button></form>
+            </div>
+        </div>
+    @endif
+
     <section class="ms-course-head">
         <span class="ms-datechip ms-datechip--lg @if ($session->status === \App\Enums\SessionStatus::Cancelled) ms-datechip--off @endif" aria-hidden="true">
             <span class="ms-datechip__month">{{ $start->translatedFormat('M') }}</span>
@@ -52,6 +61,12 @@
                 <a href="{{ $course->url() }}#sessions" class="ms-btn ms-btn--outline" target="_blank" rel="noopener"><x-icon name="eye" />{{ __('View on the site') }}</a>
             @endif
             <a href="{{ route('admin.sessions.create', ['from' => $session->id]) }}" class="ms-btn ms-btn--outline"><x-icon name="copy" />{{ __('Schedule another like this') }}</a>
+            @if (! $session->archived_at && $session->canBeArchived())
+                <form method="POST" action="{{ route('admin.sessions.archive', $session) }}" data-once>
+                    @csrf
+                    <button type="submit" class="ms-btn ms-btn--outline"><x-icon name="archive" />{{ __('Move to archive') }}</button>
+                </form>
+            @endif
         </div>
     </section>
 

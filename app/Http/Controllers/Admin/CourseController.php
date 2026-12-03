@@ -11,6 +11,7 @@ use App\Models\Course;
 use App\Models\CourseTranslation;
 use App\Support\Audit;
 use App\Support\CourseImage;
+use App\Support\ListView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -41,34 +42,49 @@ class CourseController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(CourseStatus::class)],
+            'status' => ['nullable', Rule::in([CourseStatus::Published->value, CourseStatus::Draft->value])],
+            'category' => ['nullable', Rule::in(array_keys(Course::CATEGORIES))],
+            'accreditation' => ['nullable', Rule::enum(Accreditation::class)],
         ]);
 
-        $courses = Course::query()
-            ->with(['translations'])
-            ->withCount(['sessions as upcoming_count' => fn ($q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today())])
-            ->withMin(['sessions as next_session_on' => fn ($q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today())], 'starts_on')
-            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+        $list = ListView::from($request, [
+            'position' => fn ($q, $dir) => $q->orderByRaw("case status when 'published' then 0 else 1 end ".$dir)->orderBy('sort_order', $dir),
+            'title' => fn ($q, $dir) => $q->orderBy(CourseTranslation::select('title')->whereColumn('course_id', 'courses.id')
+                ->where('locale', app()->getLocale())->limit(1), $dir),
+            'status' => 'status',
+            'next' => fn ($q, $dir) => $q->orderByRaw('next_session_on is null')->orderBy('next_session_on', $dir),
+            'updated' => 'updated_at',
+        ], 'position');
+
+        // Archived courses live on the Archive page, not here.
+        $base = fn () => Course::query()
+            ->where('status', '!=', CourseStatus::Archived)
+            ->when($filters['category'] ?? null, fn ($q, $c) => $q->where('category', $c))
+            ->when($filters['accreditation'] ?? null, fn ($q, $a) => $q->where('accreditation', $a))
             ->when($filters['q'] ?? null, function ($q, $term) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
                 $q->where(fn ($w) => $w->where('slug', 'like', $like)
                     ->orWhereHas('translations', fn ($t) => $t->where('title', 'like', $like)));
-            })
-            ->orderByRaw("case status when 'published' then 0 when 'draft' then 1 else 2 end")
-            ->ordered()
-            ->get();
+            });
 
-        $counts = Course::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $courses = $list->paginate($base()
+            ->with(['translations'])
+            ->withCount(['sessions as upcoming_count' => fn ($q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today())])
+            ->withMin(['sessions as next_session_on' => fn ($q) => $q->where('status', SessionStatus::Scheduled)->whereDate('starts_on', '>=', today())], 'starts_on')
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status)));
+
+        $counts = $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('admin.courses.index', [
             'courses' => $courses,
+            'list' => $list,
             'filters' => $filters,
             'counts' => [
                 '' => $counts->sum(),
                 'published' => (int) ($counts['published'] ?? 0),
                 'draft' => (int) ($counts['draft'] ?? 0),
-                'archived' => (int) ($counts['archived'] ?? 0),
             ],
+            'archived' => Course::where('status', CourseStatus::Archived)->count(),
         ]);
     }
 
@@ -225,11 +241,43 @@ class CourseController extends Controller
     {
         $old = $course->status;
         if ($old !== $status) {
-            $course->forceFill(['status' => $status, 'updated_by' => $request->user()->getKey()])->save();
+            $course->forceFill([
+                'status' => $status,
+                'archived_at' => $status === CourseStatus::Archived ? now() : null,
+                'updated_by' => $request->user()->getKey(),
+            ])->save();
             Audit::record($action, $course, ['status' => $old->value], ['status' => $status->value]);
         }
 
+        if ($request->input('back') === 'archive') {
+            return redirect()->route('admin.archive.index', ['type' => 'courses'])->with('status', $message);
+        }
+
         return redirect()->route('admin.courses.edit', $course)->with('status', $message);
+    }
+
+    /**
+     * Delete an archived course for good (from the Archive page). Only possible
+     * while no request points at it, so the inbox never loses its history.
+     */
+    public function destroy(Course $course): RedirectResponse
+    {
+        if ($course->status !== CourseStatus::Archived) {
+            return back()->withErrors(['action' => __('Archive the course first. Only archived courses can be deleted.')]);
+        }
+        if ($course->registrations()->exists()) {
+            return back()->withErrors(['action' => __('This course has requests, so it cannot be deleted. It stays in the archive: the requests keep their link.')]);
+        }
+
+        $title = $course->translation('en')->title;
+        DB::transaction(function () use ($course) {
+            $course->sessions()->get()->each->delete();
+            $course->delete();
+        });
+        Audit::record('course.deleted', $course, ['slug' => $course->slug, 'title' => $title]);
+
+        return redirect()->route('admin.archive.index', ['type' => 'courses'])
+            ->with('status', __('“:title” is deleted.', ['title' => $title]));
     }
 
     /**
