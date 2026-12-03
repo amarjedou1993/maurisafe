@@ -15,7 +15,9 @@ class CourseController extends Controller
         $courses = Course::published()->ordered()->with(['translations', 'upcomingSessions'])->get();
 
         return view('site.courses.index', [
-            'sessions' => CourseSession::publicUpcoming()->with('course.translations')->orderBy('starts_on')->get(),
+            'sessions' => CourseSession::publicUpcoming()->with('course.translations')
+                ->withSum(['registrations as requested_seats' => fn ($q) => $q->where('status', '!=', 'declined')], 'participants')
+                ->orderBy('starts_on')->get(),
             'courses' => $courses,
             'schema' => StructuredData::graph(
                 StructuredData::breadcrumbs([

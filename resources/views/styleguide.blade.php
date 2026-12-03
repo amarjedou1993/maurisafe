@@ -28,11 +28,11 @@
         <h2 class="ms-title">Colour</h2>
         <div class="ms-grid ms-grid--narrow">
             @foreach ([
-                'bg' => ['Ground', '#F8FAFC'], 'surface' => ['Surface', '#FFFFFF'], 'surface-3' => ['Surface 3', '#F1F5F9'],
-                'border' => ['Border strong', '#CBD5E1'], 'ink' => ['Brand ink', '#0F2A2E'], 'text' => ['Text', '#0F2A2E'],
-                'muted' => ['Text subtle', '#475569'], 'accent' => ['Safety orange', '#F7941D'], 'accent-hover' => ['Orange hover', '#F9A63F'],
-                'accent-deep' => ['Orange text', '#C2410C'], 'success' => ['Success', '#15803D'], 'warning' => ['Warning', '#B45309'],
-                'danger' => ['Danger', '#B91C1C'], 'info' => ['Info', '#1D4ED8'],
+                'bg' => ['Mist', '#F4F7F9'], 'surface' => ['Surface', '#FFFFFF'], 'surface-3' => ['Surface 3', '#EAF0F4'],
+                'border' => ['Border strong', '#C9D5DE'], 'ink' => ['Logo navy', '#043650'], 'text' => ['Text', '#132D3D'],
+                'muted' => ['Text subtle', '#455B6B'], 'accent' => ['Hard-hat yellow', '#FFC107'], 'accent-hover' => ['Yellow hover', '#FFCD38'],
+                'accent-deep' => ['Amber text', '#8A6100'], 'success' => ['Success', '#137A3B'], 'warning' => ['Warning', '#B3530B'],
+                'danger' => ['Danger', '#B42323'], 'info' => ['Info', '#0B62B8'],
             ] as $key => [$name, $hex])
                 <div class="ms-swatch ms-swatch--{{ $key }}">
                     <div class="ms-swatch__chip"></div>
@@ -46,13 +46,13 @@
     <section class="ms-stack">
         <h2 class="ms-title">Type</h2>
         <div class="ms-card ms-stack ms-stack--lg">
-            <p class="ms-display ms-h2">Display · Plus Jakarta Sans 800</p>
+            <p class="ms-display ms-h2">Display · Archivo 800, width 74%</p>
             <p class="ms-display ms-h3">Fire awareness training</p>
-            <p class="ms-title">Section title · Plus Jakarta Sans 800</p>
-            <p class="ms-lead">Lead paragraph · 20px. Practical, certified safety courses for companies and individuals.</p>
-            <p>Body · Plus Jakarta Sans 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
+            <p class="ms-title">Section title · Archivo 800</p>
+            <p class="ms-lead">Lead paragraph · 19px. Practical, certified safety courses for companies and individuals.</p>
+            <p>Body · Archivo 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
             <p class="ms-small ms-muted">Small muted · 14px</p>
-            <p lang="ar" dir="rtl" class="ms-h4">التدريب على السلامة · Cairo</p>
+            <p lang="ar" dir="rtl" class="ms-h4">التدريب على السلامة · Noto Kufi Arabic / IBM Plex Sans Arabic</p>
         </div>
     </section>
 
