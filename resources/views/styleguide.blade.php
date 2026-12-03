@@ -46,13 +46,13 @@
     <section class="ms-stack">
         <h2 class="ms-title">Type</h2>
         <div class="ms-card ms-stack ms-stack--lg">
-            <p class="ms-display ms-h2">Display · Archivo 800, width 74%</p>
+            <p class="ms-display ms-h2">Display · Inter Tight 800</p>
             <p class="ms-display ms-h3">Fire awareness training</p>
-            <p class="ms-title">Section title · Archivo 800</p>
+            <p class="ms-title">Section title · Inter Tight 800</p>
             <p class="ms-lead">Lead paragraph · 19px. Practical, certified safety courses for companies and individuals.</p>
-            <p>Body · Archivo 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
+            <p>Body · Inter 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
             <p class="ms-small ms-muted">Small muted · 14px</p>
-            <p lang="ar" dir="rtl" class="ms-h4">التدريب على السلامة · Noto Kufi Arabic / IBM Plex Sans Arabic</p>
+            <p lang="ar" dir="rtl" class="ms-h4">التدريب على السلامة · Alexandria</p>
         </div>
     </section>
 
