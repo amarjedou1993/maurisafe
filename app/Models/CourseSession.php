@@ -56,6 +56,18 @@ class CourseSession extends Model
         return $this->hasMany(Registration::class);
     }
 
+    /** Trainees on this session's list. */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    /** Exams held during this session (usually one, on the last day). */
+    public function examSessions(): HasMany
+    {
+        return $this->hasMany(ExamSession::class)->orderBy('exam_date')->orderBy('id');
+    }
+
     /** Not in the archive, and its course is not archived either (what the Sessions list shows). */
     public function scopeActive(Builder $query): void
     {

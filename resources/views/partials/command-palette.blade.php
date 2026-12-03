@@ -14,6 +14,8 @@
     if (! $inReview) {
         $do[] = ['label' => __('Add a course'), 'href' => route('admin.courses.create'), 'icon' => 'plus', 'words' => 'new course create training'];
         $do[] = ['label' => __('Schedule a session'), 'href' => route('admin.sessions.create'), 'icon' => 'calendar', 'words' => 'new session date class'];
+        $do[] = ['label' => __('Add a trainee'), 'href' => route('admin.trainees.create'), 'icon' => 'user-plus', 'words' => 'new trainee person student candidate'];
+        $do[] = ['label' => __('Enter exam results'), 'href' => route('admin.exams.index'), 'icon' => 'award', 'words' => 'scores marks papers upload scan'];
     }
     if (! $inReview && $user->can('manage-staff')) {
         $do[] = ['label' => __('Add a staff member'), 'href' => route('admin.staff.create'), 'icon' => 'user-plus', 'words' => 'invite new user person'];

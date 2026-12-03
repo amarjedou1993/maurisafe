@@ -5,7 +5,12 @@ namespace App\Providers;
 use App\Enums\StaffRole;
 use App\Models\ContactMessage;
 use App\Models\CourseSession;
+use App\Models\Enrollment;
+use App\Models\ExamAttempt;
+use App\Models\ExamPaper;
+use App\Models\ExamSession;
 use App\Models\Registration;
+use App\Models\Trainee;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -49,6 +54,11 @@ class AppServiceProvider extends ServiceProvider
         Route::model('session', CourseSession::class);
         Route::model('registration', Registration::class);
         Route::model('message', ContactMessage::class);
+        Route::model('trainee', Trainee::class);         // by ulid
+        Route::model('exam', ExamSession::class);
+        Route::model('attempt', ExamAttempt::class);     // by ulid
+        Route::model('paper', ExamPaper::class);         // by ulid
+        Route::model('enrollment', Enrollment::class);
 
         View::composer('*', function ($view) {
             $locales = config('maurisafe.locales');

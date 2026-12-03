@@ -5,7 +5,11 @@ namespace App\Support;
 use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\CourseSession;
+use App\Models\ExamAttempt;
+use App\Models\ExamPaper;
+use App\Models\ExamSession;
 use App\Models\Registration;
+use App\Models\Trainee;
 use App\Models\User;
 
 /**
@@ -60,8 +64,22 @@ class AuditAction
         'registration.note_added' => ['Note added to a request', 'message', 'neutral'],
         'message.status_changed' => ['Message status changed', 'mail', 'info'],
         'message.note_added' => ['Note added to a message', 'message', 'neutral'],
-        'paper.viewed' => ['Exam paper viewed', 'file', 'info'],
+        'trainee.created' => ['Trainee added', 'user-plus', 'success'],
+        'trainee.updated' => ['Trainee details changed', 'pencil', 'info'],
+        'trainee.deleted' => ['Trainee deleted', 'trash', 'danger'],
+        'trainee.enrolled' => ['Put on a session', 'calendar', 'success'],
+        'trainee.unenrolled' => ['Taken off a session', 'x-circle', 'warning'],
+        'enrollment.status_changed' => ['Attendance changed', 'users', 'info'],
+        'exam.created' => ['Exam set up', 'award', 'success'],
+        'exam.updated' => ['Exam changed', 'pencil', 'info'],
+        'exam.deleted' => ['Exam deleted', 'trash', 'danger'],
+        'result.recorded' => ['Exam result recorded', 'clipboard', 'success'],
         'result.changed' => ['Exam result changed', 'clipboard', 'warning'],
+        'result.details_changed' => ['Certificate or notes changed', 'pencil', 'info'],
+        'paper.uploaded' => ['Exam paper uploaded', 'upload', 'success'],
+        'paper.replaced' => ['Exam paper replaced', 'refresh', 'warning'],
+        'paper.viewed' => ['Exam paper viewed', 'file', 'info'],
+        'paper.downloaded' => ['Exam paper downloaded', 'download', 'warning'],
     ];
 
     public static function label(string $action): string
@@ -143,6 +161,31 @@ class AuditAction
             Registration::whereIn('id', array_unique($list))->get(['id', 'full_name'])
                 ->each(function (Registration $r) use (&$out) {
                     $out[$r->getMorphClass().':'.$r->id] = [$r->full_name, route('admin.registrations.show', $r)];
+                });
+        }
+        if ($list = $ids[$morph(Trainee::class)] ?? null) {
+            Trainee::withTrashed()->whereIn('id', array_unique($list))->get(['id', 'ulid', 'full_name', 'deleted_at'])
+                ->each(function (Trainee $t) use (&$out) {
+                    $out[$t->getMorphClass().':'.$t->id] = [$t->full_name, $t->trashed() ? null : route('admin.trainees.show', $t)];
+                });
+        }
+        if ($list = $ids[$morph(ExamSession::class)] ?? null) {
+            ExamSession::with('courseSession.course.translations')->whereIn('id', array_unique($list))->get()
+                ->each(function (ExamSession $e) use (&$out) {
+                    $label = ($e->courseSession?->course?->title() ?? __('Exam')).' · '.$e->exam_date->locale(app()->getLocale())->translatedFormat('j M Y');
+                    $out[$e->getMorphClass().':'.$e->id] = [$label, route('admin.exams.show', $e)];
+                });
+        }
+        if ($list = $ids[$morph(ExamAttempt::class)] ?? null) {
+            ExamAttempt::withTrashed()->with('trainee')->whereIn('id', array_unique($list))->get()
+                ->each(function (ExamAttempt $a) use (&$out) {
+                    $out[$a->getMorphClass().':'.$a->id] = [$a->trainee?->full_name ?? __('Trainee'), $a->trashed() ? null : route('admin.results.show', $a)];
+                });
+        }
+        if ($list = $ids[$morph(ExamPaper::class)] ?? null) {
+            ExamPaper::with('attempt.trainee')->whereIn('id', array_unique($list))->get()
+                ->each(function (ExamPaper $p) use (&$out) {
+                    $out[$p->getMorphClass().':'.$p->id] = [__('Paper of :name', ['name' => $p->attempt?->trainee?->full_name ?? '?']), $p->attempt && ! $p->attempt->trashed() ? route('admin.results.show', $p->attempt) : null];
                 });
         }
         if ($list = $ids[$morph(ContactMessage::class)] ?? null) {
