@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
@@ -21,9 +20,8 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        User::factory()->superAdmin()->create(['name' => 'Super Admin', 'email' => 'super@maurisafe.test']);
-        User::factory()->admin()->create(['name' => 'Office Admin', 'email' => 'admin@maurisafe.test']);
-        User::factory()->reviewer()->create(['name' => 'External Reviewer', 'email' => 'reviewer@maurisafe.test']);
+        // One account per role, with real-looking names (see DemoStaffSeeder).
+        $this->call(DemoStaffSeeder::class);
 
         // Public site content: the real course catalogue plus demo dates and demo inbox requests,
         // then demo trainees with exam results on past sessions (phase 4),

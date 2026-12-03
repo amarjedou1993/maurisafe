@@ -98,6 +98,14 @@ class User extends Authenticatable
         return $this->role->homeRoute();
     }
 
+    /** The first word of the person's name, for greetings ("Good morning, Aicha"). */
+    public function firstName(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name)) ?: [];
+
+        return $parts[0] ?? '';
+    }
+
     public function initials(): string
     {
         $parts = preg_split('/\s+/u', trim($this->name)) ?: [];

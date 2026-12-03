@@ -6,9 +6,9 @@
     $user = auth()->user();
     $now = now()->locale(app()->getLocale());
     $hour = (int) $now->format('G');
-    $greeting = $hour < 12 ? __('Good morning, :name', ['name' => Str::before($user->name, ' ')])
-        : ($hour < 18 ? __('Good afternoon, :name', ['name' => Str::before($user->name, ' ')])
-        : __('Good evening, :name', ['name' => Str::before($user->name, ' ')]));
+    $greeting = $hour < 12 ? __('Good morning, :name', ['name' => $user->firstName()])
+        : ($hour < 18 ? __('Good afternoon, :name', ['name' => $user->firstName()])
+        : __('Good evening, :name', ['name' => $user->firstName()]));
 @endphp
 
 @section('content')

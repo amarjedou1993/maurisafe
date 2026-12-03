@@ -4,7 +4,7 @@
 
 @php
     $user = auth()->user();
-    $first = Str::before($user->name, ' ');
+    $first = $user->firstName();
     $now = now()->locale(app()->getLocale());
     $hour = (int) $now->format('G');
     $greeting = $hour < 12 ? __('Good morning, :name', ['name' => $first])

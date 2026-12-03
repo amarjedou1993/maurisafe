@@ -5,7 +5,8 @@
 
 @php
     $user = auth()->user();
-    $inReview = request()->routeIs('review.*');
+    // Reviewers only ever use the portal, so their own account pages keep the portal menu too.
+    $inReview = request()->routeIs('review.*') || $user->role === \App\Enums\StaffRole::Reviewer;
     $areaLabel = $inReview ? __('Reviewer portal') : __('Back office');
     $homeUrl = route($inReview ? 'review.dashboard' : $user->homeRoute());
 
