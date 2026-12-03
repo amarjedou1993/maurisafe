@@ -45,7 +45,7 @@
         </div>
         <div class="ms-field @error('ends_on') ms-field--error @enderror">
             <label class="ms-label" for="ends_on">{{ __('Last day') }} <span class="ms-optional">{{ __('optional') }}</span></label>
-            <input class="ms-input" type="date" id="ends_on" name="ends_on" value="{{ old('ends_on', $session->ends_on?->toDateString()) }}" dir="ltr"
+            <input class="ms-input" type="date" id="ends_on" name="ends_on" data-dp-after="starts_on" value="{{ old('ends_on', $session->ends_on?->toDateString()) }}" dir="ltr"
                 @error('ends_on') aria-invalid="true" aria-describedby="ends_on-error" @enderror>
             <span class="ms-hint">{{ __('Only for courses over several days.') }}</span>
             <x-field-error name="ends_on" />

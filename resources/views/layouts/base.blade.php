@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="{{ versioned_asset('assets/css/maurisafe.css') }}">
     <script src="{{ versioned_asset('assets/js/maurisafe.js') }}" defer></script>
+    <script src="{{ versioned_asset('assets/js/datepicker.js') }}" defer></script>
     @stack('head')
 </head>
 <body class="@yield('body_class')">

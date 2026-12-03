@@ -41,7 +41,7 @@
     <div class="ms-grid-fields">
         <div class="ms-field @error('date_of_birth') ms-field--error @enderror">
             <label class="ms-label" for="date_of_birth">{{ __('Date of birth') }} <span class="ms-optional">{{ __('optional') }}</span></label>
-            <input class="ms-input" type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $trainee->date_of_birth?->toDateString()) }}" max="{{ today()->subDay()->toDateString() }}" dir="ltr" {!! $field('date_of_birth') !!}>
+            <input class="ms-input" type="date" id="date_of_birth" name="date_of_birth" data-dp-view="years" data-dp-age value="{{ old('date_of_birth', $trainee->date_of_birth?->toDateString()) }}" max="{{ today()->subDay()->toDateString() }}" dir="ltr" {!! $field('date_of_birth') !!}>
             <x-field-error name="date_of_birth" />
         </div>
         <div class="ms-field @error('nationality') ms-field--error @enderror">
