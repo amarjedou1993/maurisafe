@@ -23,14 +23,14 @@
                 [__('Dashboard'), 'admin.dashboard', 'home', null, 'd'],
             ],
             __('Training') => [
-                [__('Courses'), null, 'book', 3, null],
-                [__('Sessions'), null, 'calendar', 3, null],
+                [__('Courses'), 'admin.courses.index', 'book', null, 'c'],
+                [__('Sessions'), 'admin.sessions.index', 'calendar', null, 'e'],
                 [__('Trainees'), null, 'users', 4, null],
                 [__('Exam papers'), null, 'file', 4, null],
             ],
             __('Inbox') => [
-                [__('Registrations'), null, 'inbox', 3, null],
-                [__('Messages'), null, 'mail', 3, null],
+                [__('Registrations'), 'admin.registrations.index', 'inbox', null, 'r', \App\Models\Registration::where('status', 'new')->count()],
+                [__('Messages'), 'admin.messages.index', 'mail', null, 'm', \App\Models\ContactMessage::where('status', 'new')->count()],
                 [__('Reviewer comments'), null, 'message', 5, null],
             ],
         ];
@@ -81,12 +81,17 @@
             @foreach ($nav as $heading => $items)
                 <div class="ms-sidebar__section">
                     @if ($heading !== '')<p class="ms-sidebar__heading">{{ $heading }}</p>@endif
-                    @foreach ($items as [$label, $routeName, $icon, $phase, $key])
+                    @foreach ($items as $item)
+                        @php [$label, $routeName, $icon, $phase, $key] = $item; $badge = $item[5] ?? 0; @endphp
                         @if ($routeName)
                             <a href="{{ route($routeName) }}" class="ms-nav-link" @if ($isCurrent($routeName)) aria-current="page" @endif
                                @if ($key) data-shortcut="g {{ $key }}" aria-keyshortcuts="G {{ strtoupper($key) }}" @endif>
                                 <x-icon :name="$icon" /><span class="ms-nav-link__label">{{ $label }}</span>
-                                @if ($key)<kbd class="ms-nav-link__key" aria-hidden="true">G {{ strtoupper($key) }}</kbd>@endif
+                                @if ($badge)
+                                    <span class="ms-nav-link__badge" title="{{ trans_choice('{1} 1 new|[2,*] :count new', $badge) }}">{{ $badge }}<span class="ms-visually-hidden"> {{ __('new') }}</span></span>
+                                @elseif ($key)
+                                    <kbd class="ms-nav-link__key" aria-hidden="true">G {{ strtoupper($key) }}</kbd>
+                                @endif
                             </a>
                         @else
                             <span class="ms-nav-link ms-nav-link--soon" title="{{ __('Arrives in phase :n', ['n' => $phase]) }}">

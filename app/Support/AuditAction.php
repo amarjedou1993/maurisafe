@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\ContactMessage;
+use App\Models\Course;
+use App\Models\CourseSession;
+use App\Models\Registration;
 use App\Models\User;
 
 /**
@@ -39,6 +43,20 @@ class AuditAction
         'staff.password_chosen' => ['Password chosen', 'key', 'success'],
         'staff.two_factor_reset' => ['Two-step sign-in reset', 'smartphone', 'warning'],
         'staff.unlocked' => ['Account unlocked', 'unlock', 'info'],
+        'course.created' => ['Course created', 'book', 'success'],
+        'course.updated' => ['Course edited', 'pencil', 'info'],
+        'course.published' => ['Course published', 'globe', 'success'],
+        'course.unpublished' => ['Course taken off the site', 'eye-off', 'warning'],
+        'course.archived' => ['Course archived', 'archive', 'neutral'],
+        'course.restored' => ['Course restored', 'refresh', 'info'],
+        'session.created' => ['Session scheduled', 'calendar', 'success'],
+        'session.updated' => ['Session changed', 'pencil', 'info'],
+        'session.cancelled' => ['Session cancelled', 'x-circle', 'warning'],
+        'session.deleted' => ['Session deleted', 'trash', 'danger'],
+        'registration.status_changed' => ['Request status changed', 'inbox', 'info'],
+        'registration.note_added' => ['Note added to a request', 'message', 'neutral'],
+        'message.status_changed' => ['Message status changed', 'mail', 'info'],
+        'message.note_added' => ['Note added to a message', 'message', 'neutral'],
         'paper.viewed' => ['Exam paper viewed', 'file', 'info'],
         'result.changed' => ['Exam result changed', 'clipboard', 'warning'],
     ];
@@ -85,5 +103,52 @@ class AuditAction
         }
 
         return $ids ? User::whereIn('id', array_unique($ids))->pluck('name', 'id')->all() : [];
+    }
+
+    /**
+     * Readable names of the courses, sessions, requests and messages a set of entries
+     * acted on, keyed "type:id", in a few queries. Deleted rows are still named.
+     *
+     * @return array<string, array{0: string, 1: ?string}> label, link
+     */
+    public static function subjects(iterable $logs): array
+    {
+        $ids = [];
+        foreach ($logs as $log) {
+            if ($log->auditable_type && $log->auditable_id) {
+                $ids[$log->auditable_type][] = $log->auditable_id;
+            }
+        }
+
+        $out = [];
+        $morph = fn (string $class) => (new $class)->getMorphClass();
+
+        if ($list = $ids[$morph(Course::class)] ?? null) {
+            Course::withTrashed()->with('translations')->whereIn('id', array_unique($list))->get()
+                ->each(function (Course $c) use (&$out) {
+                    $out[$c->getMorphClass().':'.$c->id] = [$c->title(), route('admin.courses.edit', $c)];
+                });
+        }
+        if ($list = $ids[$morph(CourseSession::class)] ?? null) {
+            CourseSession::withTrashed()->with('course.translations')->whereIn('id', array_unique($list))->get()
+                ->each(function (CourseSession $s) use (&$out) {
+                    $label = ($s->course?->title() ?? __('Session')).' · '.$s->starts_on->locale(app()->getLocale())->translatedFormat('j M Y');
+                    $out[$s->getMorphClass().':'.$s->id] = [$label, $s->trashed() ? null : route('admin.sessions.edit', $s)];
+                });
+        }
+        if ($list = $ids[$morph(Registration::class)] ?? null) {
+            Registration::whereIn('id', array_unique($list))->get(['id', 'full_name'])
+                ->each(function (Registration $r) use (&$out) {
+                    $out[$r->getMorphClass().':'.$r->id] = [$r->full_name, route('admin.registrations.show', $r)];
+                });
+        }
+        if ($list = $ids[$morph(ContactMessage::class)] ?? null) {
+            ContactMessage::whereIn('id', array_unique($list))->get(['id', 'name'])
+                ->each(function (ContactMessage $m) use (&$out) {
+                    $out[$m->getMorphClass().':'.$m->id] = [$m->name, route('admin.messages.show', $m)];
+                });
+        }
+
+        return $out;
     }
 }

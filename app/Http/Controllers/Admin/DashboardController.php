@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MessageStatus;
+use App\Enums\RegistrationStatus;
 use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
@@ -18,8 +20,7 @@ use Illuminate\View\View;
 
 /**
  * Back office home: what needs attention today.
- * Courses, sessions and the inbox get their own screens in phase 3; until then
- * this page already reads the real tables, so numbers are live from day one.
+ * Numbers are live; each tile and list links to its own screen.
  */
 class DashboardController extends Controller
 {
@@ -113,6 +114,7 @@ class DashboardController extends Controller
             'newInbox' => $newRegistrations + $newMessages,
             'activity' => $activity,
             'targets' => AuditAction::targetNames($activity),
+            'subjects' => AuditAction::subjects($activity),
             'canAudit' => $canAudit,
             'security' => $security,
         ]);
@@ -140,24 +142,26 @@ class DashboardController extends Controller
         $registrations = Registration::with('course.translations')->latest('id')->limit(6)->get()
             ->map(fn (Registration $r) => [
                 'kind' => 'registration',
+                'url' => route('admin.registrations.show', $r),
                 'name' => $r->full_name,
                 'company' => $r->company,
                 'subject' => $r->course?->title() ?? __('Any course'),
                 'detail' => trans_choice('{1} 1 person|[2,*] :count people', max(1, (int) $r->participants)),
                 'private' => $r->request_type?->value === 'private_session',
-                'new' => $r->status === 'new',
+                'new' => $r->status === RegistrationStatus::New,
                 'at' => $r->created_at,
             ]);
 
         $messages = ContactMessage::latest('id')->limit(6)->get()
             ->map(fn (ContactMessage $m) => [
                 'kind' => 'message',
+                'url' => route('admin.messages.show', $m),
                 'name' => $m->name,
                 'company' => $m->company,
                 'subject' => $m->subject ?: Str::limit($m->message, 60),
                 'detail' => null,
                 'private' => false,
-                'new' => $m->status === 'new',
+                'new' => $m->status === MessageStatus::New,
                 'at' => $m->created_at,
             ]);
 

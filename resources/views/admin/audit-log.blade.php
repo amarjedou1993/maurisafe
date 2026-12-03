@@ -9,6 +9,7 @@
 
 @php
     $targets = \App\Support\AuditAction::targetNames($logs);
+    $subjects = \App\Support\AuditAction::subjects($logs);
     $userMorph = (new \App\Models\User)->getMorphClass();
     $filtered = ($filters['action'] ?? null) || ($filters['user'] ?? null);
     $days = $logs->getCollection()->groupBy(fn ($log) => $log->created_at->toDateString());
@@ -92,6 +93,13 @@
                                     <div class="ms-log__details">
                                         @if ($log->auditable_type === $userMorph && isset($targets[$log->auditable_id]))
                                             <span class="ms-chip"><x-icon name="arrow-right" class="ms-flip-rtl" width="12" height="12" />{{ $targets[$log->auditable_id] }}</span>
+                                        @elseif (isset($subjects[$log->auditable_type.':'.$log->auditable_id]))
+                                            @php [$subjectLabel, $subjectUrl] = $subjects[$log->auditable_type.':'.$log->auditable_id]; @endphp
+                                            @if ($subjectUrl)
+                                                <a href="{{ $subjectUrl }}" class="ms-chip ms-chip--link"><x-icon name="arrow-right" class="ms-flip-rtl" width="12" height="12" /><span dir="auto">{{ Str::limit($subjectLabel, 48) }}</span></a>
+                                            @else
+                                                <span class="ms-chip"><span dir="auto">{{ Str::limit($subjectLabel, 48) }}</span></span>
+                                            @endif
                                         @elseif ($log->auditable_type && $log->auditable_type !== $userMorph)
                                             <span class="ms-chip ms-ltr">{{ class_basename($log->auditable_type) }} #{{ $log->auditable_id }}</span>
                                         @endif

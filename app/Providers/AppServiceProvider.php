@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\StaffRole;
+use App\Models\ContactMessage;
+use App\Models\CourseSession;
+use App\Models\Registration;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
 
         // {member} in /admin/staff/{member} is a staff account.
         Route::model('member', User::class);
+        Route::model('session', CourseSession::class);
+        Route::model('registration', Registration::class);
+        Route::model('message', ContactMessage::class);
 
         View::composer('*', function ($view) {
             $locales = config('maurisafe.locales');

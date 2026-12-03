@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\DeliveryMode;
+use App\Enums\RegistrationStatus;
 use App\Enums\SessionStatus;
 use App\Enums\TrainingLanguage;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,6 +36,7 @@ class CourseSession extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'status' => SessionStatus::class,
+            'delivery_mode' => DeliveryMode::class,
             'language' => TrainingLanguage::class,
             'is_public' => 'boolean',
             'fee_amount' => 'decimal:2',
@@ -79,8 +82,39 @@ class CourseSession extends Model
         return $start->translatedFormat('j M Y').' – '.$end->translatedFormat('j M Y');
     }
 
+    /** Shown on the public site right now: public, scheduled, not started, course published. */
+    public function isOnPublicSite(): bool
+    {
+        return $this->is_public
+            && $this->status === SessionStatus::Scheduled
+            && $this->starts_on->gte(today())
+            && $this->course?->isLive();
+    }
+
+    public function isPast(): bool
+    {
+        return ($this->ends_on ?? $this->starts_on)->lt(today());
+    }
+
+    /**
+     * Seats asked for in requests that are not declined. Uses the
+     * requested_seats aggregate when the query loaded it.
+     */
+    public function seatsRequested(): int
+    {
+        if (array_key_exists('requested_seats', $this->attributes)) {
+            return (int) $this->attributes['requested_seats'];
+        }
+
+        return (int) $this->registrations()->where('status', '!=', RegistrationStatus::Declined->value)->sum('participants');
+    }
+
     public function placeLabel(): string
     {
+        if ($this->delivery_mode === DeliveryMode::Online) {
+            return __('Online');
+        }
+
         return __($this->city ?: 'Nouakchott');
     }
 

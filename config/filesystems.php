@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Course photos, written straight under public/ so no storage:link symlink
+        // is needed (shared hosting such as LWS often refuses symlinks).
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

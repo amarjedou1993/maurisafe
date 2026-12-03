@@ -21,7 +21,17 @@ class Course extends Model
 
     protected $fillable = [
         'slug', 'status', 'category', 'accreditation', 'duration_days', 'duration_hours', 'image_path',
-        'registration_url', 'is_featured', 'sort_order', 'published_at',
+        'image_width', 'image_height', 'registration_url', 'is_featured', 'sort_order', 'published_at',
+    ];
+
+    /** Subject areas: drive the icon on placeholders and lists. value => English label */
+    public const CATEGORIES = [
+        'first-aid' => 'First aid',
+        'safety' => 'Health and safety',
+        'height' => 'Work at height',
+        'confined-space' => 'Confined spaces',
+        'risk' => 'Risk and permits',
+        'fire' => 'Fire safety',
     ];
 
     protected function casts(): array
@@ -32,6 +42,8 @@ class Course extends Model
             'duration_days' => 'float',
             'is_featured' => 'boolean',
             'published_at' => 'datetime',
+            'image_width' => 'integer',
+            'image_height' => 'integer',
         ];
     }
 
@@ -43,6 +55,12 @@ class Course extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(CourseSession::class);
+    }
+
+    /** "Reserve a seat" requests that named this course. */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
     }
 
     /** Sessions the public may see and book, soonest first. */
@@ -69,8 +87,11 @@ class Course extends Model
         $locale ??= app()->getLocale();
         $rows = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
 
-        return $rows->firstWhere('locale', $locale)
-            ?? $rows->firstWhere('locale', config('app.fallback_locale', 'en'))
+        $written = $rows->filter(fn (CourseTranslation $t) => filled($t->title));
+
+        return $written->firstWhere('locale', $locale)
+            ?? $written->firstWhere('locale', config('app.fallback_locale', 'en'))
+            ?? $rows->firstWhere('locale', $locale)
             ?? $rows->first()
             ?? new CourseTranslation(['title' => $this->slug]);
     }
@@ -86,10 +107,30 @@ class Course extends Model
         return localized_route('courses.show', ['course' => $this->slug], $locale);
     }
 
-    /** Photo URL, or null while the course has no photo yet. */
+    /**
+     * Photo URL, or null while the course has no photo yet. Uploaded photos live in
+     * public/uploads (see the "uploads" disk); a file dropped in public/assets/img/photos also works.
+     */
     public function imageUrl(): ?string
     {
-        return $this->image_path ? asset('storage/'.$this->image_path) : photo_url('course-'.$this->slug);
+        return $this->image_path ? asset('uploads/'.$this->image_path) : photo_url('course-'.$this->slug);
+    }
+
+    /** Visible on the public site right now. */
+    public function isLive(): bool
+    {
+        return $this->status === CourseStatus::Published && ($this->published_at === null || $this->published_at->isPast());
+    }
+
+    /** @return array<string, string> value => label in the current language */
+    public static function categoryOptions(): array
+    {
+        return array_map(fn ($label) => __($label), self::CATEGORIES);
+    }
+
+    public function categoryLabel(): ?string
+    {
+        return isset(self::CATEGORIES[$this->category]) ? __(self::CATEGORIES[$this->category]) : $this->category;
     }
 
     /** Icon for the course's subject, used on placeholders and lists. */

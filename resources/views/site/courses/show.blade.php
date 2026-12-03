@@ -3,10 +3,22 @@
 @section('title', $t->meta_title ?: $t->title)
 @section('description', $t->meta_description ?: $t->summary)
 
+@if ($preview)
+    @section('noindex', true)
+@endif
+
 @php($next = $sessions->first())
 @php($cta = $t->cta_label ?: __('Request a private session'))
 
 @section('content')
+@if ($preview)
+    <div class="ms-preview-bar" role="status">
+        <div class="ms-container ms-preview-bar__inner">
+            <span><x-icon name="eye" />{{ __('Preview: this course is not on the public site. Only signed-in staff can see this page.') }}</span>
+            <a href="{{ route('admin.courses.edit', $course) }}">{{ __('Back to editing') }}</a>
+        </div>
+    </div>
+@endif
 <section class="ms-hero ms-hero--photo ms-hero--course">
     <x-photo :name="'course-'.$course->slug" :src="$course->imageUrl()" class="ms-hero__media" :eager="true" :icon="$course->icon()" />
     <div class="ms-hero__scrim" aria-hidden="true"></div>
