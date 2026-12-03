@@ -50,7 +50,7 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="ar" dir="rtl">', false)
             ->assertSee('موريسيف')
-            ->assertSee('الدورات العامة القادمة في نواكشوط');
+            ->assertSee('الدورات القادمة في نواكشوط');
 
         $this->get('/ar/courses/basic-first-aid-cpr-aed')
             ->assertSee('الإسعافات الأولية الأساسية والإنعاش القلبي الرئوي ومزيل الرجفان');
@@ -87,7 +87,7 @@ class PublicPagesTest extends TestCase
 
         $response = $this->get('/');
         $table = substr($response->getContent(), strpos($response->getContent(), 'id="upcoming"'), 8000);
-        $table = substr($table, 0, strpos($table, '</table>'));
+        $table = substr($table, 0, strpos($table, '</section>'));
 
         $this->assertStringContainsString('Basic First Aid, CPR &amp; AED', $table);
         $this->assertStringNotContainsString('Health and Safety Awareness', $table);
@@ -196,12 +196,12 @@ class PublicPagesTest extends TestCase
     public function test_home_hero_and_about_use_the_clients_copy(): void
     {
         $this->get('/')
-            ->assertSee('International Health & <span class="ms-accent-text">Safety</span> Training in Mauritania.', false)
+            ->assertSee('International Health & <span class="ms-sline">Safety</span> Training in Mauritania.', false)
             ->assertSee('Equip your workforce with globally recognized certifications.')
             ->assertSee('About Maurisafe Training')
             ->assertSee('Bilingual Delivery')
-            ->assertSee('2 Languages')
-            ->assertSee('Arabic · English')
+            ->assertSee('training languages')
+            ->assertSee('Arabic & English')
             ->assertDontSee('French')
             ->assertSee('href="http://localhost/about"', false);
 

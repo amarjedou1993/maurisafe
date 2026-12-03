@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Browser security headers. The Content-Security-Policy allows only our own
- * scripts and styles plus Google Fonts, so no inline <script> or style="" in views.
+ * scripts, styles and fonts (all self-hosted), so no inline <script> or style="" in views.
  */
 class SecurityHeaders
 {
@@ -19,8 +19,8 @@ class SecurityHeaders
         $csp = implode('; ', [
             "default-src 'self'",
             "script-src 'self'",
-            "style-src 'self' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
+            "style-src 'self'",
+            "font-src 'self'",
             "img-src 'self' data:",
             "connect-src 'self'",
             "form-action 'self'",

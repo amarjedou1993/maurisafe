@@ -20,8 +20,8 @@ enum Accreditation: string
     public function badge(): string
     {
         return match ($this) {
-            self::Highfield => 'ms-badge--accent',
-            self::Maurisafe => 'ms-badge--ink',
+            self::Highfield => 'ms-badge--navy',
+            self::Maurisafe => 'ms-badge--accent',
         };
     }
 }

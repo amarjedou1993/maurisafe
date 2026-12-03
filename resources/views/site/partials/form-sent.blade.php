@@ -1,5 +1,5 @@
 <div class="ms-card ms-sent" role="status" tabindex="-1" data-autofocus>
-    <span class="ms-sent__icon"><x-icon name="check-circle" /></span>
+    <svg class="ms-done-check" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44"/><path d="M28 50 L42 63 L70 33"/></svg>
     <h2 class="ms-title">{{ $title }}</h2>
     <p class="ms-muted">{{ $text }}</p>
     <div class="ms-cluster">

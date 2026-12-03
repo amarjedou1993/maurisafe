@@ -8,7 +8,7 @@
         @include('partials.brand', ['light' => true])
         <div class="ms-stack ms-stack--lg">
             <span class="ms-eyebrow">{{ __('Staff area') }}</span>
-            <p class="ms-display ms-auth__headline">{!! __('Safety <span class="ms-accent-text">starts</span> here') !!}</p>
+            <p class="ms-display ms-auth__headline">{!! __('Safety work starts <span class="ms-sline">here.</span>') !!}</p>
             <ul class="ms-auth__points">
                 <li><x-icon name="lock" />{{ __('Two-step sign-in for every staff account') }}</li>
                 <li><x-icon name="file" />{{ __('Exam papers stay private, every view is logged') }}</li>

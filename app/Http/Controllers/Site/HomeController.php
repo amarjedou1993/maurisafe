@@ -18,6 +18,7 @@ class HomeController extends Controller
         return view('site.home', [
             'sessions' => CourseSession::publicUpcoming()
                 ->with('course.translations')
+                ->withSum(['registrations as requested_seats' => fn ($q) => $q->where('status', '!=', 'declined')], 'participants')
                 ->orderBy('starts_on')
                 ->limit(6)
                 ->get(),
