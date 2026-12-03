@@ -179,6 +179,8 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
             // Inbox: requests and messages from the public site.
             Route::prefix('registrations')->name('registrations.')->controller(RegistrationController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
+                Route::put('/bulk-status', 'bulkStatus')->name('bulk-status');
+                Route::put('/bulk-undo', 'bulkUndo')->name('bulk-undo');
                 Route::get('/{registration}', 'show')->name('show');
                 Route::put('/{registration}/status', 'updateStatus')->name('status');
                 Route::post('/{registration}/notes', 'addNote')->name('notes');

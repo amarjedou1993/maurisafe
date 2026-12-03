@@ -10,6 +10,17 @@
 @php($next = $sessions->first())
 @php($cta = $t->cta_label ?: __('Request a private session'))
 
+@section('actionbar')
+    @if ($next)
+        <a href="{{ localized_route('reserve', ['session' => $next->id]) }}" class="ms-actionbar__main">
+            <span class="ms-actionbar__stack"><span>{{ __('Reserve a seat') }}</span><small>{{ $next->dateLabel() }}</small></span>
+            <x-icon name="arrow-right" class="ms-flip-rtl" />
+        </a>
+    @else
+        <a href="{{ localized_route('reserve', ['type' => 'private_session', 'course' => $course->slug]) }}" class="ms-actionbar__main">{{ __('Request this course') }} <x-icon name="arrow-right" class="ms-flip-rtl" /></a>
+    @endif
+@endsection
+
 @section('content')
 @if ($preview)
     <div class="ms-preview-bar" role="status">
@@ -20,7 +31,7 @@
     </div>
 @endif
 <section class="ms-hero ms-hero--photo ms-hero--course">
-    <x-photo :name="'course-'.$course->slug" :src="$course->imageUrl()" class="ms-hero__media" :eager="true" :icon="$course->icon()" />
+    <x-photo :name="'course-'.$course->slug" :src="$course->image_path ? $course->imageUrl() : null" class="ms-hero__media" :eager="true" :icon="$course->icon()" />
     <div class="ms-hero__scrim" aria-hidden="true"></div>
     <div class="ms-container ms-stack ms-hero--course__inner">
         @include('site.partials.breadcrumbs', ['crumbs' => [
@@ -152,6 +163,8 @@
                     </div>
                 </div>
             </section>
+
+            @include('site.partials.course-faq')
         </div>
 
         <aside class="ms-with-aside__side">

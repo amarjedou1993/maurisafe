@@ -23,7 +23,9 @@ class ReservationController extends Controller
 {
     public function create(Request $request): View
     {
-        $sessions = CourseSession::publicUpcoming()->with('course.translations')->orderBy('starts_on')->get();
+        $sessions = CourseSession::publicUpcoming()->with('course.translations')
+            ->withSum(['registrations as requested_seats' => fn ($q) => $q->where('status', '!=', 'declined')], 'participants')
+            ->orderBy('starts_on')->get();
         $courses = Course::published()->ordered()->with('translations')->get();
 
         // Pre-select from links such as /reserve?session=12 or /reserve?course=basic-fire-safety&type=private_session

@@ -1,6 +1,6 @@
 <a href="{{ $course->url() }}" class="ms-card ms-card--flush ms-card--interactive ms-course-card" data-reveal>
     <div class="ms-zoom ms-course-card__media">
-        <x-photo :name="'course-'.$course->slug" :src="$course->imageUrl()" class="ms-zoom__inner" :icon="$course->icon()" />
+        <x-photo :name="'course-'.$course->slug" :src="$course->image_path ? $course->imageUrl() : null" class="ms-zoom__inner" :icon="$course->icon()" sizes="(max-width: 640px) 85vw, 33vw" />
     </div>
     <div class="ms-stack ms-stack--sm ms-card__body">
         @include('site.partials.badge', ['course' => $course])

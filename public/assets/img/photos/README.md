@@ -1,6 +1,6 @@
 # Site photos
 
-Drop real photos here and they replace the placeholders automatically. No code change.
+Drop real photos here and they replace the stand-in stock photos (in `stock/`) automatically. No code change.
 Use these exact names (`.jpg`, `.webp` or `.png`). Landscape, at least 1600 px wide for heroes.
 
 | File | Where it shows |

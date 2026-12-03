@@ -47,6 +47,48 @@ class InboxAdminTest extends TestCase
         $this->post(route('admin.registrations.notes', $r), ['body' => ''])->assertSessionHasErrors('body');
     }
 
+    public function test_several_requests_can_be_marked_at_once_and_undone(): void
+    {
+        $this->actingAsStaff('admin');
+        $a = Registration::create(['full_name' => 'Mohamed Lemine', 'phone' => '1']);
+        $b = Registration::create(['full_name' => 'Aicha Ba', 'phone' => '2']);
+        $c = Registration::create(['full_name' => 'Oumar Diallo', 'phone' => '3', 'status' => 'enrolled']);
+
+        $this->get(route('admin.registrations.index'))->assertOk()->assertSee('data-bulkbar', false)->assertSee('name="ids[]"', false);
+
+        $this->from(route('admin.registrations.index'))
+            ->put(route('admin.registrations.bulk-status'), ['ids' => [$a->id, $b->id, $c->id], 'status' => 'contacted'])
+            ->assertRedirect(route('admin.registrations.index'))
+            ->assertSessionHas('status', '3 requests marked as “Contacted”.')
+            ->assertSessionHas('undo');
+        $this->assertSame(RegistrationStatus::Contacted, $a->fresh()->status);
+        $this->assertSame(RegistrationStatus::Contacted, $c->fresh()->status);
+
+        $token = session('undo')['token'];
+        $this->get(route('admin.registrations.index'))->assertSee('Undo');
+        $this->from(route('admin.registrations.index'))->put(route('admin.registrations.bulk-undo'), ['token' => $token])
+            ->assertSessionHas('status', 'Change undone.');
+        $this->assertSame(RegistrationStatus::New, $a->fresh()->status);
+        $this->assertSame(RegistrationStatus::New, $b->fresh()->status);
+        $this->assertSame(RegistrationStatus::Enrolled, $c->fresh()->status);
+
+        // An undo works once.
+        $this->from(route('admin.registrations.index'))->put(route('admin.registrations.bulk-undo'), ['token' => $token])
+            ->assertSessionHas('error');
+    }
+
+    public function test_bulk_marking_needs_a_selection_and_staff_access(): void
+    {
+        $this->actingAsStaff('admin');
+        $this->from(route('admin.registrations.index'))->put(route('admin.registrations.bulk-status'), ['status' => 'contacted'])
+            ->assertSessionHasErrors('ids');
+
+        $r = Registration::create(['full_name' => 'A', 'phone' => '1']);
+        $this->actingAsStaff('reviewer');
+        $this->put(route('admin.registrations.bulk-status'), ['ids' => [$r->id], 'status' => 'declined'])->assertForbidden();
+        $this->assertSame(RegistrationStatus::New, $r->fresh()->status);
+    }
+
     public function test_opening_a_message_marks_it_read_and_it_can_be_answered(): void
     {
         $this->actingAsStaff('admin');

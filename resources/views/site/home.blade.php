@@ -23,7 +23,7 @@
         </div>
         <div class="ms-hero2__visual ms-rise ms-delay-3">
             <div class="ms-shieldwin ms-duo">
-                <x-photo name="hero-home" class="ms-shieldwin__photo" :eager="true" icon="hard-hat" />
+                <x-photo name="hero-home" class="ms-shieldwin__photo" :eager="true" icon="hard-hat" sizes="(max-width: 900px) 70vw, 470px" />
             </div>
             @if ($sessions->isNotEmpty())
                 @include('site.partials.session-ticket', ['session' => $sessions->first(), 'float' => true, 'label' => __('Next public course')])
@@ -44,8 +44,8 @@
             <a href="{{ localized_route('courses.index') }}#calendar" class="ms-btn ms-btn--outline">{{ __('Full calendar') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
         </div>
         @if ($sessions->isNotEmpty())
-            <div class="ms-tickets" data-reveal>
-                @foreach ($sessions->take(4) as $session)
+            <div class="ms-tickets ms-tickets--home ms-swipe" data-swipe data-reveal>
+                @foreach ($sessions as $session)
                     @include('site.partials.session-ticket')
                 @endforeach
             </div>
@@ -82,7 +82,7 @@
             </div>
             <a href="{{ localized_route('courses.index') }}" class="ms-btn ms-btn--outline">{{ __('All courses') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
         </div>
-        <div class="ms-grid ms-grid--cards">
+        <div class="ms-grid ms-grid--cards ms-swipe" data-swipe>
             @foreach ($courses as $course)
                 @include('site.partials.course-card')
             @endforeach
@@ -117,7 +117,7 @@
             <a href="{{ localized_route('contact', ['subject' => 'consultancy']) }}" class="ms-btn ms-btn--ink" data-reveal>{{ __('Talk to a consultant') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
         </div>
         <div class="ms-split__media" data-reveal>
-            <x-photo name="consultancy" class="ms-split__photo" icon="clipboard" />
+            <x-photo name="consultancy" class="ms-split__photo" icon="clipboard" sizes="(max-width: 900px) 100vw, 45vw" />
             <span class="ms-split__accent" aria-hidden="true"></span>
             <div class="ms-float-card" aria-hidden="true">
                 <span class="ms-float-card__icon"><x-icon name="check-circle" /></span>
@@ -134,7 +134,7 @@
             <span class="ms-overline">{{ __('Sectors we serve') }}</span>
             <h2 class="ms-display ms-h2">{{ __('Built for high-risk industries') }}</h2>
         </div>
-        <div class="ms-grid ms-grid--sectors">
+        <div class="ms-grid ms-grid--sectors ms-swipe" data-swipe>
             @foreach ([
                 ['sector-mining', __('Mining & Quarrying'), 'hard-hat'],
                 ['sector-energy', __('Oil, Gas & Energy'), 'flame'],
@@ -142,7 +142,7 @@
                 ['sector-logistics', __('Manufacturing, Logistics & Port Operations'), 'activity'],
             ] as [$photo, $label, $icon])
                 <div class="ms-tile" data-reveal>
-                    <div class="ms-zoom"><x-photo :name="$photo" class="ms-zoom__inner" :icon="$icon" /></div>
+                    <div class="ms-zoom"><x-photo :name="$photo" class="ms-zoom__inner" :icon="$icon" sizes="(max-width: 640px) 80vw, 25vw" /></div>
                     <h3 class="ms-tile__label">{{ $label }}</h3>
                 </div>
             @endforeach

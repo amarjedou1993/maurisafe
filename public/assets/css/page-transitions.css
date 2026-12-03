@@ -1,0 +1,9 @@
+/* Smooth page changes between public pages (Chrome, Edge, Safari 18+; other browsers just load the page).
+   Loaded by the public layout only, so the back office keeps plain page loads. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: ms-vt-out 0.18s ease-in both; }
+  ::view-transition-new(root) { animation: ms-vt-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ms-site-header { view-transition-name: ms-site-header; }
+  .ms-actionbar { view-transition-name: ms-actionbar; }
+}

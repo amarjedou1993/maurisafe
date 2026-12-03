@@ -4798,3 +4798,223 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
   .ms-utility-bar__langs { --ms-cluster-gap: var(--ms-space-3); }
   .ms-utility-bar__langs { flex-shrink: 0; }
 }
+
+/* 25. Next level (Dec 2026): phone-first polish, booking tickets, motion, FAQ, bulk actions --------
+   Audit: https://claude.ai/artifact/E8XmZ794v43RjRwxGeRmVm */
+
+:root { --ms-dir: 1; }
+:root[dir="rtl"] { --ms-dir: -1; }
+
+/* Stand-in stock photos keep the same navy treatment as the client's will. */
+.ms-photo--stock { background: var(--ms-ink-2); }
+
+/* Home tickets: three wide tickets on desktop (the rest swipe on phones) */
+@media (min-width: 641px) {
+  .ms-tickets--home { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .ms-tickets--home > :nth-child(n+4) { display: none; }
+}
+@media (min-width: 1000px) { .ms-tickets--home { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Phone swipe rows: <div class="ms-swipe" data-swipe> (dots added by script) */
+.ms-swipe-dots { display: none; }
+@media (max-width: 640px) {
+  .ms-swipe {
+    display: flex !important; gap: var(--ms-space-3); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--ms-gutter, 20px);
+    margin-inline: calc(-1 * var(--ms-gutter, 20px)); padding: 4px var(--ms-gutter, 20px) var(--ms-space-4);
+    scrollbar-width: none;
+  }
+  .ms-swipe::-webkit-scrollbar { display: none; }
+  .ms-swipe > * { flex: 0 0 84%; min-inline-size: 0; scroll-snap-align: start; }
+  .ms-swipe::after { content: ""; flex: 0 0 1px; }
+  .ms-grid--sectors.ms-swipe > * { flex-basis: 72%; }
+  .ms-grid--sectors.ms-swipe .ms-tile { min-block-size: 240px; }
+  .ms-swipe-dots { display: flex; justify-content: center; gap: 6px; margin-block-start: calc(-1 * var(--ms-space-2)); }
+  .ms-swipe-dots button {
+    inline-size: 8px; block-size: 8px; padding: 0; border: 0; border-radius: 99px; background: var(--ms-border-strong); cursor: pointer;
+    transition: inline-size var(--ms-fast) var(--ms-ease), background var(--ms-fast);
+    /* a 44 px touch area around a small dot */
+    position: relative;
+  }
+  .ms-swipe-dots button::before { content: ""; position: absolute; inset: -18px -6px; }
+  .ms-swipe-dots button[aria-current="true"] { inline-size: 22px; background: var(--ms-ink); }
+}
+
+/* Phone home hero: next course in the first screen, the shield waits for bigger screens */
+@media (max-width: 640px) {
+  .ms-hero2 { padding-block-start: var(--ms-space-6); }
+  .ms-hero2__grid { gap: var(--ms-space-5); }
+  .ms-hero2__copy { display: contents; }
+  .ms-hero2__copy > .ms-overline { order: 1; }
+  .ms-hero2__title { order: 2; font-size: clamp(2rem, 1.2rem + 4vw, 2.5rem); }
+  :root[dir="rtl"] .ms-hero2__title { font-size: clamp(1.75rem, 1rem + 4vw, 2.25rem); }
+  .ms-hero2__copy > .ms-lead { order: 3; font-size: 1rem; }
+  .ms-hero2__copy > .ms-cluster { order: 4; }
+  .ms-hero2__copy > .ms-cluster .ms-btn { flex: 1 1 100%; justify-content: center; }
+  .ms-hero2__copy > .ms-cluster .ms-btn--outline { display: none; }
+  .ms-hero2__visual { order: 5; padding-block-end: 0; }
+  .ms-hero2__visual .ms-shieldwin, .ms-hero2__visual::before { display: none; }
+  .ms-hero2__visual .ms-ticket--float { margin-block-start: 0; }
+  .ms-hero2__copy > .ms-trust { order: 6; margin-block: 0 var(--ms-space-6); gap: var(--ms-space-3) var(--ms-space-4); }
+  .ms-trust__item { padding-inline-start: var(--ms-space-4); }
+}
+
+/* Phone action bar: Reserve, Call, WhatsApp */
+.ms-actionbar { display: none; }
+@media (max-width: 720px) {
+  .ms-actionbar {
+    position: fixed; z-index: 40; inset-inline: 0; inset-block-end: 0;
+    display: flex; gap: var(--ms-space-2);
+    padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--ms-surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-block-start: 1px solid var(--ms-border); box-shadow: 0 -10px 30px -12px rgba(2, 28, 43, 0.25);
+    transition: transform 0.35s var(--ms-ease), opacity 0.35s var(--ms-ease);
+  }
+  .ms-js .ms-actionbar:not(.is-shown) { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  body:has(.ms-actionbar) .ms-site-footer { padding-block-end: calc(var(--ms-space-10) + 72px); }
+  body:has(.ms-site-header[data-menu-open]) .ms-actionbar { transform: translateY(110%); }
+}
+.ms-actionbar__main {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 48px; padding-inline: var(--ms-space-4);
+  border-radius: var(--ms-radius-md); background: var(--ms-accent); color: var(--ms-accent-ink); font-weight: 700; text-decoration: none;
+}
+.ms-actionbar__main:hover, .ms-actionbar__main:active { background: var(--ms-accent-hover); color: var(--ms-accent-ink); }
+.ms-actionbar__main svg { inline-size: 18px; block-size: 18px; }
+.ms-actionbar__stack { display: flex; flex-direction: column; line-height: 1.15; text-align: start; }
+.ms-actionbar__stack small { font-size: 0.75rem; font-weight: 600; opacity: 0.75; }
+.ms-actionbar__icon {
+  flex: none; inline-size: 48px; block-size: 48px; display: grid; place-items: center; border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-border-strong); background: var(--ms-surface); color: var(--ms-ink);
+}
+.ms-actionbar__icon svg { inline-size: 22px; block-size: 22px; }
+.ms-actionbar__icon--wa { background: #1FA855; border-color: #1FA855; color: #fff; }
+.ms-actionbar__icon--wa:hover { color: #fff; }
+
+/* Bigger touch targets on touch screens */
+@media (pointer: coarse) {
+  .ms-site-footer a, .ms-utility-bar a, .ms-breadcrumbs a, .ms-session-list__foot a, .ms-booking-card__team a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .ms-site-footer .ms-stack--sm { gap: 0; }
+  .ms-utility-bar__langs a, .ms-utility-bar__langs span { padding-inline: 6px; }
+}
+
+/* Reserve: pick a date by tapping a ticket */
+.ms-datepick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--ms-space-3); }
+.ms-datepick__item {
+  position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: stretch; min-block-size: 72px;
+  border: 1.5px solid var(--ms-border); border-radius: var(--ms-radius-md); background: var(--ms-surface); overflow: hidden; cursor: pointer;
+  transition: border-color var(--ms-fast), box-shadow var(--ms-fast), transform var(--ms-fast) var(--ms-ease);
+}
+.ms-datepick__item:hover { border-color: var(--ms-ink-3); transform: translateY(-1px); }
+.ms-datepick__item input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.ms-datepick__stub { display: grid; place-content: center; text-align: center; gap: 2px; background: var(--ms-ink-tint); color: var(--ms-ink); border-inline-end: 2px dashed var(--ms-border-strong); transition: background var(--ms-fast), color var(--ms-fast); }
+.ms-datepick__month { font-family: var(--ms-font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ms-text-subtle); }
+.ms-datepick__day { font-family: "Inter", var(--ms-font-display); font-weight: 800; font-stretch: 72%; font-size: 1.625rem; line-height: 1; }
+:root[dir="rtl"] .ms-datepick__month { font-family: var(--ms-font-body); letter-spacing: 0; }
+.ms-datepick__body { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 12px; min-inline-size: 0; }
+.ms-datepick__title { font-size: 0.875rem; line-height: 1.3; color: var(--ms-ink); }
+.ms-datepick__meta { font-size: 0.75rem; color: var(--ms-text-subtle); }
+.ms-datepick__tight { color: var(--ms-warning); font-weight: 600; }
+.ms-datepick__tick { align-self: center; margin-inline-end: 12px; inline-size: 22px; block-size: 22px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ms-border-strong); color: transparent; transition: all var(--ms-fast) var(--ms-ease); }
+.ms-datepick__tick svg { inline-size: 14px; block-size: 14px; stroke-width: 3; }
+.ms-datepick__item:has(input:checked) { border-color: var(--ms-ink); box-shadow: 0 0 0 4px var(--ms-accent-soft); }
+.ms-datepick__item:has(input:checked) .ms-datepick__stub { background: var(--ms-ink); color: var(--ms-accent); }
+.ms-datepick__item:has(input:checked) .ms-datepick__month { color: #fff; }
+.ms-datepick__item:has(input:checked) .ms-datepick__tick { background: var(--ms-ink); border-color: var(--ms-ink); color: var(--ms-accent); transform: scale(1.08); }
+.ms-datepick__item:has(input:focus-visible) { outline: 2px solid var(--ms-ink); outline-offset: 2px; }
+.ms-field--error .ms-datepick__item { border-color: var(--ms-danger); }
+.ms-fieldset > legend.ms-label { margin-block-end: var(--ms-space-2); padding: 0; }
+
+/* Reserve on phones: two short steps (only when the script runs) */
+.ms-bookstep, [data-step-only] { display: none; }
+@media (max-width: 640px) {
+  .ms-js .ms-reserve[data-steps] .ms-bookstep { display: flex; gap: var(--ms-space-2); list-style: none; margin: 0; padding: 0; }
+  .ms-bookstep__item { flex: 1; display: flex; align-items: center; gap: 8px; padding-block-end: 10px; border-block-end: 3px solid var(--ms-border); font-size: 0.8125rem; font-weight: 600; color: var(--ms-text-faint); transition: border-color var(--ms-medium), color var(--ms-medium); }
+  .ms-bookstep__item span { inline-size: 22px; block-size: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--ms-border); color: var(--ms-text-subtle); font-size: 0.75rem; }
+  .ms-reserve[data-step-now="1"] [data-step-dot="1"], .ms-reserve[data-step-now="2"] [data-step-dot] { border-color: var(--ms-ink); color: var(--ms-ink); }
+  .ms-reserve[data-step-now="1"] [data-step-dot="1"] span, .ms-reserve[data-step-now="2"] [data-step-dot] span { background: var(--ms-ink); color: var(--ms-accent); }
+  .ms-js .ms-reserve[data-steps] .ms-step-nav { display: block; }
+  .ms-js .ms-reserve[data-steps] .ms-step-back { display: inline-flex; }
+  .ms-js .ms-reserve[data-step-now="1"] [data-step="2"], .ms-js .ms-reserve[data-step-now="2"] [data-step="1"] { display: none; }
+  .ms-reserve [data-step] { animation: none; }
+  .ms-datepick { grid-template-columns: 1fr; }
+}
+.ms-step-nav { margin-block-start: var(--ms-space-5); }
+.ms-step-nav__error { color: var(--ms-danger); font-size: var(--ms-text-sm); font-weight: 600; margin-block-end: var(--ms-space-3); }
+.ms-step-back { align-items: center; gap: 6px; min-block-size: 44px; margin-block-end: var(--ms-space-2); padding: 0; border: 0; background: none; color: var(--ms-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.ms-step-back svg { inline-size: 16px; block-size: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-reserve.is-stepping [data-step] { animation: ms-step-in 0.35s var(--ms-ease) both; }
+}
+@keyframes ms-step-in { from { opacity: 0; transform: translateX(calc(16px * var(--ms-dir, 1))); } to { opacity: 1; transform: none; } }
+
+/* Course page: frequently asked questions */
+.ms-faq { display: flex; flex-direction: column; border-block-start: 1px solid var(--ms-border); }
+.ms-faq__item { border-block-end: 1px solid var(--ms-border); }
+.ms-faq__q { display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space-4); min-block-size: 56px; padding-block: var(--ms-space-3); cursor: pointer; list-style: none; font-weight: 600; color: var(--ms-ink); }
+.ms-faq__q::-webkit-details-marker { display: none; }
+.ms-faq__icon { flex: none; inline-size: 20px; block-size: 20px; transition: transform var(--ms-medium) var(--ms-ease); }
+.ms-faq__item[open] .ms-faq__icon { transform: rotate(45deg); }
+.ms-faq__q:hover { color: var(--ms-ink-3); }
+.ms-faq__a { padding-block-end: var(--ms-space-4); color: var(--ms-text-subtle); max-inline-size: 62ch; }
+@media (prefers-reduced-motion: no-preference) { .ms-faq__item[open] .ms-faq__a { animation: ms-rv-reveal 0.3s var(--ms-ease) both; } }
+
+/* Motion: one orchestrated hero moment. The line draws, the ticket slides in, its seat meter fills. */
+@media (prefers-reduced-motion: no-preference) {
+  .ms-hero2__visual .ms-ticket--float { animation: ms-ticket-in 0.7s var(--ms-ease) 1.15s both; }
+  .ms-hero2__visual .ms-ticket--float .ms-meter__fill { transform-box: fill-box; transform-origin: left center; animation: ms-meter-fill 0.9s var(--ms-ease) 1.6s both; }
+  :root[dir="rtl"] .ms-hero2__visual .ms-ticket--float .ms-meter__fill { transform-origin: right center; }
+  .ms-shieldwin__photo:not(.ms-photo--placeholder) { animation: ms-kenburns 9s var(--ms-ease) both; }
+  .ms-hero2__visual::before { animation: ms-shield-back 0.9s var(--ms-ease) 0.4s both; }
+  .ms-tickets .ms-meter__fill, .ms-datepick__item { transform-box: fill-box; }
+  .ms-motion .ms-tickets.is-in .ms-meter__fill { transform-origin: left center; animation: ms-meter-fill 0.9s var(--ms-ease) 0.3s both; }
+  :root[dir="rtl"].ms-motion .ms-tickets.is-in .ms-meter__fill { transform-origin: right center; }
+
+  /* Smooth page changes between public pages: assets/css/page-transitions.css (public layout only) */
+}
+@keyframes ms-ticket-in { from { opacity: 0; transform: translate(calc(-24px * var(--ms-dir, 1)), 18px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes ms-meter-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ms-shield-back { from { opacity: 0; transform: translate(-18px, -18px); } to { opacity: 1; transform: none; } }
+@keyframes ms-vt-out { to { opacity: 0; } }
+@keyframes ms-vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Hover lift on course cards and sector tiles (desktop pointers only) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ms-tile { transition: transform var(--ms-medium) var(--ms-ease), box-shadow var(--ms-medium) var(--ms-ease); }
+  .ms-tile:hover { transform: translateY(-4px); box-shadow: 0 36px 60px -36px rgba(2, 28, 43, 0.75); }
+  .ms-ticket:hover .ms-ticket__stub { background: var(--ms-ink-deep); }
+}
+
+/* Back office: tick several registrations, then mark them in one go */
+.ms-dt__w-check, .ms-dt__check { inline-size: 44px; padding-inline-end: 0 !important; }
+.ms-rowcheck { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; cursor: pointer; position: relative; }
+.ms-rowcheck input { position: absolute; opacity: 0; inline-size: 100%; block-size: 100%; margin: 0; cursor: pointer; }
+.ms-rowcheck span { inline-size: 18px; block-size: 18px; border-radius: 5px; border: 1.5px solid var(--ms-border-strong); background: var(--ms-surface); transition: all var(--ms-fast); display: grid; place-items: center; }
+.ms-rowcheck input:checked + span { background: var(--ms-ink); border-color: var(--ms-ink); }
+.ms-rowcheck input:checked + span::after { content: ""; inline-size: 9px; block-size: 5px; border: solid var(--ms-accent); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.ms-rowcheck input:indeterminate + span::after { content: ""; inline-size: 8px; block-size: 2px; background: var(--ms-ink); }
+.ms-rowcheck input:focus-visible + span { box-shadow: var(--ms-ring); }
+tr:has(.ms-rowcheck input:checked) td { background: var(--ms-accent-soft); }
+.ms-bulkbar {
+  position: fixed; inset-block-end: var(--ms-space-5); inset-inline: 0; z-index: 55; margin-inline: auto; inline-size: min(720px, calc(100% - 2rem));
+  display: none; flex-wrap: wrap; align-items: center; gap: var(--ms-space-2) var(--ms-space-3);
+  padding: 10px 12px 10px 16px; border-radius: var(--ms-radius-lg); background: var(--ms-ink-deep); color: #fff;
+  box-shadow: 0 24px 48px -16px rgba(2, 28, 43, 0.55);
+}
+body:has(.ms-rowcheck input[form="bulk"]:checked) .ms-bulkbar { display: flex; }
+@media (prefers-reduced-motion: no-preference) { body:has(.ms-rowcheck input[form="bulk"]:checked) .ms-bulkbar { animation: ms-toast-in 0.3s var(--ms-ease) both; } }
+@media (min-width: 1025px) { .ms-bulkbar { inset-inline-start: var(--ms-sidebar); inline-size: min(720px, calc(100% - var(--ms-sidebar) - 3rem)); } }
+body:has(.ms-rowcheck input[form="bulk"]:checked) .ms-toasts { inset-block-end: calc(var(--ms-space-6) + 72px); }
+.ms-bulkbar__count { font-weight: 700; margin-inline-end: auto; }
+.ms-bulkbar__label { font-size: var(--ms-text-sm); color: var(--ms-on-ink-muted); }
+.ms-bulkbar__btn { min-block-size: 36px; padding-inline: 14px; border-radius: var(--ms-radius-md); border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: #fff; font: inherit; font-size: var(--ms-text-sm); font-weight: 600; cursor: pointer; }
+.ms-bulkbar__btn:hover { background: rgba(255, 255, 255, 0.1); }
+.ms-bulkbar__btn.is-primary { background: var(--ms-accent); border-color: var(--ms-accent); color: var(--ms-accent-ink); }
+.ms-bulkbar__btn.is-primary:hover { background: var(--ms-accent-hover); }
+.ms-bulkbar__clear { min-block-size: 36px; padding-inline: 10px; border: 0; background: none; color: var(--ms-on-ink-muted); font: inherit; font-size: var(--ms-text-sm); text-decoration: underline; cursor: pointer; }
+
+/* Toast with an Undo button */
+.ms-toast:has(.ms-toast__action) { grid-template-columns: 32px minmax(0, 1fr) auto 32px; }
+.ms-toast__action { align-self: center; margin: 0; }
+.ms-toast__undo { min-block-size: 32px; padding-inline: 12px; border-radius: var(--ms-radius-sm); border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: var(--ms-accent); font: inherit; font-size: var(--ms-text-sm); font-weight: 700; cursor: pointer; }
+.ms-toast__undo:hover { background: rgba(255, 255, 255, 0.1); }

@@ -1,12 +1,17 @@
-@props(['name', 'src' => null, 'alt' => '', 'icon' => 'shield', 'eager' => false])
+@props(['name', 'src' => null, 'alt' => '', 'icon' => 'shield', 'eager' => false, 'sizes' => '(max-width: 720px) 100vw, 50vw'])
 {{--
-    A site photo, or branded artwork until the real one is supplied.
+    A site photo, or branded artwork until one is supplied.
     To swap in a photo: save it as public/assets/img/photos/{name}.jpg (or .webp / .png).
+    It replaces the stand-in stock photo (photos/stock/) automatically.
     The list of expected file names is in public/assets/img/photos/README.md.
 --}}
-@php($url = $src ?? photo_url($name))
+@php
+    $url = $src ?? photo_url($name);
+    $srcset = $src ? null : photo_srcset($name);
+    $stock = ! $src && photo_is_stock($name);
+@endphp
 @if ($url)
-    <img src="{{ $url }}" alt="{{ $alt }}" {{ $attributes->merge(['class' => 'ms-photo']) }} @unless ($eager) loading="lazy" @endunless decoding="async">
+    <img src="{{ $url }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif alt="{{ $alt }}" {{ $attributes->merge(['class' => 'ms-photo'.($stock ? ' ms-photo--stock' : '')]) }} @if ($eager) fetchpriority="high" @else loading="lazy" @endif decoding="async">
 @else
     <div {{ $attributes->merge(['class' => 'ms-photo ms-photo--placeholder']) }} aria-hidden="true" data-photo="{{ $name }}">
         <span class="ms-photo__grid"></span>
