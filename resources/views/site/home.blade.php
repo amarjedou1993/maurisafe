@@ -10,7 +10,7 @@
         <div class="ms-hero2__copy">
             <span class="ms-overline ms-rise ms-delay-1">{{ __('Highfield Approved Centre · Nouakchott') }}</span>
             <h1 class="ms-display ms-hero2__title ms-rise ms-delay-2">{!! __('International Health & <span class="ms-sline">Safety</span> Training in Mauritania.') !!}</h1>
-            <p class="ms-lead ms-rise ms-delay-3">{{ __('Globally recognised certificates and practical, compliance-driven HSE training, delivered in Arabic and English in Nouakchott or on-site at your operation.') }}</p>
+            <p class="ms-lead ms-rise ms-delay-3">{{ __('Equip your workforce with globally recognized certifications. Practical, compliance-driven Occupational Health, Safety, and Environment (HSE) training delivered in Nouakchott or on-site at your operational facility.') }}</p>
             <div class="ms-cluster ms-rise ms-delay-4">
                 <a href="#upcoming" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('See upcoming courses') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></a>
                 <a href="{{ localized_route('reserve', ['type' => 'private_session']) }}" class="ms-btn ms-btn--outline ms-btn--lg">{{ __('Request a private session') }}</a>

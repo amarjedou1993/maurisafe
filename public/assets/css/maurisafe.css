@@ -4575,7 +4575,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 :focus-visible { outline-color: var(--ms-ink); }
 
 /* Language tag, seat meter */
-.ms-lang { display: inline-flex; align-items: center; block-size: 20px; padding-inline: 6px; border-radius: 3px; background: var(--ms-ink-soft); color: var(--ms-ink); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; }
+.ms-langchip { display: inline-flex; align-items: center; block-size: 20px; padding-inline: 6px; border-radius: 3px; background: var(--ms-ink-soft); color: var(--ms-ink); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; }
 .ms-meter { display: block; inline-size: 100%; block-size: 6px; overflow: visible; }
 .ms-meter__track { fill: var(--ms-border); }
 .ms-meter__fill { fill: var(--ms-ink); }
