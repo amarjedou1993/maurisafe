@@ -38,7 +38,7 @@ class DemoReviewSeeder extends Seeder
         $admin = User::where('role', StaffRole::SuperAdmin)->first() ?? User::first();
 
         $first = User::firstOrCreate(['email' => 'reviewer@maurisafe.test'], [
-            'name' => 'External Reviewer',
+            'name' => DemoStaffSeeder::ACCOUNTS['reviewer@maurisafe.test'][1],
             'password' => Hash::make('password'),
             'role' => StaffRole::Reviewer,
             'locale' => 'en',

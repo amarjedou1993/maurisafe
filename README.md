@@ -26,7 +26,7 @@ php artisan migrate --seed      # demo staff, password "password"
 php artisan serve
 ```
 
-Then open http://localhost:8000 (English) or http://localhost:8000/ar (Arabic). Staff sign-in is at http://localhost:8000/login. Seeded accounts: `super@maurisafe.test`, `admin@maurisafe.test`, `reviewer@maurisafe.test`. Each is asked to set up two-factor at first sign-in. The design system reference is at http://localhost:8000/styleguide (never served in production).
+Then open http://localhost:8000 (English) or http://localhost:8000/ar (Arabic). Staff sign-in is at http://localhost:8000/login. Seeded accounts: `super@maurisafe.test` (Yahya Ould Taleb), `admin@maurisafe.test` (Lalla Mint Bouna), `reviewer@maurisafe.test` (Hamza Ould Dahi). To give an existing local database these names: `php artisan db:seed --class=DemoStaffSeeder`. Anyone can change their own name under Account security. Each is asked to set up two-factor at first sign-in. The design system reference is at http://localhost:8000/styleguide (never served in production).
 
 Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 

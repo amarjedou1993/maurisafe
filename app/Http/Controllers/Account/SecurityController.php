@@ -17,6 +17,24 @@ class SecurityController extends Controller
         return view('account.security', ['user' => $request->user()]);
     }
 
+    public function updateName(Request $request): RedirectResponse
+    {
+        $data = $request->validateWithBag('name', [
+            'name' => ['required', 'string', 'max:255'],
+        ], [], ['name' => __('full name')]);
+
+        $user = $request->user();
+        $name = preg_replace('/\s+/u', ' ', trim($data['name']));
+
+        if ($name !== $user->name) {
+            $old = $user->name;
+            $user->forceFill(['name' => $name])->save();
+            Audit::record('account.name_changed', $user, ['name' => $old], ['name' => $name]);
+        }
+
+        return back()->with('status', __('Your name is saved.'));
+    }
+
     public function updatePassword(Request $request): RedirectResponse
     {
         $request->validateWithBag('password', [

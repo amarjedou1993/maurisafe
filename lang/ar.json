@@ -1467,5 +1467,11 @@
     "Yes. We run this course at our centre in Nouakchott, on your site, or as a live online session for groups.": "نعم. نقدّم هذه الدورة في مركزنا في نواكشوط، أو في موقعكم، أو كجلسة مباشرة عبر الإنترنت للمجموعات.",
     "Yes. When you pass the assessment you receive a Maurisafe certificate.": "نعم. عند اجتيازك التقييم تحصل على شهادة من Maurisafe.",
     "Yes. When you pass the assessment you receive an internationally recognised Highfield certificate.": "نعم. عند اجتيازك التقييم تحصل على شهادة Highfield معترف بها دوليًا.",
-    "{1} 1 request marked as “:status”.|[2,*] :count requests marked as “:status”.": "{1} تم تعيين طلب واحد كـ «:status».|[2,*] تم تعيين :count طلبات كـ «:status»."
+    "{1} 1 request marked as “:status”.|[2,*] :count requests marked as “:status”.": "{1} تم تعيين طلب واحد كـ «:status».|[2,*] تم تعيين :count طلبات كـ «:status».",
+    "Your name, password, two-step sign-in and recovery codes.": "اسمك وكلمة المرور والتحقق بخطوتين ورموز الاسترداد.",
+    "Your name": "اسمك",
+    "Shown at the bottom of the menu and in the greeting. Colleagues see it in the audit log.": "يظهر أسفل القائمة وفي التحية. ويراه زملاؤك في سجل التدقيق.",
+    "Save name": "حفظ الاسم",
+    "Your name is saved.": "تم حفظ اسمك.",
+    "Name changed": "تم تغيير الاسم"
 }

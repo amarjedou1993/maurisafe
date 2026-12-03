@@ -37,6 +37,7 @@ class AuditAction
         'two_factor.recovery_used' => ['Recovery code used', 'key', 'warning'],
         'two_factor.recovery_regenerated' => ['New recovery codes', 'key', 'info'],
         'password.changed' => ['Password changed', 'key', 'info'],
+        'account.name_changed' => ['Name changed', 'pencil', 'info'],
         'password.reset' => ['Password reset by email', 'key', 'info'],
         'password.reset_requested' => ['Password reset requested', 'mail', 'neutral'],
         'staff.created' => ['Staff member added', 'user-plus', 'success'],

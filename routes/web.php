@@ -95,6 +95,7 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
 
     Route::middleware('two-factor')->group(function () {
         Route::get('/account/security', [SecurityController::class, 'show'])->name('account.security');
+        Route::put('/account/name', [SecurityController::class, 'updateName'])->name('account.name');
         Route::put('/account/password', [SecurityController::class, 'updatePassword'])->name('account.password');
         Route::post('/account/recovery-codes', [SecurityController::class, 'regenerateRecoveryCodes'])->name('account.recovery-codes');
 
