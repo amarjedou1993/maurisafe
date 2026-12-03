@@ -25,8 +25,8 @@
             __('Training') => [
                 [__('Courses'), 'admin.courses.index', 'book', null, 'c'],
                 [__('Sessions'), 'admin.sessions.index', 'calendar', null, 'e'],
-                [__('Trainees'), null, 'users', 4, null],
-                [__('Exam papers'), null, 'file', 4, null],
+                [__('Trainees'), 'admin.trainees.index', 'users', null, 't'],
+                [__('Exams and results'), 'admin.exams.index', 'award', null, 'x'],
                 [__('Archive'), 'admin.archive.index', 'archive', null, 'h'],
             ],
             __('Inbox') => [
@@ -44,7 +44,8 @@
     }
 
     $isCurrent = fn (string $name) => request()->routeIs($name)
-        || (str_ends_with($name, '.index') && request()->routeIs(Str::beforeLast($name, '.').'.*'));
+        || (str_ends_with($name, '.index') && request()->routeIs(Str::beforeLast($name, '.').'.*'))
+        || ($name === 'admin.exams.index' && request()->routeIs('admin.results.*'));
 
     $otherLocale = collect($locales)->except($currentLocale)->keys()->first();
 @endphp

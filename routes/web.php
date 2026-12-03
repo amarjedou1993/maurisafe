@@ -5,10 +5,15 @@ use App\Http\Controllers\Admin\ArchiveController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\PaperController;
 use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\ResultController;
+use App\Http\Controllers\Admin\RosterController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\TraineeController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -121,6 +126,46 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
                 Route::put('/{session}', 'update')->name('update');
                 Route::delete('/{session}', 'destroy')->name('destroy');
             });
+
+            // A session's trainee list (phase 4).
+            Route::controller(RosterController::class)->group(function () {
+                Route::get('/sessions/{session}/trainees', 'show')->name('sessions.trainees');
+                Route::post('/sessions/{session}/trainees', 'store')->name('sessions.trainees.store');
+                Route::post('/sessions/{session}/trainees/from-request/{registration}', 'fromRequest')->name('sessions.trainees.from-request');
+                Route::put('/enrollments/{enrollment}', 'update')->name('enrollments.update');
+                Route::delete('/enrollments/{enrollment}', 'destroy')->name('enrollments.destroy');
+            });
+
+            // Trainees: records kept by staff (trainees never sign in).
+            Route::prefix('trainees')->name('trainees.')->controller(TraineeController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{trainee}', 'show')->name('show');
+                Route::get('/{trainee}/edit', 'edit')->name('edit');
+                Route::put('/{trainee}', 'update')->name('update');
+                Route::post('/{trainee}/enrol', 'enrol')->name('enrol');
+                Route::delete('/{trainee}', 'destroy')->name('destroy');
+            });
+
+            // Exams, results sheets, and the scanned papers.
+            Route::prefix('exams')->name('exams.')->controller(ExamController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/new', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{exam}', 'show')->name('show');
+                Route::put('/{exam}/results', 'saveResults')->name('results');
+                Route::post('/{exam}/sync', 'sync')->name('sync');
+                Route::get('/{exam}/edit', 'edit')->name('edit');
+                Route::put('/{exam}', 'update')->name('update');
+                Route::delete('/{exam}', 'destroy')->name('destroy');
+            });
+            Route::prefix('results')->name('results.')->controller(ResultController::class)->group(function () {
+                Route::get('/{attempt}', 'show')->name('show');
+                Route::put('/{attempt}', 'update')->name('update');
+                Route::post('/{attempt}/paper', 'upload')->middleware('throttle:60,1')->name('paper');
+            });
+            Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
 
             // Archived courses and sessions: restore or delete.
             Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');

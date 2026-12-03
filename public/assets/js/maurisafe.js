@@ -550,8 +550,10 @@
   // Long forms: warn before leaving with unsaved changes. <form data-dirty-guard>
   document.querySelectorAll('form[data-dirty-guard]').forEach(function (form) {
     var dirty = false;
-    form.addEventListener('input', function () { dirty = true; });
-    form.addEventListener('change', function () { dirty = true; });
+    // Fields that belong to another form (form="…", such as the sheet's paper uploads) do not count.
+    var mark = function (e) { if (!e.target.form || e.target.form === form) dirty = true; };
+    form.addEventListener('input', mark);
+    form.addEventListener('change', mark);
     form.addEventListener('submit', function () { dirty = false; });
     window.addEventListener('beforeunload', function (e) {
       if (!dirty) return;
@@ -578,6 +580,184 @@
       if (section) spy.observe(section);
     });
   }
+
+  // ── Phase 4: exams and results ─────────────────────────────────────────
+
+  // Lowest whole or half mark at or above a percentage (same rule as ExamSession::threshold).
+  function threshold(max, percent) { return Math.ceil(max * percent / 100 * 2 - 1e-9) / 2; }
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function svgIcon(d) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+    d.forEach(function (part) {
+      var el = document.createElementNS(ns, part[0]);
+      Object.keys(part[1]).forEach(function (k) { el.setAttribute(k, part[1][k]); });
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+
+  // Results sheet and single result: the grade follows the score as it is typed.
+  // <form data-sheet data-pass data-distinction data-max data-label-*>, rows [data-sheet-row]
+  // with [data-sheet-score], [data-sheet-absent] and [data-sheet-grade].
+  document.querySelectorAll('form[data-sheet]').forEach(function (form) {
+    var max = parseFloat(form.dataset.max);
+    var pass = parseFloat(form.dataset.pass);
+    var dist = form.dataset.distinction === '' ? null : parseFloat(form.dataset.distinction);
+    var summary = form.querySelector('[data-sheet-summary]');
+    var summaryText = summary ? summary.textContent : '';
+    var rows = Array.prototype.slice.call(form.querySelectorAll('[data-sheet-row]'));
+
+    function grade(row) {
+      var input = row.querySelector('[data-sheet-score]');
+      var absent = row.querySelector('[data-sheet-absent]');
+      if (absent && absent.checked) return ['absent', form.dataset.labelAbsent];
+      if (!input || input.value.trim() === '') return ['pending', form.dataset.labelPending];
+      var v = parseFloat(input.value.replace(',', '.'));
+      if (isNaN(v) || v < 0 || v > max) return null;
+      if (v < pass) return ['fail', form.dataset.labelFail];
+      if (dist !== null && v >= dist) return ['distinction', form.dataset.labelDistinction];
+      return ['pass', form.dataset.labelPass];
+    }
+
+    function render(row, initial) {
+      var input = row.querySelector('[data-sheet-score]');
+      var absent = row.querySelector('[data-sheet-absent]');
+      var out = row.querySelector('[data-sheet-grade]');
+      if (input) input.disabled = !!(absent && absent.checked);
+      row.classList.toggle('is-absent', !!(absent && absent.checked));
+      var g = grade(row);
+      var box = input ? input.closest('.ms-score') : null;
+      if (box) box.classList.toggle('ms-score--error', g === null);
+      if (!out || g === null) return;
+      if (!initial) {
+        var span = document.createElement('span');
+        span.className = 'ms-grade ms-grade--' + (g[0] === 'distinction' ? 'pass ms-grade--distinction' : g[0]) + ' is-fresh';
+        if (g[0] === 'distinction') span.appendChild(svgIcon([['circle', { cx: 12, cy: 8, r: 6 }], ['path', { d: 'M15.5 13.2 17 22l-5-3-5 3 1.5-8.8' }]]));
+        var label = document.createElement('span');
+        label.className = 'ms-grade__label';
+        label.textContent = g[1];
+        span.appendChild(label);
+        out.replaceChildren(span);
+      }
+      var start = row.dataset.start;
+      var now = (input ? input.value : '') + '|' + (absent && absent.checked ? 1 : 0);
+      if (initial) row.dataset.start = now;
+      else row.classList.toggle('is-changed', now !== start);
+    }
+
+    function updateSummary() {
+      if (!summary) return;
+      var changed = form.querySelectorAll('[data-sheet-row].is-changed').length;
+      summary.textContent = changed && summary.dataset.unsaved
+        ? summary.dataset.unsaved.replace(':count', changed)
+        : summaryText;
+      summary.classList.toggle('ms-strong', changed > 0);
+    }
+
+    rows.forEach(function (row, i) {
+      render(row, true);
+      var input = row.querySelector('[data-sheet-score]');
+      var absent = row.querySelector('[data-sheet-absent]');
+      if (input) {
+        input.addEventListener('input', function () { render(row); updateSummary(); });
+        // Enter moves down the sheet like a spreadsheet; the last row saves.
+        input.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' || rows.length < 2) return;
+          var next = rows.slice(i + 1).map(function (r) { return r.querySelector('[data-sheet-score]'); })
+            .filter(function (el) { return el && !el.disabled; })[0];
+          if (next) { e.preventDefault(); next.focus(); next.select(); }
+        });
+        input.addEventListener('focus', function () { input.select(); });
+      }
+      if (absent) absent.addEventListener('change', function () { render(row); updateSummary(); });
+    });
+
+    // Single result page: "Sat the exam" / "Absent" radios drive the hidden absent box.
+    form.querySelectorAll('[data-outcome]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var row = form.querySelector('[data-sheet-row]');
+        var absent = row && row.querySelector('[data-sheet-absent]');
+        if (!absent) return;
+        absent.checked = radio.value === 'absent' && radio.checked;
+        row.classList.toggle('is-absent', absent.checked);
+        render(row);
+        if (!absent.checked) { var s = row.querySelector('[data-sheet-score]'); if (s) s.focus(); }
+      });
+    });
+  });
+
+  // File inputs that send their form as soon as a file is picked (paper uploads),
+  // and drop areas around them: <label data-drop><input type="file" data-upload-auto></label>
+  document.querySelectorAll('input[type="file"][data-upload-auto]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (!input.files || !input.files.length) return;
+      var form = input.form;
+      if (!form) return;
+      var label = input.closest('label');
+      if (label) label.classList.add('is-uploading');
+      // The sheet's unsaved scores would be lost: the browser asks first (dirty guard).
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
+    });
+  });
+  document.querySelectorAll('[data-drop]').forEach(function (zone) {
+    var input = zone.querySelector('input[type="file"]');
+    if (!input) return;
+    ['dragenter', 'dragover'].forEach(function (type) {
+      zone.addEventListener(type, function (e) { e.preventDefault(); zone.classList.add('is-over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      zone.addEventListener(type, function () { zone.classList.remove('is-over'); });
+    });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      input.files = e.dataTransfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  // Result page: j / k (or the arrow buttons) go to the next / previous trainee.
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+    var link = document.querySelector('a[data-key="' + e.key.toLowerCase() + '"]');
+    if (link) { e.preventDefault(); window.location.href = link.href; }
+  });
+
+  // Exam form: show what the pass and distinction marks mean in points, and a scale.
+  document.querySelectorAll('[data-marking]').forEach(function (box) {
+    var max = box.querySelector('[data-marking-max]');
+    var pass = box.querySelector('[data-marking-pass]');
+    var has = box.querySelector('[data-marking-has-distinction]');
+    var dist = box.querySelector('[data-marking-distinction]');
+    var passHint = box.querySelector('[data-marking-pass-hint]');
+    var distHint = box.querySelector('[data-marking-distinction-hint]');
+    var bands = {
+      fail: box.querySelector('[data-scale-fail]'),
+      pass: box.querySelector('[data-scale-pass]'),
+      dist: box.querySelector('[data-scale-distinction]')
+    };
+    var distKey = box.querySelector('[data-scale-distinction-key]');
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }
+    function update() {
+      var m = parseInt(max.value, 10) || 0;
+      var p = clamp(parseInt(pass.value, 10) || 0);
+      var on = !has || has.checked;
+      var d = on ? clamp(parseInt(dist.value, 10) || 100) : 100;
+      if (dist) dist.disabled = !on;
+      if (passHint) passHint.textContent = m && p ? box.dataset.hintPass.replace(':score', fmt(threshold(m, p))).replace(':max', m) : '';
+      if (distHint) distHint.textContent = on && m && d ? box.dataset.hintDistinction.replace(':score', fmt(threshold(m, d))).replace(':max', m) : box.dataset.hintNone;
+      if (bands.fail) { bands.fail.setAttribute('width', p); }
+      if (bands.pass) { bands.pass.setAttribute('x', p); bands.pass.setAttribute('width', Math.max(0, d - p)); }
+      if (bands.dist) { bands.dist.setAttribute('x', d); bands.dist.setAttribute('width', on ? 100 - d : 0); }
+      if (distKey) distKey.hidden = !on;
+    }
+    [max, pass, has, dist].forEach(function (el) { if (el) { el.addEventListener('input', update); el.addEventListener('change', update); } });
+    update();
+  });
 
   // Stop double submits on any form marked data-once.
   document.querySelectorAll('form[data-once]').forEach(function (form) {

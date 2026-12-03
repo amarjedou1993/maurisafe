@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Scanned exam papers. Private: outside public/, never served by URL,
+        // only streamed by Admin\PaperController after a permission check.
+        'papers' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/exam-papers'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

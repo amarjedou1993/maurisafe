@@ -190,7 +190,8 @@
                     @endcan
                     <a href="{{ route('admin.sessions.create') }}" class="ms-quick__item"><x-icon name="calendar" /><span>{{ __('Schedule a session') }}</span></a>
                     <a href="{{ route('admin.courses.create') }}" class="ms-quick__item"><x-icon name="book" /><span>{{ __('Add a course') }}</span></a>
-                    <span class="ms-quick__item is-soon" title="{{ __('Arrives in phase :n', ['n' => 4]) }}"><x-icon name="file" /><span>{{ __('Upload exam papers') }}</span><em>{{ __('Soon') }}</em></span>
+                    <a href="{{ route('admin.trainees.create') }}" class="ms-quick__item"><x-icon name="user-plus" /><span>{{ __('Add a trainee') }}</span></a>
+                    <a href="{{ route('admin.exams.index') }}" class="ms-quick__item"><x-icon name="award" /><span>{{ __('Enter exam results') }}</span></a>
                 </div>
                 <p class="ms-card__hint"><x-icon name="keyboard" />{!! __('Press :keys anywhere to search or jump.', ['keys' => '<kbd class="ms-kbd" data-mod-key>Ctrl K</kbd>']) !!}</p>
             </section>

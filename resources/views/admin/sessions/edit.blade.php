@@ -70,6 +70,8 @@
         </div>
     </section>
 
+    @include('admin.sessions._tabs')
+
     <div class="ms-cols">
         <form method="POST" action="{{ route('admin.sessions.update', $session) }}" class="ms-card ms-admin-form" data-once novalidate>
             @csrf
