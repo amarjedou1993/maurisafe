@@ -8,9 +8,9 @@
     <title>@hasSection('title')@yield('title') · @endif{{ __('Maurisafe') }}</title>
     <link rel="icon" href="{{ versioned_asset('assets/favicon.svg') }}" type="image/svg+xml">
     @if ($dir === 'rtl')
-    <link rel="preload" href="{{ asset('assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/alexandria-arabic-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @else
-    <link rel="preload" href="{{ asset('assets/fonts/archivo-latin-standard-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @endif
     <link rel="stylesheet" href="{{ versioned_asset('assets/css/maurisafe.css') }}">
     <script src="{{ versioned_asset('assets/js/maurisafe.js') }}" defer></script>

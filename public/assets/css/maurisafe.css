@@ -19,26 +19,20 @@
    ========================================================================== */
 
 /* 0. Fonts (self-hosted, SIL Open Font License, see assets/fonts/OFL-*.txt) --- */
-@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
-  src: url("../fonts/archivo-latin-standard-normal.woff2") format("woff2");
+@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("../fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
-  src: url("../fonts/archivo-latin-ext-standard-normal.woff2") format("woff2");
+@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("../fonts/inter-tight-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Noto Kufi Arabic"; font-style: normal; font-display: swap; font-weight: 100 900;
-  src: url("../fonts/noto-kufi-arabic-arabic-wght-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
-@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 400;
-  src: url("../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
-@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 500;
-  src: url("../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
-@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 600;
-  src: url("../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
-@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 700;
-  src: url("../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Alexandria"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("../fonts/alexandria-arabic-wght-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-display: swap; font-weight: 100 800;
   src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
@@ -97,15 +91,16 @@
   --ms-info: #0B62B8;
   --ms-info-soft: #E4EFFB;
 
-  /* Type: Archivo (condensed for headlines, like the logo wordmark); Noto Kufi Arabic
-     and IBM Plex Sans Arabic for Arabic; JetBrains Mono for references and labels. */
-  --ms-font-display: "Archivo", "Noto Kufi Arabic", "Arial Narrow", system-ui, sans-serif;
-  --ms-font-body: "Archivo", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Type: Inter Tight for headlines and Inter for text (the pairing gong.io uses);
+     Alexandria for Arabic, one family in every weight like sadara.com's own face;
+     JetBrains Mono for references and labels. */
+  --ms-font-display: "Inter Tight", "Alexandria", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ms-font-body: "Inter", "Alexandria", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ms-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --ms-display-stretch: 74%;
+  --ms-display-stretch: 100%;
   --ms-display-case: none;
-  --ms-display-tracking: -0.01em;
-  --ms-display-weight: 800;
+  --ms-display-tracking: -0.025em;
+  --ms-display-weight: 650;
 
   --ms-text-xs: 0.8125rem;   /* 13 */
   --ms-text-sm: 0.875rem;    /* 14 */
@@ -161,12 +156,13 @@
   --ms-hazard: linear-gradient(var(--ms-accent), var(--ms-accent));
 }
 
-/* Arabic: Kufi headlines, Plex text, no negative tracking, taller lines. */
+/* Arabic: Alexandria throughout, no negative tracking, taller lines. */
 :root[dir="rtl"] {
-  --ms-font-display: "Noto Kufi Arabic", "Archivo", system-ui, sans-serif;
-  --ms-font-body: "IBM Plex Sans Arabic", "Archivo", system-ui, sans-serif;
+  --ms-font-display: "Alexandria", "Inter Tight", system-ui, sans-serif;
+  --ms-font-body: "Alexandria", "Inter", system-ui, sans-serif;
   --ms-display-tracking: 0;
   --ms-display-stretch: 100%;
+  --ms-display-weight: 700;
 }
 
 /* 2. Base ------------------------------------------------------------------ */
@@ -259,7 +255,7 @@ p, dd, dl { margin: 0; }
 .ms-title {
   font-family: var(--ms-font-display);
   font-stretch: var(--ms-display-stretch);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--ms-h3);
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -2904,7 +2900,7 @@ html, body { overflow-x: clip; }
 .ms-course-cell { display: flex; align-items: center; gap: var(--ms-space-4); color: var(--ms-text); text-decoration: none; min-inline-size: 0; }
 .ms-course-cell:focus-visible { outline: none; box-shadow: var(--ms-ring); border-radius: var(--ms-radius-sm); }
 .ms-course-cell__alt { font-size: var(--ms-text-sm); color: var(--ms-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ms-course-cell__alt[lang="ar"] { font-family: "IBM Plex Sans Arabic", var(--ms-font-body); }
+.ms-course-cell__alt[lang="ar"] { font-family: "Alexandria", var(--ms-font-body); }
 .ms-course-cell__alt--missing { color: var(--ms-warning); font-size: var(--ms-text-xs); font-weight: 600; }
 .ms-course-cell__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin-block-start: 4px; font-size: var(--ms-text-xs); color: var(--ms-text-faint); }
 .ms-course-cell__meta > span:not(.ms-badge) + span:not(.ms-badge)::before { content: "·"; margin-inline: 6px; color: var(--ms-border-strong); }
@@ -3038,9 +3034,9 @@ html, body { overflow-x: clip; }
   background: var(--ms-ink);
   color: var(--ms-on-ink);
 }
-.ms-lang-tag--ar { background: var(--ms-accent); color: var(--ms-accent-ink); font-family: "IBM Plex Sans Arabic", var(--ms-font-body); font-size: 0.75rem; }
-.ms-bi .ms-input[lang="ar"], .ms-bi .ms-textarea[lang="ar"], .ms-repeater .ms-input[lang="ar"], .ms-repeater .ms-textarea[lang="ar"] { font-family: "IBM Plex Sans Arabic", var(--ms-font-body); }
-.ms-bi .ms-input[lang="en"], .ms-bi .ms-textarea[lang="en"], .ms-repeater .ms-input[lang="en"], .ms-repeater .ms-textarea[lang="en"] { font-family: "Archivo", var(--ms-font-body); }
+.ms-lang-tag--ar { background: var(--ms-accent); color: var(--ms-accent-ink); font-family: "Alexandria", var(--ms-font-body); font-size: 0.75rem; }
+.ms-bi .ms-input[lang="ar"], .ms-bi .ms-textarea[lang="ar"], .ms-repeater .ms-input[lang="ar"], .ms-repeater .ms-textarea[lang="ar"] { font-family: "Alexandria", var(--ms-font-body); }
+.ms-bi .ms-input[lang="en"], .ms-bi .ms-textarea[lang="en"], .ms-repeater .ms-input[lang="en"], .ms-repeater .ms-textarea[lang="en"] { font-family: "Inter", var(--ms-font-body); }
 .ms-bi .ms-input, .ms-bi .ms-textarea { font-size: var(--ms-text-sm); }
 .ms-bi .ms-textarea { min-block-size: 0; }
 .ms-bi__cell:has(.ms-input:placeholder-shown, .ms-textarea:placeholder-shown) .ms-lang-tag { opacity: 0.55; }
@@ -3158,7 +3154,7 @@ html, body { overflow-x: clip; }
   border: 1px solid var(--ms-border);
   border-radius: 12px;
   background: var(--ms-surface);
-  font-family: Arial, "IBM Plex Sans Arabic", sans-serif;
+  font-family: Arial, "Alexandria", sans-serif;
   box-shadow: 0 1px 2px rgba(2, 28, 43, 0.04);
 }
 .ms-serp__tag { position: absolute; inset-block-start: 10px; inset-inline-start: var(--ms-space-5); font-family: var(--ms-font-body); font-size: 0.625rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ms-text-faint); }
@@ -4602,7 +4598,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 .ms-ticket::before { inset-block-start: -9px; box-shadow: inset 0 -1px 0 var(--ms-border); }
 .ms-ticket::after { inset-block-end: -9px; box-shadow: inset 0 1px 0 var(--ms-border); }
 .ms-ticket__month { font-family: var(--ms-font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-.ms-ticket__day { font-family: "Archivo", var(--ms-font-display); font-size: 2.25rem; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--ms-accent); }
+.ms-ticket__day { font-family: "Inter", var(--ms-font-display); font-size: 2.25rem; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--ms-accent); }
 .ms-ticket__dow { font-family: var(--ms-font-mono); font-size: 0.6875rem; color: #9FB8C8; text-transform: uppercase; }
 :root[dir="rtl"] .ms-ticket__month, :root[dir="rtl"] .ms-ticket__dow { font-family: var(--ms-font-body); letter-spacing: 0; font-size: 0.75rem; }
 .ms-ticket__body { display: flex; flex-direction: column; gap: 8px; padding: var(--ms-space-4) var(--ms-space-4) var(--ms-space-4) var(--ms-space-5); min-inline-size: 0; }
@@ -4652,7 +4648,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 }
 .ms-hero2__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--ms-space-8); align-items: end; }
 .ms-hero2__copy { display: flex; flex-direction: column; gap: var(--ms-space-6); padding-block-end: clamp(2.5rem, 1rem + 4vw, 4.5rem); }
-.ms-hero2__title { font-size: var(--ms-display-xl); color: var(--ms-ink); max-inline-size: 13ch; }
+.ms-hero2__title { font-size: var(--ms-display-xl); color: var(--ms-ink); max-inline-size: 15ch; }
 :root[dir="rtl"] .ms-hero2__title { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem); max-inline-size: 16ch; }
 .ms-trust { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ms-space-4) var(--ms-space-6); padding-block-start: var(--ms-space-5); border-block-start: 1px solid var(--ms-border); margin-block-start: var(--ms-space-4); max-inline-size: 640px; }
 .ms-trust__badge { block-size: 36px; inline-size: auto; }
@@ -4685,7 +4681,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 /* Stats band: navy with contours, big condensed numbers */
 .ms-section--ink { background: url("../img/contours-light.svg") center / cover no-repeat, var(--ms-ink-deep); }
 .ms-stats-band > * { text-align: start; padding: var(--ms-space-2) var(--ms-space-6); border-inline-start: 1px solid rgba(255, 255, 255, 0.14); }
-.ms-stats-band__value { font-family: "Archivo", var(--ms-font-display); font-size: clamp(3rem, 2rem + 3vw, 4.5rem); font-stretch: 68%; font-weight: 800; }
+.ms-stats-band__value { font-family: "Inter", var(--ms-font-display); font-size: clamp(3rem, 2rem + 3vw, 4.5rem); font-stretch: 68%; font-weight: 800; }
 .ms-stats-band__value .ms-accent-text { color: var(--ms-accent); }
 .ms-stats-band__label { font-size: var(--ms-text-md); max-inline-size: 24ch; }
 .ms-center-head { align-items: flex-start; text-align: start; }
@@ -4753,7 +4749,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 
 /* Error pages: the Safety Line breaks */
 .ms-error-page { background: url("../img/contours-ink.svg") center / cover no-repeat, var(--ms-surface); }
-.ms-error-page__code { font-family: "Archivo", var(--ms-font-display); font-weight: 800; font-stretch: 66%; font-size: clamp(6rem, 4rem + 8vw, 11rem); line-height: 0.9; color: var(--ms-ink); position: relative; display: inline-block; padding-block-end: 18px; }
+.ms-error-page__code { font-family: "Inter", var(--ms-font-display); font-weight: 800; font-stretch: 66%; font-size: clamp(6rem, 4rem + 8vw, 11rem); line-height: 0.9; color: var(--ms-ink); position: relative; display: inline-block; padding-block-end: 18px; }
 .ms-error-page__code::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--ms-accent) 0 42%, transparent 42% 54%, var(--ms-accent) 54% 100%); }
 .ms-error-page--minimal { min-block-size: 100vh; display: grid; align-content: center; }
 .ms-error-page--minimal .ms-logo img { block-size: 44px; inline-size: auto; }
@@ -4791,3 +4787,14 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 }
 .ms-badge--navy { --ms-badge-fg: #FFFFFF; --ms-badge-bg: var(--ms-ink); }
 .ms-badge { border-radius: var(--ms-radius-xs); }
+
+/* Alexandria is wider than Inter: keep Arabic tickets compact. */
+:root[dir="rtl"] .ms-ticket__title { font-size: 0.9375rem; font-weight: 600; }
+:root[dir="rtl"] .ms-ticket__foot > span:first-child { white-space: nowrap; }
+@media (max-width: 480px) {
+  .ms-utility-bar__inner { flex-wrap: nowrap; }
+  .ms-utility-bar__info { min-inline-size: 0; }
+  .ms-utility-bar__badge { min-inline-size: 0; white-space: nowrap; font-size: 0.6875rem; letter-spacing: -0.01em; }
+  .ms-utility-bar__langs { --ms-cluster-gap: var(--ms-space-3); }
+  .ms-utility-bar__langs { flex-shrink: 0; }
+}
