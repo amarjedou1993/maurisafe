@@ -125,6 +125,12 @@
     form.querySelectorAll('select').forEach(function (s) {
       s.addEventListener('change', function () { form.submit(); });
     });
+    // Date filters: send once a full date is picked (or the field is emptied).
+    form.querySelectorAll('input[type="date"]').forEach(function (d) {
+      d.addEventListener('change', function () {
+        if (d.value === '' || /^\d{4}-\d{2}-\d{2}$/.test(d.value)) form.submit();
+      });
+    });
     form.querySelectorAll('input[type="search"]').forEach(function (input) {
       input.addEventListener('input', function () {
         clearTimeout(timer);

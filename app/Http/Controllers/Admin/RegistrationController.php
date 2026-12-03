@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Registration;
 use App\Support\Audit;
+use App\Support\ListView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,9 +25,20 @@ class RegistrationController extends Controller
             'type' => ['nullable', Rule::enum(RequestType::class)],
             'course' => ['nullable', 'integer'],
             'q' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
+        $list = ListView::from($request, [
+            'received' => 'created_at',
+            'name' => 'full_name',
+            'people' => 'participants',
+            'status' => fn ($q, $dir) => $q->orderByRaw("case status when 'new' then 0 when 'contacted' then 1 when 'enrolled' then 2 else 3 end ".$dir),
+        ], 'received', 'desc');
+
         $base = fn () => Registration::query()
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('request_type', $type))
             ->when($filters['course'] ?? null, fn ($q, $id) => $q->where('course_id', $id))
             ->when($filters['q'] ?? null, function ($q, $term) {
@@ -35,18 +47,16 @@ class RegistrationController extends Controller
                     ->orWhere('phone', 'like', $like)->orWhere('email', 'like', $like));
             });
 
-        $requests = $base()
+        $requests = $list->paginate($base()
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->with(['course' => fn ($q) => $q->withTrashed()->with('translations'), 'session'])
-            ->withCount('notes')
-            ->latest('id')
-            ->paginate(30)
-            ->withQueryString();
+            ->withCount('notes'));
 
         $byStatus = $base()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('admin.registrations.index', [
             'requests' => $requests,
+            'list' => $list,
             'filters' => $filters,
             'counts' => ['' => $byStatus->sum()] + collect(RegistrationStatus::cases())->mapWithKeys(fn ($s) => [$s->value => (int) ($byStatus[$s->value] ?? 0)])->all(),
             'courses' => Course::with('translations')->ordered()->get(),

@@ -42,6 +42,7 @@ class Course extends Model
             'duration_days' => 'float',
             'is_featured' => 'boolean',
             'published_at' => 'datetime',
+            'archived_at' => 'datetime',
             'image_width' => 'integer',
             'image_height' => 'integer',
         ];

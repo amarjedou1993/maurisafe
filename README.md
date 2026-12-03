@@ -56,8 +56,9 @@ Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 | Sessions | `/admin/sessions` | Dates, place, language (Arabic or English), fee or "price on request", seats, public or private. Public, scheduled, future sessions of a published course show on the site by themselves. |
 | Registrations | `/admin/registrations` | "Reserve a seat" requests: call / WhatsApp buttons, status (new, contacted, enrolled, declined), internal notes. |
 | Messages | `/admin/messages` | Contact form messages: opening one marks it read; answered status; notes. |
+| Archive | `/admin/archive` | Archived courses and sessions, out of the everyday lists. Restore them, or delete one for good while no request points at it. Past or cancelled sessions are archived from their page or all at once from the Past / Cancelled tab. |
 
-Every change is written to the audit log. Course photos are saved in `public/uploads/courses` (no `storage:link` needed), scaled to at most 2000 px wide without cropping. The GD extension makes them lighter; without it the file is kept as sent.
+Every list has sortable columns, a filter bar (search, dropdowns, date range) and a pager with 10 / 25 / 50 / 100 rows. Filters, sort and page live in the URL, so a refresh or a shared link shows the same view. Tables never scroll sideways: long text is cut, low-priority columns drop out below 1240 px and rows become cards on phones. Every change is written to the audit log. Course photos are saved in `public/uploads/courses` (no `storage:link` needed), scaled to at most 2000 px wide without cropping. The GD extension makes them lighter; without it the file is kept as sent.
 
 ## Staff accounts and roles
 

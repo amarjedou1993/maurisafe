@@ -11,7 +11,7 @@
     $targets = \App\Support\AuditAction::targetNames($logs);
     $subjects = \App\Support\AuditAction::subjects($logs);
     $userMorph = (new \App\Models\User)->getMorphClass();
-    $filtered = ($filters['action'] ?? null) || ($filters['user'] ?? null);
+    $filtered = collect($filters)->filter()->isNotEmpty();
     $days = $logs->getCollection()->groupBy(fn ($log) => $log->created_at->toDateString());
     $dayLabel = function (string $date) {
         $d = \Illuminate\Support\Carbon::parse($date)->locale(app()->getLocale());
@@ -45,24 +45,30 @@
     </header>
 
     <section class="ms-card ms-card--flush">
-        <form method="GET" class="ms-filters" data-auto-submit aria-label="{{ __('Filter the log') }}">
-            <select class="ms-select" id="action" name="action" aria-label="{{ __('Action') }}">
+        <form method="GET" class="ms-toolbar" data-auto-submit aria-label="{{ __('Filter the log') }}">
+            @include('admin.partials.list-keep')
+            <select class="ms-select ms-toolbar__select" id="action" name="action" aria-label="{{ __('Action') }}">
                 <option value="">{{ __('All actions') }}</option>
                 @foreach ($actions as $action => $label)
                     <option value="{{ $action }}" @selected(($filters['action'] ?? null) === $action)>{{ $label }}</option>
                 @endforeach
             </select>
-            <select class="ms-select" id="user" name="user" aria-label="{{ __('Staff member') }}">
+            <select class="ms-select ms-toolbar__select" id="user" name="user" aria-label="{{ __('Staff member') }}">
                 <option value="">{{ __('Everyone') }}</option>
                 @foreach ($staff as $member)
                     <option value="{{ $member->id }}" @selected((int) ($filters['user'] ?? 0) === $member->id)>{{ $member->name }}</option>
                 @endforeach
             </select>
+            @include('admin.partials.date-range')
+            <div class="ms-search ms-search--short">
+                <x-icon name="globe" />
+                <input class="ms-input" type="search" name="ip" value="{{ $filters['ip'] ?? '' }}" placeholder="{{ __('IP address') }}" aria-label="{{ __('IP address') }}" dir="ltr">
+            </div>
+            <a href="{{ $list->sortUrl('time') }}" class="ms-btn ms-btn--outline ms-toolbar__order">
+                <x-icon name="chevrons" />{{ $list->dir === 'desc' ? __('Newest first') : __('Oldest first') }}
+            </a>
             <button type="submit" class="ms-btn ms-btn--outline" data-auto-submit-hide><x-icon name="filter" />{{ __('Filter') }}</button>
-            @if ($filtered)
-                <a href="{{ route('admin.audit-log') }}" class="ms-btn ms-btn--ghost"><x-icon name="close" />{{ __('Clear') }}</a>
-            @endif
-            <span class="ms-filters__count">{{ trans_choice('{0} No entries|{1} 1 entry|[2,*] :count entries', $logs->total()) }}</span>
+            @include('admin.partials.list-clear', ['active' => $filtered, 'clearUrl' => route('admin.audit-log'), 'total' => $logs->total()])
         </form>
 
         @if ($logs->isEmpty())
@@ -115,15 +121,8 @@
                 @endforeach
             </ol>
         @endif
+
+        @include('admin.partials.pager', ['page' => $logs])
     </section>
 
-    @if ($logs->hasPages())
-        <nav class="ms-pager" aria-label="{{ __('Pages') }}">
-            <span class="ms-small ms-faint">{{ __('Page :page of :last', ['page' => $logs->currentPage(), 'last' => $logs->lastPage()]) }}</span>
-            <div class="ms-cluster">
-                @if ($logs->previousPageUrl())<a class="ms-btn ms-btn--outline ms-btn--sm" href="{{ $logs->previousPageUrl() }}" rel="prev"><x-icon name="arrow-left" class="ms-flip-rtl" />{{ __('Newer') }}</a>@endif
-                @if ($logs->nextPageUrl())<a class="ms-btn ms-btn--outline ms-btn--sm" href="{{ $logs->nextPageUrl() }}" rel="next">{{ __('Older') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a>@endif
-            </div>
-        </nav>
-    @endif
 @endsection

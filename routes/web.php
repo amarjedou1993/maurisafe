@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\SecurityController;
+use App\Http\Controllers\Admin\ArchiveController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
@@ -105,6 +106,7 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
                 Route::post('/{course:id}/unpublish', 'unpublish')->name('unpublish');
                 Route::post('/{course:id}/archive', 'archive')->name('archive');
                 Route::post('/{course:id}/restore', 'restore')->name('restore');
+                Route::delete('/{course:id}', 'destroy')->name('destroy');
             });
 
             // Dated sessions of a course.
@@ -112,10 +114,16 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::get('/new', 'create')->name('create');
                 Route::post('/', 'store')->name('store');
+                Route::post('/archive-past', 'archivePast')->name('archive-past');
                 Route::get('/{session}/edit', 'edit')->name('edit');
+                Route::post('/{session}/archive', 'archive')->name('archive');
+                Route::post('/{session}/restore', 'restore')->name('restore');
                 Route::put('/{session}', 'update')->name('update');
                 Route::delete('/{session}', 'destroy')->name('destroy');
             });
+
+            // Archived courses and sessions: restore or delete.
+            Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
 
             // Inbox: requests and messages from the public site.
             Route::prefix('registrations')->name('registrations.')->controller(RegistrationController::class)->group(function () {
