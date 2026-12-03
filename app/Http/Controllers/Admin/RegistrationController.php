@@ -100,6 +100,60 @@ class RegistrationController extends Controller
         return back()->with('status', __('Marked as “:status”.', ['status' => $new->label()]));
     }
 
+    /** Several requests at once ("Mark 3 as Contacted"), with an Undo on the toast. */
+    public function bulkStatus(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer'],
+            'status' => ['required', Rule::enum(RegistrationStatus::class)],
+        ], ['ids.required' => __('Tick at least one request first.')]);
+        $new = RegistrationStatus::from($data['status']);
+
+        $before = [];
+        Registration::whereIn('id', $data['ids'])->where('status', '!=', $new->value)->get()
+            ->each(function (Registration $registration) use ($new, $request, &$before) {
+                $before[$registration->id] = $registration->status?->value;
+                $registration->forceFill(['status' => $new, 'handled_by' => $request->user()->getKey(), 'handled_at' => now()])->save();
+                Audit::record('registration.status_changed', $registration, ['status' => $before[$registration->id]], ['status' => $new->value]);
+            });
+
+        if ($before === []) {
+            return back()->with('status', __('Nothing to change.'));
+        }
+
+        return back()
+            ->with('status', trans_choice('{1} 1 request marked as “:status”.|[2,*] :count requests marked as “:status”.', count($before), ['status' => $new->label()]))
+            ->with('undo', ['url' => route('admin.registrations.bulk-undo'), 'token' => $this->rememberUndo($request, $before)]);
+    }
+
+    /** Puts back the statuses a bulk change replaced, once. */
+    public function bulkUndo(Request $request): RedirectResponse
+    {
+        $token = (string) $request->input('token');
+        $before = $request->session()->pull('registrations.undo.'.$token);
+        if (! is_array($before)) {
+            return back()->with('error', __('That change can no longer be undone.'));
+        }
+
+        Registration::whereIn('id', array_keys($before))->get()->each(function (Registration $registration) use ($before, $request) {
+            $old = $registration->status?->value;
+            $registration->forceFill(['status' => $before[$registration->id], 'handled_by' => $request->user()->getKey(), 'handled_at' => now()])->save();
+            Audit::record('registration.status_changed', $registration, ['status' => $old], ['status' => $before[$registration->id]]);
+        });
+
+        return back()->with('status', __('Change undone.'));
+    }
+
+    /** @param  array<int, string|null>  $before */
+    private function rememberUndo(Request $request, array $before): string
+    {
+        $token = bin2hex(random_bytes(8));
+        $request->session()->put('registrations.undo', [$token => $before]);
+
+        return $token;
+    }
+
     public function addNote(Request $request, Registration $registration): RedirectResponse
     {
         $data = $request->validate(['body' => ['required', 'string', 'max:3000']], [], ['body' => __('note')]);

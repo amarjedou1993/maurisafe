@@ -44,6 +44,28 @@ class PublicPagesTest extends TestCase
         }
     }
 
+    public function test_phone_action_bar_faq_and_stand_in_photos(): void
+    {
+        $session = $this->makeSession('basic-first-aid-cpr-aed');
+
+        // Course page: action bar names the next date, FAQ answers the usual questions.
+        $this->get('/courses/basic-first-aid-cpr-aed')
+            ->assertSee('data-actionbar', false)
+            ->assertSee('reserve?session='.$session->id, false)
+            ->assertSee('Questions people ask')
+            ->assertSee('Do I pay when I reserve?');
+        $this->get('/ar/courses/basic-first-aid-cpr-aed')->assertSee('أسئلة شائعة');
+
+        // The booking form has its own button, so no action bar there.
+        $this->get('/reserve')->assertDontSee('data-actionbar', false);
+
+        // Until the client's photos arrive, stock photos stand in, with a phone-size copy.
+        $this->get('/')
+            ->assertSee('assets/img/photos/stock/hero-home.webp', false)
+            ->assertSee('hero-home-720.webp', false)
+            ->assertSee('fetchpriority="high"', false);
+    }
+
     public function test_arabic_pages_are_right_to_left_with_arabic_text(): void
     {
         $this->get('/ar')

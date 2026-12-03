@@ -1,4 +1,4 @@
-@extends('layouts.site', ['active' => null])
+@extends('layouts.site', ['active' => null, 'noActionBar' => true])
 
 @section('title', __('Reserve a seat'))
 @section('description', __('Request a seat on a public safety course in Nouakchott, or a private session for your team at our centre or on your site. We confirm by phone or email.'))
@@ -26,13 +26,18 @@
                     'text' => __('Thank you. Our team will call or email you within one working day to confirm your seat and session details. Nothing to pay yet.'),
                 ])
             @else
-                <form method="POST" action="{{ localized_route('reserve.store') }}" class="ms-form ms-reserve" data-once novalidate>
+                <form method="POST" action="{{ localized_route('reserve.store') }}" class="ms-form ms-reserve" data-once data-steps @if ($errors->hasAny(['full_name', 'phone', 'email', 'company', 'message'])) data-steps-start="2" @endif novalidate>
                     @csrf
                     @if ($errors->any())
                         <div class="ms-alert ms-alert--danger" role="alert"><x-icon name="alert" /><div>{{ __('Please check the highlighted fields.') }}</div></div>
                     @endif
 
-                    <div class="ms-card ms-form-card ms-form-card--accent">
+                    <div class="ms-bookstep" aria-hidden="true">
+                        <div class="ms-bookstep__item" data-step-dot="1"><span>1</span>{{ __('Course and date') }}</div>
+                        <div class="ms-bookstep__item" data-step-dot="2"><span>2</span>{{ __('Your details') }}</div>
+                    </div>
+
+                    <div class="ms-card ms-form-card ms-form-card--accent" data-step="1">
                         <fieldset class="ms-fieldset ms-stack">
                             <legend class="ms-card__title">{{ __('What would you like?') }}</legend>
                             <div class="ms-choices">
@@ -50,16 +55,32 @@
                         </fieldset>
 
                         <div class="ms-form-grid" data-for="{{ $publicValue }}">
-                            <div class="ms-field ms-field--full @error('course_session_id') ms-field--error @enderror">
-                                <label class="ms-label" for="course_session_id">{{ __('Course and session') }}</label>
-                                <select class="ms-select" id="course_session_id" name="course_session_id" @error('course_session_id') aria-invalid="true" aria-describedby="course_session_id-error" @enderror>
-                                    <option value="">{{ __('Choose a course date') }}</option>
+                            <fieldset class="ms-field ms-field--full ms-fieldset @error('course_session_id') ms-field--error @enderror" @error('course_session_id') aria-describedby="course_session_id-error" @enderror>
+                                <legend class="ms-label" id="course_session_id">{{ __('Pick a date') }}</legend>
+                                @php $picked = (int) old('course_session_id', $selectedSession?->id); @endphp
+                                <div class="ms-datepick">
                                     @foreach ($sessions as $s)
-                                        <option value="{{ $s->id }}" @selected((int) old('course_session_id', $selectedSession?->id) === $s->id)>{{ $s->course->title() }} · {{ $s->dateLabel() }} · {{ $s->language->label() }}</option>
+                                        @php
+                                            $d = $s->starts_on->copy()->locale(app()->getLocale());
+                                            $cap = (int) $s->capacity;
+                                            $left = $cap > 0 ? max(0, $cap - min($cap, $s->seatsRequested())) : null;
+                                        @endphp
+                                        <label class="ms-datepick__item">
+                                            <input type="radio" name="course_session_id" value="{{ $s->id }}" @checked($picked === $s->id)>
+                                            <span class="ms-datepick__stub" aria-hidden="true">
+                                                <span class="ms-datepick__month">{{ $d->translatedFormat('M') }}</span>
+                                                <span class="ms-datepick__day">{{ $d->translatedFormat('j') }}</span>
+                                            </span>
+                                            <span class="ms-datepick__body">
+                                                <strong class="ms-datepick__title">{{ $s->course->title() }}</strong>
+                                                <span class="ms-datepick__meta">{{ $s->dateLabel() }} · {{ $s->language->label() }}@if ($left !== null) · <span @class(['ms-datepick__tight' => $left <= 3])>{{ $left === 0 ? __('Waiting list') : trans_choice(':count seat left|:count seats left', $left, ['count' => $left]) }}</span>@endif</span>
+                                            </span>
+                                            <span class="ms-datepick__tick" aria-hidden="true"><x-icon name="check" /></span>
+                                        </label>
                                     @endforeach
-                                </select>
+                                </div>
                                 <x-field-error name="course_session_id" />
-                            </div>
+                            </fieldset>
                             <div class="ms-field @error('seats') ms-field--error @enderror">
                                 <label class="ms-label" for="seats">{{ __('Number of seats') }}</label>
                                 <input class="ms-input" type="number" id="seats" name="seats" min="1" max="30" value="{{ old('seats', 1) }}" inputmode="numeric">
@@ -105,9 +126,14 @@
                                 </select>
                             </div>
                         </div>
+                        <div class="ms-step-nav" data-step-only>
+                            <p class="ms-step-nav__error" data-step-error hidden>{{ __('Pick a date first, or choose a private session.') }}</p>
+                            <button type="button" class="ms-btn ms-btn--primary ms-btn--lg ms-btn--block" data-step-next>{{ __('Next: your details') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></button>
+                        </div>
                     </div>
 
-                    <div class="ms-card ms-form-card" data-reveal>
+                    <div class="ms-card ms-form-card" data-step="2">
+                        <button type="button" class="ms-step-back" data-step-only data-step-back><x-icon name="arrow-left" class="ms-flip-rtl" />{{ __('Back to course and date') }}</button>
                         <h2 class="ms-card__title">{{ __('Your details') }}</h2>
                         <div class="ms-form-grid">
                             <div class="ms-field ms-field--full @error('full_name') ms-field--error @enderror">
@@ -139,7 +165,7 @@
                         </div>
                     </div>
 
-                    <div class="ms-cluster ms-form-submit">
+                    <div class="ms-cluster ms-form-submit" data-step="2">
                         <button type="submit" class="ms-btn ms-btn--primary ms-btn--lg">{{ __('Send request') }} <x-icon name="arrow-right" class="ms-btn__arrow ms-flip-rtl" /></button>
                         <p class="ms-small ms-muted">{{ __('This is a request, not a payment. Our team confirms your seat by phone or email.') }}</p>
                     </div>

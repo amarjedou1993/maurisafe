@@ -70,6 +70,7 @@
                     <table class="ms-table ms-table--people ms-table--inbox ms-dt">
                         <thead>
                             <tr>
+                                <th scope="col" class="ms-dt__w-check"><label class="ms-rowcheck"><input type="checkbox" data-check-all="bulk-ids" aria-label="{{ __('Select all on this page') }}"><span aria-hidden="true"></span></label></th>
                                 @include('admin.partials.th', ['key' => 'name', 'label' => __('Person'), 'class' => 'ms-dt__w-person'])
                                 <th scope="col">{{ __('Request') }}</th>
                                 @include('admin.partials.th', ['key' => 'status', 'label' => __('Status'), 'class' => 'ms-dt__w-status'])
@@ -80,6 +81,7 @@
                         <tbody>
                             @foreach ($requests as $r)
                                 <tr class="ms-row-link @if ($r->status === \App\Enums\RegistrationStatus::New) is-new @endif @if ($r->status === \App\Enums\RegistrationStatus::Declined) is-muted @endif">
+                                    <td class="ms-dt__check"><label class="ms-rowcheck"><input type="checkbox" name="ids[]" value="{{ $r->id }}" form="bulk" data-check="bulk-ids" aria-label="{{ __('Select :name', ['name' => $r->full_name]) }}"><span aria-hidden="true"></span></label></td>
                                     <td>
                                         <a href="{{ route('admin.registrations.show', $r) }}" class="ms-person">
                                             <span class="ms-avatar ms-avatar--guest" aria-hidden="true">{{ name_initials($r->full_name) }}</span>
@@ -118,4 +120,17 @@
             @include('admin.partials.pager', ['page' => $requests])
         </section>
     </div>
+
+    @if ($requests->isNotEmpty())
+        <form method="POST" action="{{ route('admin.registrations.bulk-status') }}" id="bulk" class="ms-bulkbar" data-bulkbar="bulk-ids" aria-label="{{ __('Selected requests') }}">
+            @csrf @method('PUT')
+            <span class="ms-bulkbar__count" data-bulk-count data-one="{{ __('1 selected') }}" data-many="{{ __(':count selected') }}">{{ __('Selected') }}</span>
+            <span class="ms-bulkbar__label">{{ __('Mark as') }}</span>
+            @foreach (\App\Enums\RegistrationStatus::cases() as $s)
+                @continue($s === \App\Enums\RegistrationStatus::New)
+                <button type="submit" name="status" value="{{ $s->value }}" class="ms-bulkbar__btn{{ $s === \App\Enums\RegistrationStatus::Contacted ? ' is-primary' : '' }}">{{ $s->label() }}</button>
+            @endforeach
+            <button type="button" class="ms-bulkbar__clear" data-bulk-clear>{{ __('Clear') }}</button>
+        </form>
+    @endif
 @endsection

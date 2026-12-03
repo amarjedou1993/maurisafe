@@ -26,21 +26,66 @@ if (! function_exists('localized_route')) {
     }
 }
 
-if (! function_exists('photo_url')) {
+if (! function_exists('photo_file')) {
     /**
-     * URL of a site photo, or null while it has not been supplied.
-     * To add a photo, save it as public/assets/img/photos/<name>.jpg (or .webp / .png).
+     * Where a site photo lives, relative to public/, or null while there is none.
+     * The client's own photo (assets/img/photos/<name>.webp|jpg|jpeg|png) always wins.
+     * Until it arrives, a free stock photo from assets/img/photos/stock/ stands in
+     * (Unsplash License, see stock/CREDITS.md). Delete the stock folder to show none.
      */
-    function photo_url(string $name): ?string
+    function photo_file(string $name): ?string
     {
-        foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
-            $path = "assets/img/photos/{$name}.{$ext}";
-            if (is_file(public_path($path))) {
-                return versioned_asset($path);
+        foreach (['assets/img/photos', 'assets/img/photos/stock'] as $dir) {
+            foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+                $path = "{$dir}/{$name}.{$ext}";
+                if (is_file(public_path($path))) {
+                    return $path;
+                }
             }
         }
 
         return null;
+    }
+}
+
+if (! function_exists('photo_url')) {
+    /**
+     * URL of a site photo, or null while it has not been supplied (see photo_file).
+     */
+    function photo_url(string $name): ?string
+    {
+        $path = photo_file($name);
+
+        return $path ? versioned_asset($path) : null;
+    }
+}
+
+if (! function_exists('photo_srcset')) {
+    /**
+     * A srcset for a site photo when a phone-size copy sits beside it
+     * (<name>-720.<ext>), so phones download a third of the bytes. Null otherwise.
+     */
+    function photo_srcset(string $name): ?string
+    {
+        $path = photo_file($name);
+        if (! $path) {
+            return null;
+        }
+        $small = preg_replace('/\.(\w+)$/', '-720.$1', $path);
+        if (! is_file(public_path($small))) {
+            return null;
+        }
+        [$width] = @getimagesize(public_path($path)) ?: [0];
+
+        return $width > 720 ? versioned_asset($small).' 720w, '.versioned_asset($path).' '.$width.'w' : null;
+    }
+}
+
+if (! function_exists('photo_is_stock')) {
+    /** True while a site photo is still the stand-in stock picture. */
+    function photo_is_stock(string $name): bool
+    {
+        return str_contains((string) photo_file($name), '/stock/');
     }
 }
 

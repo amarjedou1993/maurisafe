@@ -146,7 +146,7 @@
     var link = row.querySelector('a[href]');
     if (!link) return;
     row.addEventListener('click', function (e) {
-      if (e.target.closest('a, button, input, select') || window.getSelection().toString()) return;
+      if (e.target.closest('a, button, input, select, label') || window.getSelection().toString()) return;
       if (e.metaKey || e.ctrlKey) window.open(link.href, '_blank');
       else window.location.href = link.href;
     });
@@ -368,7 +368,7 @@
 
   // Toasts: leave after a few seconds; hovering or focusing one pauses it.
   document.querySelectorAll('[data-toast]').forEach(function (toast) {
-    var remaining = toast.getAttribute('role') === 'alert' ? 10000 : 6000;
+    var remaining = toast.getAttribute('role') === 'alert' || toast.querySelector('.ms-toast__undo') ? 12000 : 6000;
     var started, timer;
     var leave = function () {
       clearTimeout(timer);
@@ -862,5 +862,102 @@
     form.addEventListener('submit', function () {
       form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
     });
+  });
+})();
+
+// ---- Next level (Dec 2026): phone action bar, swipe rows, two-step booking, bulk actions ----
+(function () {
+  'use strict';
+  var phone = window.matchMedia('(max-width: 640px)');
+
+  // Phone action bar: slides in once the visitor has scrolled a little.
+  var bar = document.querySelector('[data-actionbar]');
+  if (bar) {
+    var showBar = function () { bar.classList.toggle('is-shown', window.scrollY > 240); };
+    showBar();
+    window.addEventListener('scroll', showBar, { passive: true });
+  }
+
+  // Swipe rows on phones: <div data-swipe> gets dots that follow the scroll and jump on tap.
+  document.querySelectorAll('[data-swipe]').forEach(function (row) {
+    var dots = document.createElement('div');
+    dots.className = 'ms-swipe-dots';
+    row.insertAdjacentElement('afterend', dots);
+    var items = function () { return Array.prototype.filter.call(row.children, function (el) { return el.offsetParent !== null; }); };
+    var build = function () {
+      dots.textContent = '';
+      if (!phone.matches) return;
+      items().forEach(function (item, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', String(i + 1) + ' / ' + items().length);
+        b.addEventListener('click', function () { item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); });
+        dots.appendChild(b);
+      });
+      mark();
+    };
+    var mark = function () {
+      var list = items();
+      if (!list.length) return;
+      var x = Math.abs(row.scrollLeft);
+      var w = list[0].getBoundingClientRect().width + 12;
+      var current = Math.min(list.length - 1, Math.round(x / w));
+      if (row.scrollWidth - row.clientWidth - x < 4) current = list.length - 1;
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.setAttribute('aria-current', String(i === current)); });
+    };
+    row.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
+    if (phone.addEventListener) phone.addEventListener('change', build);
+    build();
+  });
+
+  // Booking form on phones: step 1 course and date, step 2 your details.
+  var form = document.querySelector('form[data-steps]');
+  if (form) {
+    var go = function (n, focus) {
+      form.setAttribute('data-step-now', String(n));
+      form.classList.add('is-stepping');
+      if (!phone.matches) return;
+      var top = form.getBoundingClientRect().top + window.scrollY - 90;
+      if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      if (focus) {
+        var first = form.querySelector('[data-step="' + n + '"] input:not([type=hidden]):not([type=radio]), [data-step="' + n + '"] .ms-step-back');
+        if (first) first.focus({ preventScroll: true });
+      }
+    };
+    go(form.getAttribute('data-steps-start') === '2' ? 2 : 1, false);
+    var error = form.querySelector('[data-step-error]');
+    var next = form.querySelector('[data-step-next]');
+    if (next) next.addEventListener('click', function () {
+      var type = form.querySelector('input[name="request_type"]:checked');
+      var picked = form.querySelector('input[name="course_session_id"]:checked');
+      if (type && type.value === 'public_seat' && !picked) { error.hidden = false; return; }
+      error.hidden = true;
+      go(2, true);
+    });
+    form.querySelectorAll('input[name="course_session_id"], input[name="request_type"]').forEach(function (r) {
+      r.addEventListener('change', function () { if (error) error.hidden = true; });
+    });
+    var back = form.querySelector('[data-step-back]');
+    if (back) back.addEventListener('click', function () { go(1, false); });
+  }
+
+  // Bulk selection: <input data-check-all="group">, rows <input data-check="group">,
+  // a bar [data-bulkbar="group"] with [data-bulk-count] and [data-bulk-clear].
+  document.querySelectorAll('[data-check-all]').forEach(function (all) {
+    var group = all.getAttribute('data-check-all');
+    var boxes = document.querySelectorAll('[data-check="' + group + '"]');
+    var barEl = document.querySelector('[data-bulkbar="' + group + '"]');
+    var count = barEl && barEl.querySelector('[data-bulk-count]');
+    var sync = function () {
+      var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
+      all.checked = n > 0 && n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+      if (count) count.textContent = n === 1 ? count.getAttribute('data-one') : count.getAttribute('data-many').replace(':count', String(n));
+    };
+    all.addEventListener('change', function () { boxes.forEach(function (b) { b.checked = all.checked; }); sync(); });
+    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+    var clear = barEl && barEl.querySelector('[data-bulk-clear]');
+    if (clear) clear.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); sync(); all.focus(); });
+    sync();
   });
 })();

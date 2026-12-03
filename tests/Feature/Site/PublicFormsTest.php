@@ -50,7 +50,7 @@ class PublicFormsTest extends TestCase
     {
         $this->get('/reserve?session='.$this->session->id)
             ->assertOk()
-            ->assertSee('<option value="'.$this->session->id.'" selected', false);
+            ->assertSee('name="course_session_id" value="'.$this->session->id.'" checked', false);
     }
 
     public function test_a_seat_request_is_stored(): void
