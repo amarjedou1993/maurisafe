@@ -76,6 +76,18 @@ class ExamAttempt extends Model
         return $this->hasOne(ExamPaper::class)->whereNull('replaced_at')->latest('id');
     }
 
+    /** Every version of every reviewer's review, newest first. */
+    public function reviewComments(): HasMany
+    {
+        return $this->hasMany(ReviewComment::class)->latest('id');
+    }
+
+    /** The reviews in force: one per reviewer. */
+    public function currentReviews(): HasMany
+    {
+        return $this->hasMany(ReviewComment::class)->where('is_current', true)->latest('id');
+    }
+
     /** 12 out of 15 → 80. */
     public function percent(): ?int
     {

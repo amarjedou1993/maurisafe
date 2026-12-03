@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ExamAttempt;
 use App\Models\ExamPaper;
+use App\Models\ReviewComment;
 use App\Support\Audit;
 use App\Support\PaperStore;
 use Illuminate\Http\RedirectResponse;
@@ -28,17 +29,28 @@ class ResultController extends Controller
             ->orderBy('trainees.full_name')->pluck('exam_attempts.ulid')->values();
         $i = $order->search($attempt->ulid);
 
+        // Reviewer feedback: every version, newest first. Opening this page marks new ones as read.
+        $reviews = $attempt->reviewComments()->with('reviewer')->get();
+        $unread = $reviews->where('is_current', true)->whereNull('read_by_admin_at');
+        if ($unread->isNotEmpty()) {
+            ReviewComment::whereKey($unread->modelKeys())->update(['read_by_admin_at' => now()]);
+        }
+
         return view('admin.results.show', [
             'attempt' => $attempt,
             'exam' => $exam,
             'paper' => $attempt->papers->firstWhere('replaced_at', null),
             'position' => [$i + 1, $order->count()],
+            'reviews' => $reviews,
+            'unreadReviewIds' => $unread->modelKeys(),
             'prev' => $i > 0 ? $order[$i - 1] : null,
             'next' => $i !== false && $i < $order->count() - 1 ? $order[$i + 1] : null,
             'history' => AuditLog::with('user')
                 ->where(fn ($q) => $q->where('auditable_type', $attempt->getMorphClass())->where('auditable_id', $attempt->getKey()))
                 ->orWhere(fn ($q) => $q->where('auditable_type', (new ExamPaper)->getMorphClass())
                     ->whereIn('auditable_id', $attempt->papers->pluck('id')))
+                ->orWhere(fn ($q) => $q->where('auditable_type', (new ReviewComment)->getMorphClass())
+                    ->whereIn('auditable_id', $reviews->pluck('id')))
                 ->latest('id')->limit(12)->get(),
         ]);
     }

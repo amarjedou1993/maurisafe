@@ -136,6 +136,10 @@
         </section>
     </div>
 
+    @if ($member->role === \App\Enums\StaffRole::Reviewer)
+        @include('admin.staff._assignments')
+    @endif
+
     {{-- History --}}
     <section class="ms-card ms-card--flush">
         <div class="ms-card__head">

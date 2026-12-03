@@ -11,8 +11,8 @@ The rebuilt maurisafe.com: public site, back office and reviewer portal for Maur
 1. **Foundation** (done): schema, staff sign-in with mandatory two-factor and lockout, roles, audit log, design system.
 2. **Public site** (done): home, courses, course pages, "Reserve a seat" and contact forms, English and Arabic, SEO.
 3. **Courses admin** (done): courses (English and Arabic side by side, photo, SEO, publish / take off / archive), sessions, registrations and messages inbox with status and notes, staff accounts screen.
-4. Trainees, results and exam papers.
-5. Reviewer portal.
+4. **Trainees, results and exam papers** (done).
+5. **Reviewer portal** (this phase): reviewers invited from Staff accounts, scoped to assigned courses or sessions, watermarked view-only papers, approve or raise a query, versioned reviews, admin inbox.
 6. Launch on LWS.
 
 ## Run it locally
@@ -75,6 +75,28 @@ Create the **first** super admin on a server with `php artisan maurisafe:create-
 - Add a person (name, email, role, language). They get an email with a private link, valid 7 days, to choose their own password; the link is also shown once on screen in case the email does not arrive. Then they set up two-step sign-in.
 - Change role, disable / enable, reset password (old one stops working, new link sent), reset two-step sign-in (lost phone), unlock a locked account.
 - Accounts are never deleted, only disabled. You cannot demote or disable yourself, nor the last active super admin. Every action is in the audit log.
+
+## Reviewer portal
+
+Reviewers are staff accounts with the `reviewer` role, invited from **Settings > Staff accounts** like anyone else (no self sign-up). When "Reviewer" is picked, the same form lets you tick the courses they review; single sessions are added later from their page ("What they review").
+
+| Screen | Address | What it does |
+| --- | --- | --- |
+| Overview | `/review` | Progress ring, what is waiting, assigned courses with progress, latest reviews. |
+| Papers to review | `/review/papers` | Passed trainees in the reviewer's scope. Tabs: To review, Approved, Queries, All; search, course, session and exam-date filters. |
+| Review screen | `/review/papers/{id}` | The scan (zoom, rotate, pan) beside the verdict form: **Approve** or **Raise a query** (a query needs a comment). "Save and next" opens the next waiting paper. J / K move between trainees of the same exam. |
+| My reviews | `/review/reviews` | Every review in force, with whether Maurisafe has read it. |
+| Reviewer comments (admin) | `/admin/reviews` | Inbox of reviews: New, Queries, All. Opening the trainee's result page marks them read; the result page shows a "Reviewer feedback" card with every version. |
+
+Rules enforced on the server (`App\Support\ReviewScope`):
+
+- A reviewer sees only attempts with result **pass** in an assigned course (every session) or an assigned session. Anything else answers 404 and writes `access_denied` to the audit log.
+- Reviewers see their own reviews only. Super admins can open the portal to see what reviewers see, read-only (they cannot write reviews). Admins cannot open it.
+- Every paper opened is logged (`review.paper_opened`), with no de-duplication.
+- Scans are view only: served through a signed link that is tied to the reviewer and the paper and expires after 5 minutes, `Content-Disposition: inline`, `no-store`. JPG and PNG scans have the reviewer's name, email and time drawn into the pixels (GD); PDFs get the same text as an overlay. Right-click, drag and print are blocked on the paper. This deters copying; it cannot stop a phone photo.
+- Reviews are never edited or deleted: a change inserts version + 1 and keeps the old row (`review_comments.supersedes_id`, `is_current`).
+
+Demo data: `DemoReviewSeeder` (run by `db:seed`) adds `reviewer@maurisafe.test` (first aid course plus one work at height session) and `assessor@maurisafe.test` (work at height, Arabic), with a few reviews. Password `password`. To add it to an existing local database: `php artisan db:seed --class=DemoReviewSeeder`.
 
 ## Sign-in security
 

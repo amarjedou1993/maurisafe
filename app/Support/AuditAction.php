@@ -9,6 +9,7 @@ use App\Models\ExamAttempt;
 use App\Models\ExamPaper;
 use App\Models\ExamSession;
 use App\Models\Registration;
+use App\Models\ReviewComment;
 use App\Models\Trainee;
 use App\Models\User;
 
@@ -80,6 +81,12 @@ class AuditAction
         'paper.replaced' => ['Exam paper replaced', 'refresh', 'warning'],
         'paper.viewed' => ['Exam paper viewed', 'file', 'info'],
         'paper.downloaded' => ['Exam paper downloaded', 'download', 'warning'],
+        'review.paper_opened' => ['Paper opened by a reviewer', 'eye', 'info'],
+        'review.approved' => ['Paper approved by a reviewer', 'check-circle', 'success'],
+        'review.query_raised' => ['Reviewer raised a query', 'alert', 'warning'],
+        'review.changed' => ['Review changed', 'pencil', 'info'],
+        'reviewer.assigned' => ['Course given to a reviewer', 'clipboard', 'success'],
+        'reviewer.unassigned' => ['Course taken from a reviewer', 'x-circle', 'neutral'],
     ];
 
     public static function label(string $action): string
@@ -186,6 +193,12 @@ class AuditAction
             ExamPaper::with('attempt.trainee')->whereIn('id', array_unique($list))->get()
                 ->each(function (ExamPaper $p) use (&$out) {
                     $out[$p->getMorphClass().':'.$p->id] = [__('Paper of :name', ['name' => $p->attempt?->trainee?->full_name ?? '?']), $p->attempt && ! $p->attempt->trashed() ? route('admin.results.show', $p->attempt) : null];
+                });
+        }
+        if ($list = $ids[$morph(ReviewComment::class)] ?? null) {
+            ReviewComment::with('attempt.trainee')->whereIn('id', array_unique($list))->get()
+                ->each(function (ReviewComment $c) use (&$out) {
+                    $out[$c->getMorphClass().':'.$c->id] = [__('Review of :name', ['name' => $c->attempt?->trainee?->full_name ?? '?']), $c->attempt && ! $c->attempt->trashed() ? route('admin.results.show', $c->attempt).'#reviews' : null];
                 });
         }
         if ($list = $ids[$morph(ContactMessage::class)] ?? null) {

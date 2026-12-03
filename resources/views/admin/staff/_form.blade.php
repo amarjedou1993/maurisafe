@@ -3,7 +3,7 @@
     $roleHelp = [
         'super_admin' => [__('Everything: courses, trainees, exam papers, staff accounts, the audit log and the reviewer portal.'), 'shield'],
         'admin' => [__('Day-to-day back office: courses, sessions, trainees, exam papers and the inbox. No staff accounts or audit log.'), 'settings'],
-        'reviewer' => [__('Reviewer portal only: reads the papers of passed trainees and leaves comments.'), 'clipboard'],
+        'reviewer' => [__('Reviewer portal only: reads the papers of passed trainees in the courses you give them, then approves each one or raises a query.'), 'clipboard'],
     ];
     $currentRole = old('role', $member->role?->value);
     $roleLocked = isset($protection) && $protection !== null;
@@ -53,6 +53,10 @@
         <x-field-error name="role" />
     </fieldset>
 </div>
+
+@isset($courses)
+    @include('admin.staff._review-courses')
+@endisset
 
 <div class="ms-form-section">
     <div class="ms-form-section__intro">

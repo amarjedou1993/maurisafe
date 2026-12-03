@@ -172,6 +172,28 @@
                 @endif
             </section>
 
+            @if ($reviews->isNotEmpty() || $attempt->result === \App\Enums\ExamResult::Pass)
+                <section class="ms-card ms-card--flush" id="reviews" aria-labelledby="reviews-title">
+                    <div class="ms-card__head">
+                        <div class="ms-card__titles">
+                            <h2 class="ms-card__title" id="reviews-title"><x-icon name="message" />{{ __('Reviewer feedback') }}
+                                @if ($unreadReviewIds)<span class="ms-badge ms-badge--accent">{{ __('New') }}</span>@endif
+                            </h2>
+                            <p class="ms-card__sub">{{ __('From the reviewer portal. Each change is kept as a version.') }}</p>
+                        </div>
+                    </div>
+                    @if ($reviews->isEmpty())
+                        <div class="ms-empty ms-empty--compact">
+                            <span class="ms-empty__icon"><x-icon name="clock" /></span>
+                            <h3>{{ __('Not reviewed yet') }}</h3>
+                            <p>{{ __('Reviewers assigned to this course see this passed paper in their portal.') }}</p>
+                        </div>
+                    @else
+                        @include('review.partials.versions', ['versions' => $reviews, 'showReviewer' => true])
+                    @endif
+                </section>
+            @endif
+
             <section class="ms-card ms-card--flush" aria-labelledby="hist-title">
                 <div class="ms-card__head"><h2 class="ms-card__title" id="hist-title">{{ __('History') }}</h2></div>
                 @include('admin.partials.history', ['history' => $history])

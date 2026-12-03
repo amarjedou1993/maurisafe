@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PaperController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ResultController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\RosterController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\StaffController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
+use App\Http\Controllers\Review\PaperController as ReviewPaperController;
+use App\Http\Controllers\Review\ReviewController as ReviewReviewController;
 use App\Http\Controllers\Site\AboutController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CourseController;
@@ -167,6 +170,9 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
             });
             Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
 
+            // Reviews written in the reviewer portal (phase 5).
+            Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+
             // Archived courses and sessions: restore or delete.
             Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
 
@@ -198,12 +204,19 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
                 Route::post('/{member}/resend-invite', 'resendInvite')->name('resend-invite');
                 Route::post('/{member}/reset-two-factor', 'resetTwoFactor')->name('reset-two-factor');
                 Route::post('/{member}/unlock', 'unlock')->name('unlock');
+                Route::post('/{member}/assignments', 'addAssignment')->name('assignments.store');
+                Route::delete('/{member}/assignments/{assignment}', 'removeAssignment')->name('assignments.destroy');
             });
         });
 
         // Reviewer portal: reviewers (and super admins, to check what reviewers see).
         Route::prefix('review')->name('review.')->middleware('staff.area:review')->group(function () {
             Route::get('/', ReviewDashboard::class)->name('dashboard');
+            Route::get('/papers', [ReviewPaperController::class, 'index'])->name('papers.index');
+            Route::get('/papers/{attempt}', [ReviewPaperController::class, 'show'])->name('papers.show');
+            Route::get('/papers/{attempt}/scan', [ReviewPaperController::class, 'scan'])->middleware('signed')->name('papers.scan');
+            Route::post('/papers/{attempt}/review', [ReviewReviewController::class, 'store'])->middleware('throttle:60,1')->name('papers.review');
+            Route::get('/reviews', [ReviewReviewController::class, 'index'])->name('reviews.index');
         });
     });
 });

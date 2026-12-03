@@ -42,6 +42,7 @@ class ArabicTranslationsTest extends TestCase
             glob(resource_path('views/admin/*.blade.php')),
             glob(resource_path('views/admin/*/*.blade.php')),
             glob(resource_path('views/review/*.blade.php')),
+            glob(resource_path('views/review/*/*.blade.php')),
             glob(resource_path('views/account/*.blade.php')),
             [
                 resource_path('views/layouts/app.blade.php'),
