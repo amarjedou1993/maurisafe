@@ -14,8 +14,8 @@
         ? [
             __('Review') => [
                 [__('Overview'), 'review.dashboard', 'home', null, 'd'],
-                [__('Passed trainees'), null, 'clipboard', 5, null],
-                [__('My comments'), null, 'message', 5, null],
+                [__('Papers to review'), 'review.papers.index', 'clipboard', null, 'p', \App\Support\ReviewScope::toReview(\App\Support\ReviewScope::attempts($user), $user)->count()],
+                [$user->isSuperAdmin() ? __('All reviews') : __('My reviews'), 'review.reviews.index', 'message', null, 'r'],
             ],
         ]
         : [
@@ -32,7 +32,7 @@
             __('Inbox') => [
                 [__('Registrations'), 'admin.registrations.index', 'inbox', null, 'r', \App\Models\Registration::where('status', 'new')->count()],
                 [__('Messages'), 'admin.messages.index', 'mail', null, 'm', \App\Models\ContactMessage::where('status', 'new')->count()],
-                [__('Reviewer comments'), null, 'message', 5, null],
+                [__('Reviewer comments'), 'admin.reviews.index', 'message', null, 'v', \App\Http\Controllers\Admin\ReviewController::unreadCount()],
             ],
         ];
 

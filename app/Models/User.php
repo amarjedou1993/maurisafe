@@ -7,6 +7,7 @@ use App\Support\Totp;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Cache;
@@ -45,6 +46,18 @@ class User extends Authenticatable
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(self::class, 'invited_by');
+    }
+
+    /** Courses and sessions a reviewer may see. */
+    public function reviewerAssignments(): HasMany
+    {
+        return $this->hasMany(ReviewerAssignment::class);
+    }
+
+    /** Every version of every review this reviewer wrote. */
+    public function reviewComments(): HasMany
+    {
+        return $this->hasMany(ReviewComment::class, 'reviewer_id');
     }
 
     /**

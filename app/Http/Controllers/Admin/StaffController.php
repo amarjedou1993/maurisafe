@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\StaffRole;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Course;
+use App\Models\CourseSession;
+use App\Models\ReviewerAssignment;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\ListView;
@@ -63,12 +66,19 @@ class StaffController extends Controller
 
     public function create(): View
     {
-        return view('admin.staff.create', ['member' => new User(['role' => StaffRole::Admin, 'locale' => 'en'])]);
+        return view('admin.staff.create', [
+            'member' => new User(['role' => StaffRole::Admin, 'locale' => 'en']),
+            'courses' => Course::with('translations')->where('status', '!=', 'archived')->ordered()->get(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
+        $courseIds = collect($request->validate([
+            'courses' => ['nullable', 'array'],
+            'courses.*' => ['integer', 'exists:courses,id'],
+        ])['courses'] ?? [])->map(fn ($id) => (int) $id)->unique();
 
         $member = User::create($data + [
             'password' => Str::random(64), // unusable until they choose their own
@@ -77,6 +87,13 @@ class StaffController extends Controller
         ]);
 
         Audit::record('staff.created', $member, [], ['role' => $member->role->value, 'email' => $member->email, 'via' => 'back_office']);
+
+        // A reviewer can be given their courses in the same step.
+        if ($member->role === StaffRole::Reviewer) {
+            foreach ($courseIds as $id) {
+                $this->assign($member, $request->user(), courseId: $id);
+            }
+        }
 
         $link = StaffAccess::issueLink($member, 'invite');
         Audit::record('staff.invited', $member, [], ['emailed' => $link['sent']]);
@@ -93,8 +110,19 @@ class StaffController extends Controller
             ->limit(12)
             ->get();
 
+        $assignments = $member->reviewerAssignments()->with(['course.translations', 'session.course.translations', 'assigner'])->latest('id')->get();
+
         return view('admin.staff.show', [
             'member' => $member->load('inviter'),
+            'assignments' => $assignments,
+            'assignCourses' => Course::with('translations')->where('status', '!=', 'archived')->whereNotIn('id', $assignments->pluck('course_id')->filter())->ordered()->get(),
+            'assignSessions' => CourseSession::with('course.translations')->whereHas('examSessions')->whereNotIn('id', $assignments->pluck('course_session_id')->filter())
+                ->whereNotIn('course_id', $assignments->pluck('course_id')->filter())->orderByDesc('starts_on')->limit(200)->get(),
+            'reviewStats' => [
+                'reviews' => $member->reviewComments()->where('is_current', true)->count(),
+                'queries' => $member->reviewComments()->where('is_current', true)->where('verdict', 'query')->count(),
+                'last' => $member->reviewComments()->max('created_at'),
+            ],
             'activity' => $activity,
             'protection' => StaffAccess::protectionReason(request()->user(), $member),
             'isSelf' => request()->user()->is($member),
@@ -204,6 +232,65 @@ class StaffController extends Controller
         Audit::record('staff.unlocked', $member);
 
         return back()->with('status', __(':name can try to sign in again now.', ['name' => $member->name]));
+    }
+
+    /** Give a reviewer a course (every session of it) or one session. */
+    public function addAssignment(Request $request, User $member): RedirectResponse
+    {
+        if ($member->role !== StaffRole::Reviewer) {
+            return back()->withErrors(['assignment' => __('Only reviewers are given courses to review.')]);
+        }
+
+        $data = $request->validate([
+            'target' => ['required', 'regex:/^(course|session):\d+$/'],
+        ], ['target.required' => __('Choose a course or a session.'), 'target.regex' => __('Choose a course or a session.')]);
+        [$kind, $id] = explode(':', $data['target']);
+
+        $exists = $kind === 'course' ? Course::whereKey($id)->exists() : CourseSession::whereKey($id)->exists();
+        if (! $exists) {
+            return back()->withErrors(['assignment' => __('Choose a course or a session.')]);
+        }
+
+        $assignment = $this->assign($member, $request->user(), courseId: $kind === 'course' ? (int) $id : null, sessionId: $kind === 'session' ? (int) $id : null);
+        if ($assignment === null) {
+            return back()->with('status', __('Nothing to change.'));
+        }
+
+        return back()->with('status', __(':name can now review :what.', [
+            'name' => Str::before($member->name, ' '),
+            'what' => $assignment->isWholeCourse() ? $assignment->course->title() : $assignment->session->course?->title().' · '.$assignment->session->dateLabel(),
+        ]));
+    }
+
+    public function removeAssignment(User $member, ReviewerAssignment $assignment): RedirectResponse
+    {
+        abort_unless($assignment->user_id === $member->id, 404);
+
+        $assignment->delete();
+        Audit::record('reviewer.unassigned', $member, ['course' => $assignment->course_id, 'session' => $assignment->course_session_id], []);
+
+        return back()->with('status', __('Removed. Their reviews already saved are kept.'));
+    }
+
+    /** Creates an assignment unless the reviewer already has it. Returns null when nothing changed. */
+    private function assign(User $member, User $by, ?int $courseId = null, ?int $sessionId = null): ?ReviewerAssignment
+    {
+        // MySQL lets duplicate rows through a unique index when a column is NULL, so check here.
+        $already = ReviewerAssignment::where('user_id', $member->id)
+            ->where('course_id', $courseId)->where('course_session_id', $sessionId)->exists();
+        if ($already) {
+            return null;
+        }
+
+        $assignment = ReviewerAssignment::create([
+            'user_id' => $member->id,
+            'course_id' => $courseId,
+            'course_session_id' => $sessionId,
+            'assigned_by' => $by->id,
+        ]);
+        Audit::record('reviewer.assigned', $member, [], array_filter(['course' => $courseId, 'session' => $sessionId]));
+
+        return $assignment->load(['course.translations', 'session.course.translations']);
     }
 
     /** @return array{name: string, email: string, role: string, locale: string} */

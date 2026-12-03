@@ -759,6 +759,104 @@
     update();
   });
 
+  // Reviewer portal: zoom, rotate and pan a scanned paper. View only: no right-click
+  // "Save image", no dragging the picture out. Keys: + / - zoom, 0 fit, r rotate.
+  document.querySelectorAll('[data-viewer]').forEach(function (viewer) {
+    var stage = viewer.querySelector('[data-viewer-stage]');
+    var sheet = viewer.querySelector('[data-viewer-sheet]');
+    var img = viewer.querySelector('[data-viewer-img]');
+    var level = viewer.querySelector('[data-viewer-level]');
+    if (!stage || !sheet) return;
+    ['contextmenu', 'dragstart', 'copy'].forEach(function (type) {
+      sheet.addEventListener(type, function (e) { e.preventDefault(); });
+    });
+    if (!img) return;
+
+    var zoom = 1, turn = 0, steps = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+    var zoomOut = viewer.querySelector('[data-viewer-zoom="-1"]');
+    var zoomIn = viewer.querySelector('[data-viewer-zoom="1"]');
+
+    function render() {
+      var sideways = turn % 180 !== 0;
+      var room = stage.clientWidth - parseFloat(getComputedStyle(stage).paddingLeft) - parseFloat(getComputedStyle(stage).paddingRight);
+      var ratio = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1.414;
+      if (!sideways) {
+        sheet.style.width = (zoom * 100) + '%';
+        sheet.style.height = '';
+        img.style.position = ''; img.style.width = ''; img.style.left = ''; img.style.top = '';
+        img.style.transform = turn ? 'rotate(' + turn + 'deg)' : '';
+      } else {
+        var visualW = room * zoom, imgW = visualW / ratio;
+        sheet.style.width = visualW + 'px';
+        sheet.style.height = imgW + 'px';
+        img.style.position = 'absolute';
+        img.style.width = imgW + 'px';
+        img.style.left = '50%'; img.style.top = '50%';
+        img.style.transform = 'translate(-50%, -50%) rotate(' + turn + 'deg)';
+      }
+      stage.classList.toggle('is-zoomed', zoom > 1);
+      if (level) level.textContent = Math.round(zoom * 100) + '%';
+      if (zoomOut) zoomOut.disabled = zoom <= steps[0];
+      if (zoomIn) zoomIn.disabled = zoom >= steps[steps.length - 1];
+    }
+    function step(dir) {
+      var i = steps.indexOf(zoom);
+      zoom = steps[Math.max(0, Math.min(steps.length - 1, (i < 0 ? 2 : i) + dir))];
+      render();
+    }
+    viewer.querySelectorAll('[data-viewer-zoom]').forEach(function (b) {
+      b.addEventListener('click', function () { step(parseInt(b.getAttribute('data-viewer-zoom'), 10)); });
+    });
+    var rotate = viewer.querySelector('[data-viewer-rotate]');
+    if (rotate) rotate.addEventListener('click', function () { turn = (turn + 90) % 360; render(); });
+    var fit = viewer.querySelector('[data-viewer-fit]');
+    if (fit) fit.addEventListener('click', function () { zoom = 1; turn = 0; render(); stage.scrollTo(0, 0); });
+    img.addEventListener('load', render);
+    window.addEventListener('resize', function () { if (turn % 180) render(); });
+
+    // Drag to pan when zoomed in.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (zoom <= 1 || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      stage.scrollLeft = drag.left - (e.clientX - drag.x);
+      stage.scrollTop = drag.top - (e.clientY - drag.y);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+      stage.addEventListener(type, function () { drag = null; stage.classList.remove('is-dragging'); });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); step(1); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); step(-1); }
+      else if (e.key === '0') { e.preventDefault(); zoom = 1; turn = 0; render(); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); turn = (turn + 90) % 360; render(); }
+    });
+    render();
+  });
+
+  // Review form: a query needs a comment, an approval does not.
+  document.querySelectorAll('[data-verdict]').forEach(function (radio) {
+    var form = radio.form;
+    var hint = form && form.querySelector('[data-comment-hint]');
+    var box = form && form.querySelector('textarea[name="body"]');
+    if (!hint || !box) return;
+    var labels = { query: hint.getAttribute('data-required') || hint.textContent, approved: hint.getAttribute('data-optional') || hint.textContent };
+    radio.addEventListener('change', function () {
+      var query = radio.checked && radio.value === 'query';
+      if (!radio.checked) return;
+      hint.textContent = query ? labels.query : labels.approved;
+      box.required = query;
+      if (query && !box.value.trim()) box.focus();
+    });
+  });
+
   // Stop double submits on any form marked data-once.
   document.querySelectorAll('form[data-once]').forEach(function (form) {
     form.addEventListener('submit', function () {
