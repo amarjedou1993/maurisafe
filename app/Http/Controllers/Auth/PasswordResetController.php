@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\TrustedDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Forgotten password by email link. A reset does not skip two-factor:
- * the next sign-in still asks for the authenticator code.
+ * Forgotten password by email link. Remembered devices are forgotten, so
+ * the next sign-in asks for an emailed code on every browser.
  */
 class PasswordResetController extends Controller
 {
@@ -59,6 +60,7 @@ class PasswordResetController extends Controller
             function (User $user, string $password) {
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
                 DB::table('sessions')->where('user_id', $user->getKey())->delete();
+                TrustedDevices::forgetAll($user);
                 Audit::record('password.reset', $user, [], [], $user);
             }
         );

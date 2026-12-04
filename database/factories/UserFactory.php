@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Enums\StaffRole;
 use App\Models\User;
-use App\Support\Totp;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -48,15 +47,5 @@ class UserFactory extends Factory
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
-    }
-
-    /** Two-factor already set up, with a known secret. */
-    public function withTwoFactor(?string $secret = null): static
-    {
-        return $this->state(fn () => [
-            'two_factor_secret' => $secret ?? app(Totp::class)->generateSecret(),
-            'two_factor_confirmed_at' => now(),
-            'two_factor_recovery_codes' => [],
-        ]);
     }
 }

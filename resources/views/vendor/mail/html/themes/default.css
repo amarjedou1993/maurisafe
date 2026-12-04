@@ -328,3 +328,21 @@ a {
 .footer p {
     line-height: 1.6;
 }
+
+/* Sign-in code: big, easy to read, yellow rule from the Safety Line design. */
+
+.login-code {
+    margin: 24px 0;
+}
+
+.login-code__cell {
+    background-color: #F4F7F9;
+    border-top: 4px solid #FFC107;
+    color: #043650;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 34px;
+    font-weight: bold;
+    letter-spacing: 10px;
+    padding: 20px 12px;
+    text-align: center;
+}

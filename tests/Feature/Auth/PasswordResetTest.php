@@ -27,7 +27,7 @@ class PasswordResetTest extends TestCase
     public function test_password_can_be_reset_with_a_valid_token(): void
     {
         Notification::fake();
-        $user = User::factory()->withTwoFactor()->create();
+        $user = User::factory()->create();
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -46,8 +46,8 @@ class PasswordResetTest extends TestCase
 
         $this->assertTrue(Hash::check('Brand-New-Pass-1', $user->fresh()->password));
 
-        // Two-factor is still required afterwards.
+        // The emailed code is still required afterwards.
         $this->post('/login', ['email' => $user->email, 'password' => 'Brand-New-Pass-1'])
-            ->assertRedirect(route('two-factor.challenge'));
+            ->assertRedirect(route('login.code'));
     }
 }

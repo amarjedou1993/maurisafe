@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * The last step of every successful staff sign-in, shared by the password
- * step (accounts without two-factor yet) and the two-factor step.
+ * The last step of every successful staff sign-in: after the emailed code,
+ * on a remembered device, or from an invitation link.
  */
 class StaffLogin
 {
@@ -25,11 +25,10 @@ class StaffLogin
         $user->recordSuccessfulLogin($request->ip());
         Audit::record('login', $user, [], ['method' => $method], $user);
 
-        // Accounts without two-factor are sent to set it up by the two-factor middleware.
         return redirect()->intended(route($user->homeRoute()));
     }
 
-    /** The user who passed the password step and still owes a code, if still valid. */
+    /** The user who passed the password step and still owes the emailed code, if still valid. */
     public static function pendingUser(Request $request): ?User
     {
         $pending = $request->session()->get(self::PENDING_KEY);

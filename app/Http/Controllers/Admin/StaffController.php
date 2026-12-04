@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\ListView;
 use App\Support\StaffAccess;
+use App\Support\TrustedDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -48,16 +49,16 @@ class StaffController extends Controller
             ->when($filters['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
             ->when($filters['status'] ?? null, fn ($q, $status) => match ($status) {
                 'disabled' => $q->where('is_active', false),
-                'pending' => $q->where('is_active', true)->whereNull('two_factor_confirmed_at'),
-                default => $q->where('is_active', true)->whereNotNull('two_factor_confirmed_at'),
+                'pending' => $q->where('is_active', true)->whereNull('last_login_at'),
+                default => $q->where('is_active', true)->whereNotNull('last_login_at'),
             })
         );
 
-        $all = User::query()->get(['id', 'role', 'is_active', 'two_factor_confirmed_at']);
+        $all = User::query()->get(['id', 'role', 'is_active', 'last_login_at']);
         $counts = [
             'all' => $all->count(),
-            'active' => $all->filter(fn ($u) => $u->is_active && $u->two_factor_confirmed_at)->count(),
-            'pending' => $all->filter(fn ($u) => $u->is_active && ! $u->two_factor_confirmed_at)->count(),
+            'active' => $all->filter(fn ($u) => $u->is_active && $u->last_login_at)->count(),
+            'pending' => $all->filter(fn ($u) => $u->is_active && ! $u->last_login_at)->count(),
             'disabled' => $all->where('is_active', false)->count(),
         ];
 
@@ -126,6 +127,7 @@ class StaffController extends Controller
             'activity' => $activity,
             'protection' => StaffAccess::protectionReason(request()->user(), $member),
             'isSelf' => request()->user()->is($member),
+            'rememberedDevices' => $member->trustedDevices()->valid()->count(),
         ]);
     }
 
@@ -175,6 +177,7 @@ class StaffController extends Controller
 
         $member->forceFill(['is_active' => false])->save();
         StaffAccess::signOutEverywhere($member);
+        TrustedDevices::forgetAll($member);
         Audit::record('staff.deactivated', $member, ['is_active' => true], ['is_active' => false]);
 
         return back()->with('status', __(':name can no longer sign in. Their history is kept.', ['name' => $member->name]));
@@ -209,21 +212,18 @@ class StaffController extends Controller
         return back()->with('access_link', $link + ['kind' => 'invite']);
     }
 
-    public function resetTwoFactor(Request $request, User $member): RedirectResponse
+    /** For a lost phone or laptop: every remembered browser asks for an emailed code again. */
+    public function forgetDevices(Request $request, User $member): RedirectResponse
     {
         if ($request->user()->is($member)) {
-            return back()->withErrors(['action' => __('You cannot reset your own two-step sign-in. Ask another super admin.')]);
+            return back()->withErrors(['action' => __('Forget your own devices under Account security.')]);
         }
 
-        $member->forceFill([
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
-        ])->save();
+        $count = TrustedDevices::forgetAll($member);
         StaffAccess::signOutEverywhere($member);
-        Audit::record('staff.two_factor_reset', $member);
+        Audit::record('staff.devices_forgotten', $member, [], ['devices' => $count]);
 
-        return back()->with('status', __(':name will set up two-step sign-in again the next time they sign in.', ['name' => $member->name]));
+        return back()->with('status', __(':name is signed out everywhere and will need an emailed code on every device.', ['name' => $member->name]));
     }
 
     public function unlock(User $member): RedirectResponse

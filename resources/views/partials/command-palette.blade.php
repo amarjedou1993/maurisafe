@@ -20,7 +20,7 @@
     if (! $inReview && $user->can('manage-staff')) {
         $do[] = ['label' => __('Add a staff member'), 'href' => route('admin.staff.create'), 'icon' => 'user-plus', 'words' => 'invite new user person'];
     }
-    $do[] = ['label' => __('Account security'), 'href' => route('account.security'), 'icon' => 'lock', 'words' => 'password recovery codes 2fa'];
+    $do[] = ['label' => __('Account security'), 'href' => route('account.security'), 'icon' => 'lock', 'words' => 'password devices sign-in code 2fa'];
     if ($user->isSuperAdmin()) {
         $do[] = $inReview
             ? ['label' => __('Back office'), 'href' => route('admin.dashboard'), 'icon' => 'settings', 'words' => 'admin switch']

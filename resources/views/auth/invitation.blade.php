@@ -12,18 +12,10 @@
         <a href="{{ route('login') }}" class="ms-btn ms-btn--outline ms-btn--block">{{ __('Go to sign in') }}</a>
     @else
         <header class="ms-stack ms-stack--sm">
-            <span class="ms-eyebrow">{{ $member->hasTwoFactorEnabled() ? __('New password') : __('Welcome to Maurisafe') }}</span>
+            <span class="ms-eyebrow">{{ $member->last_login_at ? __('New password') : __('Welcome to Maurisafe') }}</span>
             <h1 class="ms-auth__title">{{ __('Hello :name, choose your password', ['name' => Str::before($member->name, ' ')]) }}</h1>
             <p class="ms-muted">{{ __('At least 12 characters, with upper and lower case letters and a number. A short sentence you will remember works well.') }}</p>
         </header>
-
-        @unless ($member->hasTwoFactorEnabled())
-            <ol class="ms-progress-steps" aria-label="{{ __('Setup steps') }}">
-                <li aria-current="step"><span>1</span>{{ __('Password') }}</li>
-                <li><span>2</span>{{ __('Two-step sign-in') }}</li>
-                <li><span>3</span>{{ __('Done') }}</li>
-            </ol>
-        @endunless
 
         <form method="POST" action="{{ route('invitation.store') }}" class="ms-form" data-once novalidate>
             @csrf

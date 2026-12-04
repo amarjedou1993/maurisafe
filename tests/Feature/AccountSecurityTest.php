@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AuditLog;
+use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -56,16 +57,26 @@ class AccountSecurityTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'password.changed', 'user_id' => $user->id]);
     }
 
-    public function test_recovery_codes_can_be_regenerated(): void
+    public function test_remembered_devices_are_listed_and_can_be_forgotten(): void
     {
         $user = $this->actingAsStaff();
-        $old = $user->replaceRecoveryCodes();
+        $other = User::factory()->create();
+        $mine = $user->trustedDevices()->create(['token_hash' => str_repeat('a', 64), 'label' => 'Chrome · Windows', 'last_used_at' => now(), 'expires_at' => now()->addDays(30)]);
+        $user->trustedDevices()->create(['token_hash' => str_repeat('b', 64), 'label' => 'Safari · iPhone', 'last_used_at' => now(), 'expires_at' => now()->addDays(30)]);
+        $theirs = $other->trustedDevices()->create(['token_hash' => str_repeat('c', 64), 'label' => 'Firefox · Linux', 'expires_at' => now()->addDays(30)]);
 
-        $this->post('/account/recovery-codes', ['current_password' => 'password'])
-            ->assertRedirect(route('two-factor.recovery-codes'));
+        $this->get('/account/security')->assertOk()->assertSee('Chrome · Windows')->assertSee('Safari · iPhone')->assertDontSee('Firefox · Linux');
 
-        $this->assertFalse($user->fresh()->useRecoveryCode($old[0]));
-        $this->assertSame(8, $user->fresh()->recoveryCodesLeft());
+        // Someone else's device cannot be touched.
+        $this->delete(route('account.devices.forget', $theirs))->assertNotFound();
+
+        $this->from('/account/security')->delete(route('account.devices.forget', $mine))->assertRedirect('/account/security');
+        $this->assertModelMissing($mine);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'device.forgotten', 'user_id' => $user->id]);
+
+        $this->from('/account/security')->delete(route('account.devices.forget-all'));
+        $this->assertSame(0, $user->trustedDevices()->count());
+        $this->assertSame(1, $other->trustedDevices()->count());
     }
 
     public function test_audit_log_entries_cannot_be_changed_or_deleted(): void

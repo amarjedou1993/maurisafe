@@ -11,6 +11,7 @@ use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\CourseSession;
 use App\Models\Registration;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\AuditAction;
 use Carbon\CarbonImmutable;
@@ -99,7 +100,8 @@ class DashboardController extends Controller
             $active = User::where('is_active', true)->get();
             $security = [
                 'active' => $active->count(),
-                'two_factor' => $active->filter->hasTwoFactorEnabled()->count(),
+                'signed_in' => $active->whereNotNull('last_login_at')->count(),
+                'devices' => TrustedDevice::valid()->whereIn('user_id', $active->modelKeys())->count(),
                 'locked' => $active->filter->isLocked()->count(),
                 'failed' => AuditLog::whereIn('action', ['login_failed', 'login_blocked', 'account_locked'])
                     ->where('created_at', '>=', now()->subDay())

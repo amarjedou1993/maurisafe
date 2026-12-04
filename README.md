@@ -8,7 +8,7 @@ The rebuilt maurisafe.com: public site, back office and reviewer portal for Maur
 
 ## Build phases
 
-1. **Foundation** (done): schema, staff sign-in with mandatory two-factor and lockout, roles, audit log, design system.
+1. **Foundation** (done): schema, staff sign-in with a second step and lockout, roles, audit log, design system.
 2. **Public site** (done): home, courses, course pages, "Reserve a seat" and contact forms, English and Arabic, SEO.
 3. **Courses admin** (done): courses (English and Arabic side by side, photo, SEO, publish / take off / archive), sessions, registrations and messages inbox with status and notes, staff accounts screen.
 4. **Trainees, results and exam papers** (done).
@@ -26,7 +26,7 @@ php artisan migrate --seed      # demo staff, password "password"
 php artisan serve
 ```
 
-Then open http://localhost:8000 (English) or http://localhost:8000/ar (Arabic). Staff sign-in is at http://localhost:8000/login. Seeded accounts: `super@maurisafe.test` (Yahya Ould Taleb), `admin@maurisafe.test` (Lalla Mint Bouna), `reviewer@maurisafe.test` (Hamza Ould Dahi). To give an existing local database these names: `php artisan db:seed --class=DemoStaffSeeder`. Anyone can change their own name under Account security. Each is asked to set up two-factor at first sign-in. The design system reference is at http://localhost:8000/styleguide (never served in production).
+Then open http://localhost:8000 (English) or http://localhost:8000/ar (Arabic). Staff sign-in is at http://localhost:8000/login. Seeded accounts: `super@maurisafe.test` (Yahya Ould Taleb), `admin@maurisafe.test` (Lalla Mint Bouna), `reviewer@maurisafe.test` (Hamza Ould Dahi). To give an existing local database these names: `php artisan db:seed --class=DemoStaffSeeder`. Anyone can change their own name under Account security. After the password, a 6-digit sign-in code is "emailed": locally mail goes to `storage/logs/laravel.log`, so look for the latest line starting `Subject: ... is your Maurisafe sign-in code`. The design system reference is at http://localhost:8000/styleguide (never served in production).
 
 Tests: `php artisan test`. Code style: `./vendor/bin/pint`.
 
@@ -72,8 +72,8 @@ Trainees never log in. Every account is staff (`App\Enums\StaffRole`):
 
 Create the **first** super admin on a server with `php artisan maurisafe:create-staff`. Everyone after that is added in the back office under **Settings > Staff accounts** (`/admin/staff`, super admins only):
 
-- Add a person (name, email, role, language). They get an email with a private link, valid 7 days, to choose their own password; the link is also shown once on screen in case the email does not arrive. Then they set up two-step sign-in.
-- Change role, disable / enable, reset password (old one stops working, new link sent), reset two-step sign-in (lost phone), unlock a locked account.
+- Add a person (name, email, role, language). They get an email with a private link, valid 7 days, to choose their own password; the link is also shown once on screen in case the email does not arrive. Later sign-ins ask for a 6-digit code sent to their email.
+- Change role, disable / enable, reset password (old one stops working, new link sent), forget remembered devices (lost phone or laptop), unlock a locked account.
 - Accounts are never deleted, only disabled. You cannot demote or disable yourself, nor the last active super admin. Every action is in the audit log.
 
 ## Reviewer portal
@@ -100,10 +100,11 @@ Demo data: `DemoReviewSeeder` (run by `db:seed`) adds `reviewer@maurisafe.test` 
 
 ## Sign-in security
 
-- Two-factor (authenticator app, TOTP) is mandatory. The TOTP code is in-house (`App\Support\Totp`, tested against RFC 6238); secrets are encrypted at rest; a code cannot be used twice.
-- 8 one-time recovery codes, stored as hashes only.
+- Second step by email (decided 2026-12-04, the client found authenticator apps too hard): after the password, a 6-digit code is emailed in the person's language (`App\Support\LoginCode`). It works once, for 10 minutes; only a keyed hash is stored. "Send a new code" waits 60 seconds and replaces the old code; at most 5 codes per 15 minutes.
+- "Remember this device for 30 days" (`App\Support\TrustedDevices`): a random token in an encrypted, HTTP-only cookie, matched against a hash. The password is still needed there. People see and forget their devices under Account security; a super admin can forget someone's devices from Staff accounts. Password resets and disabling an account forget them too.
 - 5 wrong passwords or codes lock the account for 15 minutes (`config/maurisafe.php`), plus a per-IP limit of 10 tries a minute.
-- Password reset by email never skips two-factor. Changing a password signs out other devices.
+- Password reset by email never skips the emailed code. Changing a password signs out other devices.
+- Every step is in the audit log: codes sent, wrong or expired codes, devices remembered and forgotten, and how each sign-in finished (`email_code`, `trusted_device` or `invitation`).
 - Disabled accounts are signed out mid-session.
 - Strict Content-Security-Policy and security headers (`App\Http\Middleware\SecurityHeaders`). Views therefore carry no inline `<script>` or `style=""`.
 

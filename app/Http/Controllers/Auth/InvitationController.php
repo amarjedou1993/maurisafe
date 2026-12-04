@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\StaffAccess;
 use App\Support\StaffLogin;
+use App\Support\TrustedDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -17,7 +18,8 @@ use Illuminate\View\View;
 
 /**
  * The link a super admin sends from Staff accounts: the person chooses
- * their own password, then carries on to two-step sign-in.
+ * their own password and is signed in. The link came by email, so it
+ * already proves the person holds the mailbox: no extra code is asked for.
  */
 class InvitationController extends Controller
 {
@@ -53,6 +55,7 @@ class InvitationController extends Controller
                     'email_verified_at' => $user->email_verified_at ?? now(),
                 ])->save();
                 StaffAccess::signOutEverywhere($user);
+                TrustedDevices::forgetAll($user);
                 Audit::record('staff.password_chosen', $user, [], [], $user);
                 $member = $user;
             }
@@ -62,15 +65,6 @@ class InvitationController extends Controller
             throw ValidationException::withMessages(['password' => __('This link is invalid or has expired. Ask a super admin for a new one.')]);
         }
 
-        // Someone who already uses two-step sign-in still has to give a code.
-        if ($member->hasTwoFactorEnabled()) {
-            $request->session()->regenerate();
-            StaffLogin::startChallenge($request, $member);
-
-            return redirect()->route('two-factor.challenge')->with('status', __('Password saved. Now enter the code from your authenticator app.'));
-        }
-
-        // First time: sign in and go straight to two-step setup.
         return StaffLogin::complete($request, $member, 'invitation');
     }
 }

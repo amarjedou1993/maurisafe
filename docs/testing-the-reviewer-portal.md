@@ -21,7 +21,7 @@ php artisan serve
 
 1. Open a **private window** (Ctrl+Shift+N in Chrome or Edge), so your super admin session stays signed in in the normal window.
 2. Go to http://localhost:8000/login and sign in with `reviewer@maurisafe.test` / `password`.
-3. Scan the QR code with Google Authenticator and type the code (every account needs two-step sign-in).
+3. Type the 6-digit sign-in code. Locally it is not really emailed: open `storage\logs\laravel.log` and search for the latest "sign-in code" (the subject line starts with the code).
 4. You land on `/review`. Open **Papers to review**, open a paper, choose **Approve** or **Raise a query**, then **Save and next**.
 5. Back in the normal window (super admin): **Inbox > Reviewer comments** shows the review. Open it: the result page shows "Reviewer feedback", and the reviewer now sees "Seen by Maurisafe".
 
@@ -32,7 +32,7 @@ php artisan serve
 1. In the normal window, as super admin: **Settings > Staff accounts > Add a staff member**.
 2. Name, an email address, role **Reviewer**, then tick one or more courses under "What can they review?". Create.
 3. Locally no email is sent (mail goes to `storage\logs\laravel.log`), so copy the **invitation link shown on screen**.
-4. Paste the link in a **private window**, choose a password, set up two-step sign-in.
+4. Paste the link in a **private window** and choose a password. They are signed in straight away.
 5. The reviewer sees only passed trainees of the ticked courses. To add one single session, open their page under Staff accounts, **What they review**, pick it and **Give access**. **Remove** takes access away at once; their saved reviews are kept.
 
 ## Things worth trying

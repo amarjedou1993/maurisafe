@@ -12,7 +12,6 @@ use App\Models\ExamSession;
 use App\Models\Registration;
 use App\Models\Trainee;
 use App\Models\User;
-use App\Support\Totp;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -25,10 +24,7 @@ use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-        $this->app->singleton(Totp::class, fn () => new Totp(digits: 6, period: 30));
-    }
+    public function register(): void {}
 
     public function boot(): void
     {

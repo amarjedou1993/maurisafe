@@ -3,7 +3,7 @@
     [$tone, $label] = match ($status) {
         'disabled' => ['neutral', __('Disabled')],
         'locked' => ['danger', __('Locked')],
-        'pending' => ['warning', $member->last_login_at ? __('Two-step setup pending') : __('Invited')],
+        'pending' => ['warning', __('Invited')],
         default => ['success', __('Active')],
     };
 @endphp

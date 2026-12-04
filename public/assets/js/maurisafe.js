@@ -61,6 +61,7 @@
     input.addEventListener('input', function () {
       var digits = input.value.replace(/\D/g, '').slice(0, length);
       if (input.value !== digits) input.value = digits;
+      if (input.hasAttribute('data-otp-manual')) return;
       if (digits.length === length && input.form && !input.form.dataset.submitted) {
         input.form.dataset.submitted = '1';
         input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
@@ -68,19 +69,24 @@
     });
   });
 
-  // Switch between "code" and "recovery code" on the two-factor screen.
-  document.querySelectorAll('[data-swap]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var show = document.getElementById(button.getAttribute('data-swap'));
-      var hide = button.closest('[data-swap-panel]');
-      if (!show || !hide) return;
-      hide.hidden = true;
-      show.hidden = false;
-      hide.querySelectorAll('input').forEach(function (i) { i.value = ''; i.disabled = true; });
-      show.querySelectorAll('input').forEach(function (i) { i.disabled = false; });
-      var focus = show.querySelector('input');
-      if (focus) focus.focus();
-    });
+  // "Send a new code": stays disabled, with a countdown, until the wait is over.
+  document.querySelectorAll('[data-wait]').forEach(function (button) {
+    var left = parseInt(button.getAttribute('data-wait') || '0', 10);
+    var label = button.textContent;
+    var template = button.getAttribute('data-wait-label') || label;
+    if (left <= 0) return;
+    button.disabled = true;
+    var tick = function () {
+      if (left <= 0) {
+        button.disabled = false;
+        button.textContent = label;
+        return;
+      }
+      button.textContent = template.replace(':seconds', String(left));
+      left -= 1;
+      setTimeout(tick, 1000);
+    };
+    tick();
   });
 
   // Copy to clipboard: <button data-copy="text"> or data-copy-target="element-id">

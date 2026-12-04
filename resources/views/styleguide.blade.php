@@ -111,7 +111,7 @@
                 <h2 class="ms-title">Alerts</h2>
                 <div class="ms-alert"><x-icon name="info" /><div>Your registration request has been received.</div></div>
                 <div class="ms-alert ms-alert--success"><x-icon name="check-circle" /><div>Result saved. The trainee passed.</div></div>
-                <div class="ms-alert ms-alert--warning"><x-icon name="alert" /><div>Only 2 recovery codes left.</div></div>
+                <div class="ms-alert ms-alert--warning"><x-icon name="alert" /><div>Your sign-in code expires in 2 minutes.</div></div>
                 <div class="ms-alert ms-alert--danger"><x-icon name="x-circle" /><div>The file is too large (max 20 MB).</div></div>
             </div>
             <div class="ms-card ms-stack">

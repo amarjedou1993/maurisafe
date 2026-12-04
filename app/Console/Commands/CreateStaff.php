@@ -62,7 +62,7 @@ class CreateStaff extends Command
 
         Audit::record('staff.created', $user, [], ['role' => $role, 'via' => 'console'], null);
 
-        $this->info("Created {$user->role->label()} {$user->email}. Two-factor setup is asked for at first sign-in.");
+        $this->info("Created {$user->role->label()} {$user->email}. Sign-in codes are sent to that email address.");
 
         return self::SUCCESS;
     }
