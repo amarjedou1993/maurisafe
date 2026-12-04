@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+{{-- Holds a scan: never kept in the in-memory page cache (Back loads it fresh). --}}
+@section('no_page_cache', true)
+
 @php
     $t = $attempt->trainee;
     $session = $exam->courseSession;
@@ -63,7 +66,7 @@
                 @if ($paper)
                     <div class="ms-cluster ms-cluster--tight">
                         <a href="{{ route('admin.papers.show', $paper) }}" class="ms-btn ms-btn--ghost ms-btn--sm" target="_blank" rel="noopener"><x-icon name="external" />{{ __('Open') }}</a>
-                        <a href="{{ route('admin.papers.show', ['paper' => $paper, 'download' => 1]) }}" class="ms-btn ms-btn--ghost ms-btn--sm" title="{{ __('Downloads are written to the audit log.') }}"><x-icon name="download" />{{ __('Download') }}</a>
+                        <a href="{{ route('admin.papers.show', ['paper' => $paper, 'download' => 1]) }}" data-turbo="false" class="ms-btn ms-btn--ghost ms-btn--sm" title="{{ __('Downloads are written to the audit log.') }}"><x-icon name="download" />{{ __('Download') }}</a>
                     </div>
                 @endif
             </div>

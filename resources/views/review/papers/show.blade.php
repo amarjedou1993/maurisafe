@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+{{-- Holds a scan: never kept in the in-memory page cache (Back loads it fresh). --}}
+@section('no_page_cache', true)
+
 @php
     $t = $attempt->trainee;
     $session = $exam->courseSession;

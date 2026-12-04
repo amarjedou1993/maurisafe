@@ -4,8 +4,153 @@
  * Behaviours are switched on by data- attributes, so views carry no inline script
  * (the Content-Security-Policy forbids inline script).
  */
-// Prerendered pages (see instant.js) wait until they are shown before any of this runs.
-(window.Maurisafe && window.Maurisafe.whenShown || function (fn) { fn(); })(function () {
+
+// ---- Page changes (Dec 2026) ---------------------------------------------------
+// Turbo (vendor/turbo.min.js) turns a click on a link, or a form sent, into a swap of the
+// page body in place: the browser keeps the loaded CSS, JS and fonts, the header, sidebar
+// and top bar look like they never moved, and a page already seen comes back at once from
+// memory (Back and Forward). While the pointer rests on a link, the page is fetched early.
+//
+// So a page's scripts no longer start once per browser load but once per page shown:
+//   MS.onPage(function (signal, onLeave) { ... })
+// runs for every page shown (first load, each swap, Back/Forward from memory).
+// Listeners on document or window take { signal: signal }: they stop when the page goes.
+// onLeave(fn) runs fn when the page goes (stop timers, observers).
+// Elements a set-up adds to the page carry data-ms-gen: they are removed before the
+// next set-up, so a page restored from memory never gets them twice.
+(function () {
+  'use strict';
+
+  var MS = window.MS = window.MS || {};
+  var whenShown = (window.Maurisafe && window.Maurisafe.whenShown) || function (fn) { fn(); };
+  var setups = [];
+  var leaves = [];
+  var controller = null;
+  var pageBody = null;
+
+  function run(fn) {
+    try {
+      fn(controller.signal, function (leave) { leaves.push(leave); });
+    } catch (err) {
+      if (window.console) window.console.error(err);
+    }
+  }
+
+  function start() {
+    if (pageBody === document.body) return;   // already set up (first load fires twice)
+    stop();
+    pageBody = document.body;
+    controller = new AbortController();
+    document.querySelectorAll('[data-ms-gen]').forEach(function (el) { el.remove(); });
+    setups.forEach(run);
+    document.dispatchEvent(new CustomEvent('ms:page'));
+  }
+
+  function stop() {
+    if (!controller) return;
+    controller.abort();
+    leaves.splice(0).forEach(function (leave) { try { leave(); } catch (err) { /* page is going anyway */ } });
+    controller = null;
+    pageBody = null;
+  }
+
+  MS.onPage = function (fn) {
+    setups.push(fn);
+    if (controller && pageBody === document.body) run(fn);   // registered after the page started
+  };
+
+  MS.turbo = function () {
+    return window.Turbo && window.Turbo.session && window.Turbo.session.drive !== false ? window.Turbo : null;
+  };
+
+  // Go to a page in place (the unsaved-changes check below may ask first).
+  MS.visit = function (url) {
+    var turbo = MS.turbo();
+    if (turbo) turbo.visit(url); else window.location.href = url;
+  };
+
+  // Show the loading bar only when a page takes a moment (most come from memory).
+  if (window.Turbo && window.Turbo.config && window.Turbo.config.drive) window.Turbo.config.drive.progressBarDelay = 180;
+
+  // First page: once every deferred script (datepicker.js too) has registered.
+  if (document.readyState === 'complete') whenShown(start);
+  else document.addEventListener('DOMContentLoaded', function () { whenShown(start); });
+  document.addEventListener('turbo:load', function () { whenShown(start); });
+  // MS.restored: this page came back from memory (Back or Forward), not freshly loaded.
+  MS.restored = false;
+  document.addEventListener('turbo:visit', function (e) { MS.restored = e.detail.action === 'restore'; });
+  document.addEventListener('turbo:before-render', stop);
+
+  // The page about to be kept in memory: leave it as it would load, so Back shows it
+  // clean (no open dialog, menu or toast, no half-counted number).
+  document.addEventListener('turbo:before-cache', function () {
+    document.dispatchEvent(new CustomEvent('ms:before-cache'));
+    document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+    document.querySelectorAll('details[data-usermenu][open]').forEach(function (d) { d.open = false; });
+    document.querySelectorAll('[data-toast]').forEach(function (t) { t.remove(); });
+    document.querySelectorAll('[data-nav-open]').forEach(function (el) { el.removeAttribute('data-nav-open'); });
+    document.querySelectorAll('[data-menu-open]').forEach(function (el) { el.removeAttribute('data-menu-open'); });
+    document.querySelectorAll('[aria-expanded="true"][data-nav-toggle], [aria-expanded="true"][data-menu-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
+    document.querySelectorAll('.is-uploading').forEach(function (el) { el.classList.remove('is-uploading'); });
+    document.querySelectorAll('form[data-once] [aria-disabled="true"]').forEach(function (b) { b.removeAttribute('aria-disabled'); });
+  });
+
+  // The sidebar keeps its scroll position from page to page, as if it never reloaded.
+  var sidebarTop = 0;
+  document.addEventListener('turbo:before-render', function (e) {
+    var old = document.querySelector('.ms-sidebar');
+    sidebarTop = old ? old.scrollTop : 0;
+    // Search boxes that send their filter while typing: keep the very box being typed in
+    // (with the letters typed while the results loaded, and the cursor) in the new page.
+    var active = document.activeElement;
+    var form = active && active.form;
+    if (!form || !active.matches('input[type="search"]') || !form.hasAttribute('data-auto-submit') || !e.detail.newBody) return;
+    if (new URL(form.action, window.location.href).pathname !== window.location.pathname) return;   // another page
+    var twin = e.detail.newBody.querySelector('form[data-auto-submit] input[type="search"][name="' + active.name + '"]');
+    if (!twin) return;
+    var atEnd = active.selectionStart === active.value.length;
+    var start = active.selectionStart, end = active.selectionEnd;
+    var shown = twin.value;   // what these results were found for
+    twin.replaceWith(active);
+    document.addEventListener('turbo:render', function () {
+      active.focus({ preventScroll: true });
+      if (atEnd) start = end = active.value.length;
+      try { active.setSelectionRange(start, end); } catch (err) { /* not a text field */ }
+    }, { once: true });
+    document.addEventListener('turbo:load', function () {
+      // More letters typed while the results loaded: look those up too.
+      if (active.value !== shown) active.dispatchEvent(new Event('input'));
+    }, { once: true });
+  });
+  document.addEventListener('turbo:render', function () {
+    var side = document.querySelector('.ms-sidebar');
+    if (side && sidebarTop) side.scrollTop = sidebarTop;
+  });
+
+  // Pages that act just by being opened (config maurisafe.no_preload, read from
+  // <meta name="ms-no-preload">) and links marked data-no-preload are never fetched early.
+  var noPreload = null;
+  function blocked(url) {
+    if (noPreload === null) {
+      noPreload = [];
+      var meta = document.querySelector('meta[name="ms-no-preload"]');
+      try {
+        JSON.parse(meta ? meta.content : '[]').forEach(function (pattern) {
+          noPreload.push(new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'));
+        });
+      } catch (err) { /* no list: nothing extra blocked */ }
+    }
+    return noPreload.some(function (re) { return re.test(url.pathname); });
+  }
+  document.addEventListener('turbo:before-prefetch', function (e) {
+    var link = e.target;
+    if (link.closest('[data-no-preload]') || blocked(new URL(link.href, window.location.href))) e.preventDefault();
+  });
+})();
+
+// ---- Every page ------------------------------------------------------------------
+window.MS.onPage(function (signal, onLeave) {
   'use strict';
 
   // Lets CSS know enhancements are running (the public menu collapses only then).
@@ -13,7 +158,11 @@
 
   // Go to a page, passing through the unsaved-changes check when there is one.
   function go(url) {
-    if (window.MS && window.MS.go) window.MS.go(url); else window.location.href = url;
+    if (window.MS.go) window.MS.go(url); else window.MS.visit(url);
+  }
+  // Send a form like its own button would (in place, with Turbo).
+  function send(form) {
+    if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
   }
 
   // Public site menu on small screens: <button data-menu-toggle aria-controls="site-nav">
@@ -31,7 +180,7 @@
     menuButton.addEventListener('click', function () { setMenu(!siteHeader.hasAttribute('data-menu-open')); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && siteHeader.hasAttribute('data-menu-open')) { setMenu(false); menuButton.focus(); }
-    });
+    }, { signal: signal });
     // Close after following an in-page link (e.g. /#about).
     siteHeader.querySelectorAll('.ms-site-nav a').forEach(function (a) {
       a.addEventListener('click', function () { setMenu(false); });
@@ -78,11 +227,13 @@
   // "Send a new code": stays disabled, with a countdown, until the wait is over.
   document.querySelectorAll('[data-wait]').forEach(function (button) {
     var left = parseInt(button.getAttribute('data-wait') || '0', 10);
-    var label = button.textContent;
+    if (!button.hasAttribute('data-wait-text')) button.setAttribute('data-wait-text', button.textContent);
+    var label = button.getAttribute('data-wait-text');
     var template = button.getAttribute('data-wait-label') || label;
     if (left <= 0) return;
     button.disabled = true;
     var tick = function () {
+      if (signal.aborted) return;
       if (left <= 0) {
         button.disabled = false;
         button.textContent = label;
@@ -135,21 +286,24 @@
   document.querySelectorAll('form[data-auto-submit]').forEach(function (form) {
     var timer;
     form.querySelectorAll('select').forEach(function (s) {
-      s.addEventListener('change', function () { form.submit(); });
+      s.addEventListener('change', function () { send(form); });
     });
     // Date filters: send once a full date is picked (or the field is emptied).
     form.querySelectorAll('input[type="date"]').forEach(function (d) {
       d.addEventListener('change', function () {
-        if (d.value === '' || /^\d{4}-\d{2}-\d{2}$/.test(d.value)) form.submit();
+        if (d.value === '' || /^\d{4}-\d{2}-\d{2}$/.test(d.value)) send(form);
       });
     });
     form.querySelectorAll('input[type="search"]').forEach(function (input) {
+      // The box itself is carried over to the new page (see "Page changes"), so its
+      // listener stops with this page.
       input.addEventListener('input', function () {
         clearTimeout(timer);
-        timer = setTimeout(function () { form.submit(); }, 450);
-      });
-      // Keep the cursor in the search box after the page reloads.
-      if (input.value) { input.focus(); var v = input.value; input.value = ''; input.value = v; }
+        timer = setTimeout(function () { if (document.contains(form)) send(form); }, 450);
+      }, { signal: signal });
+      onLeave(function () { clearTimeout(timer); });
+      // Keep the cursor in the search box after the results load.
+      if (input.value && document.activeElement !== input) { input.focus(); var v = input.value; input.value = ''; input.value = v; }
     });
   });
 
@@ -200,7 +354,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && app.hasAttribute('data-nav-open')) setOpen(false);
-    });
+    }, { signal: signal });
   }
 
   // ---- Motion (skipped entirely when the visitor prefers reduced motion) ----
@@ -211,7 +365,7 @@
   if (header) {
     var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true, signal: signal });
   }
 
   if (!reduce && 'IntersectionObserver' in window) {
@@ -224,7 +378,8 @@
         revealer.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
-    document.querySelectorAll('[data-reveal]').forEach(function (el) { revealer.observe(el); });
+    document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function (el) { revealer.observe(el); });
+    onLeave(function () { revealer.disconnect(); });
 
     // Count-up: <span data-count="18">18</span>. The real number is in the HTML;
     // this only animates from 0 the first time it scrolls into view.
@@ -248,7 +403,11 @@
         window.requestAnimationFrame(step);
       });
     }, { threshold: 0.6 });
-    document.querySelectorAll('[data-count]').forEach(function (el) { counter.observe(el); });
+    // A page restored from memory has already counted: leave its numbers still.
+    if (!window.MS.restored) {
+      document.querySelectorAll('[data-count]').forEach(function (el) { counter.observe(el); });
+    }
+    onLeave(function () { counter.disconnect(); });
   } else {
     document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('is-in'); });
   }
@@ -273,8 +432,9 @@
     var active = -1;
 
     var visible = function () { return items.filter(function (i) { return !i.hidden; }); };
-    var setActive = function (index) {
+    var setActive = function (index, byKey) {
       var list = visible();
+      var before = palette.querySelector('[data-palette-item].is-active');
       items.forEach(function (i) { i.classList.remove('is-active'); i.setAttribute('aria-selected', 'false'); });
       if (!list.length) { active = -1; input.removeAttribute('aria-activedescendant'); return; }
       active = (index + list.length) % list.length;
@@ -284,6 +444,12 @@
       if (!el.id) el.id = 'palette-item-' + items.indexOf(el);
       input.setAttribute('aria-activedescendant', el.id);
       el.scrollIntoView({ block: 'nearest' });
+      // Fetch the highlighted page early, as if the pointer rested on it, so Enter shows it
+      // at once (Turbo listens for the pointer arriving on and leaving a link).
+      if (byKey && el !== before) {
+        if (before && before.tagName === 'A') before.dispatchEvent(new MouseEvent('mouseleave'));
+        if (el.tagName === 'A') el.dispatchEvent(new MouseEvent('mouseenter'));
+      }
     };
     var filter = function () {
       var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -301,7 +467,7 @@
         g.hidden = !any;
       });
       empty.hidden = visible().length > 0;
-      setActive(0);
+      setActive(0, true);
     };
     openPalette = function () {
       if (palette.open) return;
@@ -313,15 +479,15 @@
     };
     input.addEventListener('input', filter);
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1, true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1, true); }
       else if (e.key === 'Enter') {
         var el = visible()[active];
         if (el) { e.preventDefault(); el.click(); }
       }
     });
     items.forEach(function (item) {
-      // Close before the page changes: an open dialog would cancel the smooth page swap.
+      // Close before the page changes, so the swap starts from a clean page.
       item.addEventListener('click', function () { if (item.tagName === 'A' && palette.open) palette.close(); });
       item.addEventListener('mousemove', function () {
         var i = visible().indexOf(item);
@@ -370,11 +536,11 @@
       var link = document.querySelector('[data-shortcut="g ' + e.key.toLowerCase() + '"]');
       if (link) { e.preventDefault(); go(link.href); }
     }
-  });
+  }, { signal: signal });
 
   // User menu (<details data-usermenu>): close on outside click and Escape.
   document.querySelectorAll('[data-usermenu]').forEach(function (menu) {
-    document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; }, { signal: signal });
     menu.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
     });
@@ -420,6 +586,7 @@
     var max = parseInt(field.getAttribute('data-char-count'), 10);
     if (!max) return;
     var out = document.createElement('span');
+    out.setAttribute('data-ms-gen', '');
     out.className = 'ms-counter';
     out.setAttribute('aria-hidden', 'true');
     out.setAttribute('dir', 'ltr');
@@ -756,6 +923,9 @@
         return;
       }
       return res.text().then(function (html) {
+        // Pages kept in memory no longer match: the next visit fetches them fresh.
+        var turbo = window.MS.turbo();
+        if (turbo && turbo.cache) turbo.cache.clear();
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var fresh = doc.querySelector('#' + rowId + ' .ms-sheet__paper');
         var cell = document.querySelector('#' + rowId + ' .ms-sheet__paper');
@@ -783,21 +953,21 @@
       uploadInBackground(form, input, label);
       return;
     }
-    if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
-  });
+    send(form);
+  }, { signal: signal });
   ['dragenter', 'dragover'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var zone = e.target.closest && e.target.closest('[data-drop]');
       if (!zone) return;
       e.preventDefault();
       zone.classList.add('is-over');
-    });
+    }, { signal: signal });
   });
   ['dragleave', 'drop'].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var zone = e.target.closest && e.target.closest('[data-drop]');
       if (zone) zone.classList.remove('is-over');
-    });
+    }, { signal: signal });
   });
   document.addEventListener('drop', function (e) {
     var zone = e.target.closest && e.target.closest('[data-drop]');
@@ -807,14 +977,14 @@
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
     input.files = e.dataTransfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  }, { signal: signal });
 
   // Result page: j / k (or the arrow buttons) go to the next / previous trainee.
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
     var link = document.querySelector('a[data-key="' + e.key.toLowerCase() + '"]');
     if (link) { e.preventDefault(); go(link.href); }
-  });
+  }, { signal: signal });
 
   // Exam form: show what the pass and distinction marks mean in points, and a scale.
   document.querySelectorAll('[data-marking]').forEach(function (box) {
@@ -901,7 +1071,7 @@
     var fit = viewer.querySelector('[data-viewer-fit]');
     if (fit) fit.addEventListener('click', function () { zoom = 1; turn = 0; render(); stage.scrollTo(0, 0); });
     img.addEventListener('load', render);
-    window.addEventListener('resize', function () { if (turn % 180) render(); });
+    window.addEventListener('resize', function () { if (turn % 180) render(); }, { signal: signal });
 
     // Drag to pan when zoomed in.
     var drag = null;
@@ -926,7 +1096,7 @@
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); step(-1); }
       else if (e.key === '0') { e.preventDefault(); zoom = 1; turn = 0; render(); }
       else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); turn = (turn + 90) % 360; render(); }
-    });
+    }, { signal: signal });
     render();
   });
 
@@ -955,7 +1125,7 @@
 });
 
 // ---- Next level (Dec 2026): phone action bar, swipe rows, two-step booking, bulk actions ----
-(window.Maurisafe && window.Maurisafe.whenShown || function (fn) { fn(); })(function () {
+window.MS.onPage(function (signal) {
   'use strict';
   var phone = window.matchMedia('(max-width: 640px)');
 
@@ -964,12 +1134,13 @@
   if (bar) {
     var showBar = function () { bar.classList.toggle('is-shown', window.scrollY > 240); };
     showBar();
-    window.addEventListener('scroll', showBar, { passive: true });
+    window.addEventListener('scroll', showBar, { passive: true, signal: signal });
   }
 
   // Swipe rows on phones: <div data-swipe> gets dots that follow the scroll and jump on tap.
   document.querySelectorAll('[data-swipe]').forEach(function (row) {
     var dots = document.createElement('div');
+    dots.setAttribute('data-ms-gen', '');
     dots.className = 'ms-swipe-dots';
     row.insertAdjacentElement('afterend', dots);
     var items = function () { return Array.prototype.filter.call(row.children, function (el) { return el.offsetParent !== null; }); };
@@ -995,7 +1166,7 @@
       Array.prototype.forEach.call(dots.children, function (d, i) { d.setAttribute('aria-current', String(i === current)); });
     };
     row.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
-    if (phone.addEventListener) phone.addEventListener('change', build);
+    if (phone.addEventListener) phone.addEventListener('change', build, { signal: signal });
     build();
   });
 
@@ -1053,16 +1224,16 @@
 
 // ---- Unsaved changes (Dec 2026) ----------------------------------------------
 // <form data-dirty-guard>: when its fields differ from how the page loaded, leaving through a
-// link, a menu, a keyboard shortcut or another form on the page asks first in our own
-// "Leave without saving?" dialog (partials/leave-dialog). Saving the form itself never asks.
-// Closing the tab, reloading or typing an address can only use the browser's own question:
-// no site can restyle that one, so it stays as the last safety net.
+// link, a menu, a keyboard shortcut, the Back button or another form on the page asks first
+// in our own "Leave without saving?" dialog (partials/leave-dialog). Saving the form itself
+// never asks. Closing the tab, reloading or typing an address can only use the browser's own
+// question: no site can restyle that one, so it stays as the last safety net.
 (function () {
   'use strict';
-  var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-dirty-guard]'));
-  var dialog = document.querySelector('[data-leave-dialog]');
-  window.MS = window.MS || {};
+  var MS = window.MS;
+  var forms = [];
   var leaving = false;
+  var touched = false;
 
   // What the form would send, as one string. form.elements also holds fields placed elsewhere
   // with form="…", and leaves out fields that belong to another form (the sheet's paper inputs).
@@ -1088,11 +1259,12 @@
       return document.contains(form) && (form._msUnsaved || (form._msStart !== undefined && state(form) !== form._msStart));
     });
   }
-  window.MS.isDirty = dirty;
+  MS.isDirty = dirty;
 
   // Our dialog; resolves true to leave. Falls back to plain leaving when it is missing.
   function ask() {
     return new Promise(function (resolve) {
+      var dialog = document.querySelector('[data-leave-dialog]');
       if (!dialog || typeof dialog.showModal !== 'function') { resolve(true); return; }
       document.querySelectorAll('dialog[open]').forEach(function (d) { if (d !== dialog) d.close(); });
       var go = dialog.querySelector('[data-leave-go]');
@@ -1122,26 +1294,47 @@
   }
 
   // Go to a page; asks first when there are unsaved changes.
-  window.MS.go = function (url) {
-    if (!dirty()) { window.location.href = url; return; }
-    ask().then(function (ok) { if (ok) { leaving = true; window.location.href = url; } });
+  MS.go = function (url) {
+    if (!dirty()) { MS.visit(url); return; }
+    ask().then(function (ok) { if (ok) { leaving = true; MS.visit(url); } });
   };
 
-  if (!forms.length) return;
+  // Each page: find its guarded forms and note how they look before anyone types.
   // Taken now, and again once every script (date pickers, slugs) has run, unless someone
   // has already started typing by then.
-  var touched = false;
+  MS.onPage(function () {
+    forms = Array.prototype.slice.call(document.querySelectorAll('form[data-dirty-guard]'));
+    leaving = false;
+    touched = false;
+    if (!forms.length) return;
+    snapshot();
+    var again = function () { if (!touched) snapshot(); };
+    if (document.readyState !== 'complete') window.addEventListener('load', again, { once: true });
+    else setTimeout(again, 0);
+  });
   ['input', 'change'].forEach(function (type) {
     document.addEventListener(type, function (e) { if (e.isTrusted) touched = true; }, true);
   });
-  snapshot();
-  if (document.readyState !== 'complete') window.addEventListener('load', function () { if (!touched) snapshot(); });
+  // A page kept in memory shows its forms as they were loaded, not with edits that were
+  // left without saving.
+  document.addEventListener('ms:before-cache', function () {
+    forms.forEach(function (form) { if (document.contains(form)) form.reset(); });
+  });
 
-  // Links on the page (menus, breadcrumbs, the search palette, table rows).
+  // Page changes in place (Turbo): links, menus, the search palette, table rows, shortcuts.
+  document.addEventListener('turbo:before-visit', function (e) {
+    if (!dirty()) return;
+    e.preventDefault();
+    var url = e.detail.url;
+    ask().then(function (ok) { if (ok) { leaving = true; MS.visit(url); } });
+  });
+
+  // Links Turbo does not take (data-turbo="false", or Turbo missing): a full page load.
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    if (MS.turbo() && !a.closest('[data-turbo="false"]')) return;   // asked in turbo:before-visit
     var url = new URL(a.href, window.location.href);
     if (!/^https?:$/.test(url.protocol)) return;   // mailto:, tel:, whatsapp
     if (url.origin === window.location.origin && url.pathname === window.location.pathname
@@ -1152,8 +1345,8 @@
   });
 
   // Forms: the guarded form saving is the point, never ask. Another form that would take the
-  // page away (sign out, language, publish, delete) asks first. Caught before its own handlers
-  // so a cancelled leave does not leave its button greyed out.
+  // page away (sign out, publish, delete) asks first. Caught before its own handlers (and
+  // before Turbo) so a cancelled leave does not leave its button greyed out.
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (leaving || forms.indexOf(form) !== -1) return;
@@ -1173,8 +1366,35 @@
   document.addEventListener('submit', function (e) {
     if (!e.defaultPrevented && forms.indexOf(e.target) !== -1) leaving = true;
   });
+  // A save that came back with errors renders the form again: guard it again.
+  document.addEventListener('turbo:submit-end', function (e) {
+    if (!e.detail.success) leaving = false;
+  });
 
-  // Closing the tab, reloading, the Back button: only the browser can ask here.
+  // Back and Forward inside the site: the page would change in place without unloading, so
+  // the browser would not ask. Step back to this page first, then ask in our dialog.
+  // Heard before Turbo's own listener (instant.js adds it first, in <head>).
+  var returning = false;
+  window.Maurisafe = window.Maurisafe || {};
+  window.Maurisafe.onPopState = function (e) {
+    if (returning) { returning = false; e.stopImmediatePropagation(); return; }
+    var turbo = MS.turbo();
+    if (!turbo || !dirty()) return;
+    var to = e.state && e.state.turbo && e.state.turbo.restorationIndex;
+    var here = turbo.session.history.currentIndex;
+    if (typeof to !== 'number' || to === here) return;
+    e.stopImmediatePropagation();   // Turbo does not swap the page
+    var steps = here - to;
+    returning = true;
+    window.history.go(steps);       // the address bar shows this page again
+    ask().then(function (ok) {
+      if (!ok) return;
+      leaving = true;
+      window.history.go(-steps);
+    });
+  };
+
+  // Closing the tab, reloading, typing an address: only the browser can ask here.
   window.addEventListener('beforeunload', function (e) {
     if (!dirty()) return;
     e.preventDefault();

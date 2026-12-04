@@ -58,8 +58,8 @@ return [
     ],
 
     /*
-    | Instant page changes. Chrome and Edge get a page ready while the pointer rests on
-    | a link to it (partials/speculation-rules.blade.php). Pages that DO something just
+    | Instant page changes. Every browser fetches a page while the pointer rests on a
+    | link to it (Turbo, see maurisafe.js "Page changes"). Pages that DO something just
     | by being opened must never be made ready in advance, or they would act without a
     | click: mark a message read, log a paper as viewed, switch the language.
     | List them here (path patterns, * is a wildcard). The no.preload route middleware

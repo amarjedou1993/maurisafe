@@ -12,13 +12,24 @@
     @else
     <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @endif
-    <link rel="stylesheet" href="{{ versioned_asset('assets/css/maurisafe.css') }}">
-    <link rel="stylesheet" href="{{ versioned_asset('assets/css/page-transitions.css') }}">
+    {{--
+        App-like page changes (Turbo, see README "Instant page changes"): a click swaps the
+        page in place instead of loading a new one. data-turbo-track="reload": when any of
+        these change (a deploy with new CSS or JS, or the other language) the next click
+        loads the page in full instead.
+    --}}
+    <meta name="ms-locale" content="{{ $currentLocale }}" data-turbo-track="reload">
+    <meta name="view-transition" content="same-origin">
+    <meta name="ms-no-preload" content="{{ json_encode(config('maurisafe.no_preload', []), JSON_UNESCAPED_SLASHES) }}">
+    @isset($cspNonce)<meta name="csp-nonce" content="{{ $cspNonce }}">@endisset
+    @hasSection('no_page_cache')<meta name="turbo-cache-control" content="no-cache">@endif
+    <link rel="stylesheet" href="{{ versioned_asset('assets/css/maurisafe.css') }}" data-turbo-track="reload">
+    <link rel="stylesheet" href="{{ versioned_asset('assets/css/page-transitions.css') }}" data-turbo-track="reload">
     {{-- Tiny and not deferred: it must run before the first paint (see the file). --}}
-    <script src="{{ versioned_asset('assets/js/instant.js') }}"></script>
-    @include('partials.speculation-rules')
-    <script src="{{ versioned_asset('assets/js/maurisafe.js') }}" defer></script>
-    <script src="{{ versioned_asset('assets/js/datepicker.js') }}" defer></script>
+    <script src="{{ versioned_asset('assets/js/instant.js') }}" data-turbo-track="reload"></script>
+    <script src="{{ versioned_asset('assets/js/vendor/turbo.min.js') }}" defer data-turbo-track="reload"></script>
+    <script src="{{ versioned_asset('assets/js/maurisafe.js') }}" defer data-turbo-track="reload"></script>
+    <script src="{{ versioned_asset('assets/js/datepicker.js') }}" defer data-turbo-track="reload"></script>
     @stack('head')
 </head>
 <body class="@yield('body_class')">

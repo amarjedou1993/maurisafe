@@ -128,10 +128,11 @@
                     </div>
                     <a href="{{ route('account.security') }}" class="ms-menu__item" role="menuitem"><x-icon name="lock" />{{ __('Account security') }}</a>
                     @if ($otherLocale)
-                        <a href="{{ route('locale', $otherLocale) }}" class="ms-menu__item" role="menuitem" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}"><x-icon name="languages" />{{ $locales[$otherLocale]['native'] }}</a>
+                        <a href="{{ route('locale', $otherLocale) }}" data-turbo="false" class="ms-menu__item" role="menuitem" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}"><x-icon name="languages" />{{ $locales[$otherLocale]['native'] }}</a>
                     @endif
                     <button type="button" class="ms-menu__item" role="menuitem" data-shortcuts-open><x-icon name="keyboard" />{{ __('Keyboard shortcuts') }}<kbd class="ms-kbd">?</kbd></button>
-                    <form method="POST" action="{{ route('logout') }}" id="logout-form">
+                    {{-- A full page load on sign out: nothing from the signed-in pages stays in memory. --}}
+                    <form method="POST" action="{{ route('logout') }}" id="logout-form" data-turbo="false">
                         @csrf
                         <button type="submit" class="ms-menu__item ms-menu__item--danger" role="menuitem"><x-icon name="logout" class="ms-flip-rtl" />{{ __('Sign out') }}</button>
                     </form>
@@ -168,7 +169,7 @@
                     <x-icon name="search" />
                 </button>
                 @if ($otherLocale)
-                    <a href="{{ route('locale', $otherLocale) }}" class="ms-topbar__lang" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}" title="{{ $locales[$otherLocale]['native'] }}">
+                    <a href="{{ route('locale', $otherLocale) }}" data-turbo="false" class="ms-topbar__lang" lang="{{ $otherLocale }}" hreflang="{{ $otherLocale }}" title="{{ $locales[$otherLocale]['native'] }}">
                         <x-icon name="languages" /><span>{{ $locales[$otherLocale]['native'] }}</span>
                     </a>
                 @endif

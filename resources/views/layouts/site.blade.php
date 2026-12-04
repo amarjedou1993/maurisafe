@@ -63,7 +63,7 @@
                 @if ($code === $currentLocale)
                     <span aria-current="true" lang="{{ $code }}">{{ $l['native'] }}</span>
                 @else
-                    <a href="{{ $alternates[$code] ?? localized_route('home', [], $code) }}" lang="{{ $code }}" hreflang="{{ $code }}">{{ $l['native'] }}</a>
+                    <a href="{{ $alternates[$code] ?? localized_route('home', [], $code) }}" lang="{{ $code }}" hreflang="{{ $code }}" data-turbo="false">{{ $l['native'] }}</a>
                 @endif
             @endforeach
         </nav>
