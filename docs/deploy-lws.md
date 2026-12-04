@@ -76,9 +76,9 @@ DNS changes can take up to a few hours. You can carry on meanwhile.
    | `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | the 4 things from step 3 |
    | `MAIL_HOST` | the SMTP server from step 1, e.g. `mail61.lwspanel.com` |
    | `MAIL_PASSWORD` | the `noreply` mailbox password |
-   | `MAURISAFE_DEMO_PASSWORD` | the preview password you will give the client, e.g. three simple words |
+   | `MAURISAFE_DEMO_PASSWORD` | the preview password you will give the client, e.g. `sand-dune-tea` |
 
-   If a password contains spaces or `#`, put it in double quotes: `DB_PASSWORD="my # pass"`. Save the file.
+   Passwords go **between the double quotes** already there, like `DB_PASSWORD="Xy7…"`. (If a password contains a `"` character, change it in the LWS panel to one without.) Save the file.
 4. Back in the terminal, run the installer again:
 
    ```

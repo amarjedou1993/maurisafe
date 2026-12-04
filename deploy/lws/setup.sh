@@ -52,6 +52,10 @@ if [ ! -f .env ]; then
 fi
 grep -q '^APP_KEY=base64:' .env || "$PHP" artisan key:generate --force >/dev/null
 grep -Eq '^DB_DATABASE=.+' .env || stop ".env has no DB_DATABASE yet. Fill in the database lines, then run this script again."
+if ! err="$("$PHP" artisan --version 2>&1)"; then
+  echo "$err" | tail -3
+  stop ".env has a mistake (see above). A value with spaces or # must be in double quotes, like DB_PASSWORD=\"my pass\"."
+fi
 ok ".env is filled in"
 
 step "4. Folders the app writes to"
