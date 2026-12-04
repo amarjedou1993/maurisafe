@@ -46,9 +46,9 @@
     <section class="ms-stack">
         <h2 class="ms-title">Type</h2>
         <div class="ms-card ms-stack ms-stack--lg">
-            <p class="ms-display ms-h2">Display · Inter Tight 800</p>
+            <p class="ms-display ms-h2">Display · Schibsted Grotesk</p>
             <p class="ms-display ms-h3">Fire awareness training</p>
-            <p class="ms-title">Section title · Inter Tight 800</p>
+            <p class="ms-title">Section title · Schibsted Grotesk</p>
             <p class="ms-lead">Lead paragraph · 19px. Practical, certified safety courses for companies and individuals.</p>
             <p>Body · Inter 16px. The quick brown fox jumps over the lazy dog. 0123456789</p>
             <p class="ms-small ms-muted">Small muted · 14px</p>
