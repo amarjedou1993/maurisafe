@@ -43,6 +43,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('ip:'.$request->ip()),
         ]);
 
+        // Private preview password page: its own brake, so typos there never use up staff sign-in tries.
+        RateLimiter::for('preview-password', fn (Request $request) => [
+            Limit::perMinute(10)->by('preview:'.$request->ip()),
+        ]);
+
         // Public forms (reserve a seat, contact): stop floods from one address.
         RateLimiter::for('public-forms', fn (Request $request) => [
             Limit::perMinute(5)->by('ip:'.$request->ip()),

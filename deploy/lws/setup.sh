@@ -89,5 +89,5 @@ step "8. Speed: cache settings, routes and pages"
 ok "cached"
 
 printf '\n\033[32mDone.\033[0m Next, if you have not yet:\n'
-echo "  - your own account:   $PHP artisan maurisafe:create-staff"
 echo "  - check email:        $PHP artisan maurisafe:mail-test you@example.com"
+echo "  - your own account:   $PHP artisan maurisafe:create-staff"

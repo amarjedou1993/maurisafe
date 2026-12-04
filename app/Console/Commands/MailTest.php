@@ -37,7 +37,8 @@ class MailTest extends Command
             return self::FAILURE;
         }
 
-        $this->info("Sent to {$to} with ".config('mail.mailers.smtp.host', $mailer).'. Check the inbox, and the spam folder.');
+        $via = $mailer === 'smtp' ? config('mail.mailers.smtp.host') : $mailer;
+        $this->info("Sent to {$to} via {$via}. Check the inbox, and the spam folder.");
 
         return self::SUCCESS;
     }

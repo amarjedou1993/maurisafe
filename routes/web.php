@@ -62,7 +62,7 @@ Route::permanentRedirect('/inscription', '/reserve');
 Route::get('/lang/{locale}', LocaleController::class)->middleware('no.preload')->name('locale');
 
 // Private preview password (live demo only, see App\Http\Middleware\DemoGate).
-Route::post('/preview', DemoGateController::class)->middleware('throttle:staff-login')->name('demo.unlock');
+Route::post('/preview', DemoGateController::class)->middleware('throttle:preview-password')->name('demo.unlock');
 
 // Design system reference, never on the live site.
 if (! app()->isProduction()) {
