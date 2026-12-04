@@ -182,5 +182,6 @@
 </div>
 
 @include('partials.toasts')
+@include('partials.leave-dialog')
 @include('partials.command-palette', ['nav' => $nav, 'user' => $user, 'inReview' => $inReview, 'otherLocale' => $otherLocale])
 @endsection

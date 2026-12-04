@@ -236,7 +236,8 @@
 
             {{-- One small upload form per trainee: the file inputs in the sheet point here with form="…". --}}
             @foreach ($attempts as $a)
-                <form method="POST" action="{{ route('admin.results.paper', $a) }}" enctype="multipart/form-data" id="up-{{ $a->ulid }}" class="ms-visually-hidden" data-upload-form>
+                <form method="POST" action="{{ route('admin.results.paper', $a) }}" enctype="multipart/form-data" id="up-{{ $a->ulid }}" class="ms-visually-hidden" data-upload-form
+                      data-failed="{{ __('The paper of :name could not be sent. Try again, or try a smaller scan.', ['name' => $a->trainee->full_name]) }}">
                     @csrf
                     <input type="hidden" name="back" value="sheet">
                 </form>

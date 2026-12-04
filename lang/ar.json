@@ -1506,5 +1506,10 @@
     "send a new code in :seconds s": "أرسل رمزًا جديدًا بعد :seconds ث",
     "{0} no remembered devices|{1} 1 remembered device|[2,*] :count remembered devices": "{0} لا توجد أجهزة محفوظة|{1} جهاز محفوظ واحد|[2,*] :count أجهزة محفوظة",
     "Later sign-ins use an emailed code": "تسجيلات الدخول اللاحقة برمز عبر البريد",
-    "After their password, a 6-digit code goes to their email. Nothing to install.": "بعد كلمة المرور، يصل رمز من 6 أرقام إلى بريده الإلكتروني. لا حاجة إلى تثبيت أي شيء."
+    "After their password, a 6-digit code goes to their email. Nothing to install.": "بعد كلمة المرور، يصل رمز من 6 أرقام إلى بريده الإلكتروني. لا حاجة إلى تثبيت أي شيء.",
+    "Leave without saving?": "المغادرة دون حفظ؟",
+    "You have changes on this page that are not saved yet. If you leave now, they will be lost.": "لديك تغييرات في هذه الصفحة لم تُحفظ بعد. إذا غادرت الآن فستضيع.",
+    "Leave without saving": "المغادرة دون حفظ",
+    "Keep editing": "متابعة التعديل",
+    "The paper of :name could not be sent. Try again, or try a smaller scan.": "تعذّر إرسال ورقة :name. حاول مرة أخرى، أو جرّب ملفًا ممسوحًا أصغر حجمًا."
 }
