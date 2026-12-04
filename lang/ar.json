@@ -1511,5 +1511,15 @@
     "You have changes on this page that are not saved yet. If you leave now, they will be lost.": "لديك تغييرات في هذه الصفحة لم تُحفظ بعد. إذا غادرت الآن فستضيع.",
     "Leave without saving": "المغادرة دون حفظ",
     "Keep editing": "متابعة التعديل",
-    "The paper of :name could not be sent. Try again, or try a smaller scan.": "تعذّر إرسال ورقة :name. حاول مرة أخرى، أو جرّب ملفًا ممسوحًا أصغر حجمًا."
+    "The paper of :name could not be sent. Try again, or try a smaller scan.": "تعذّر إرسال ورقة :name. حاول مرة أخرى، أو جرّب ملفًا ممسوحًا أصغر حجمًا.",
+    "Private preview": "معاينة خاصة",
+    "The new maurisafe.com, <span class=\"ms-sline\">before launch.</span>": "موقع maurisafe.com الجديد، <span class=\"ms-sline\">قبل الإطلاق.</span>",
+    "Public site in English and Arabic": "الموقع العام بالعربية والإنجليزية",
+    "Back office with emailed sign-in codes": "لوحة الإدارة مع رموز دخول عبر البريد",
+    "Reviewer portal for exam papers": "بوابة المراجعين لأوراق الامتحانات",
+    "This is a preview of the new Maurisafe website. Enter the preview password you were given.": "هذه معاينة لموقع موريسيف الجديد. أدخل كلمة مرور المعاينة التي حصلت عليها.",
+    "Preview password": "كلمة مرور المعاينة",
+    "Open the preview": "فتح المعاينة",
+    "Not the live site. Content and dates are examples.": "ليس الموقع الرسمي. المحتوى والتواريخ أمثلة.",
+    "That password is not right. Ask Maurisafe for the preview password.": "كلمة المرور غير صحيحة. اطلب كلمة مرور المعاينة من موريسيف."
 }

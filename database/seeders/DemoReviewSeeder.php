@@ -12,6 +12,7 @@ use App\Models\ExamAttempt;
 use App\Models\ReviewComment;
 use App\Models\ReviewerAssignment;
 use App\Models\User;
+use App\Support\Demo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -29,7 +30,7 @@ class DemoReviewSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->isProduction()) {
+        if (Demo::seedingRefused()) {
             $this->command?->error('Refusing to seed demo reviewers in production.');
 
             return;

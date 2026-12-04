@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\Demo;
 use Illuminate\Database\Seeder;
 
 /**
@@ -27,8 +28,8 @@ class DemoStaffSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
-            $this->command?->error('Refusing to seed demo accounts in production.');
+        if (Demo::seedingRefused()) {
+            $this->command?->error('Refusing to seed demo data on the live site (set MAURISAFE_DEMO=true only on a preview server).');
 
             return;
         }

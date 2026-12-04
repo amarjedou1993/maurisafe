@@ -37,6 +37,20 @@ return [
     'notify_email' => env('MAURISAFE_NOTIFY_EMAIL'),
 
     /*
+    | Private preview (live demo for the client, e.g. demo.maurisafe.com).
+    | When "enabled": every page tells search engines not to index it, demo
+    | data may be loaded on the server (php artisan maurisafe:demo-data), and,
+    | if a password is set, visitors type it once before they see anything.
+    | Leave both empty on the real site.
+    */
+    'demo' => [
+        'enabled' => (bool) env('MAURISAFE_DEMO', false),
+        'password' => env('MAURISAFE_DEMO_PASSWORD'),
+        // How long a browser stays let in after the right password.
+        'remember_days' => 30,
+    ],
+
+    /*
     | Staff sign-in hardening.
     */
     'auth' => [
