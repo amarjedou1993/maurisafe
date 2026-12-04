@@ -44,11 +44,17 @@ return [
         'max_attempts' => (int) env('AUTH_MAX_ATTEMPTS', 5),
         // How long a locked account stays locked.
         'lockout_minutes' => (int) env('AUTH_LOCKOUT_MINUTES', 15),
-        // How long the two-factor step stays open after a correct password.
-        'challenge_minutes' => 5,
-        // Shown as the account issuer in authenticator apps.
-        'two_factor_issuer' => env('TWO_FACTOR_ISSUER', 'Maurisafe'),
-        'recovery_codes' => 8,
+        // How long the "enter your code" step stays open after a correct password.
+        'challenge_minutes' => 15,
+        // How long an emailed sign-in code works.
+        'code_minutes' => 10,
+        // Wait before "Send a new code" can be used again.
+        'resend_seconds' => 60,
+        // At most this many codes per account in each window.
+        'codes_per_window' => 5,
+        'code_window_minutes' => 15,
+        // "Remember this device": no code needed on that browser for this long.
+        'remember_days' => 30,
     ],
 
 ];

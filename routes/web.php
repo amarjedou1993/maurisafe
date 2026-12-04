@@ -16,10 +16,9 @@ use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TraineeController;
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Auth\LoginCodeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
-use App\Http\Controllers\Auth\TwoFactorChallengeController;
-use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
 use App\Http\Controllers\Review\PaperController as ReviewPaperController;
@@ -71,8 +70,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:staff-login');
 
-    Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
-    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:staff-login');
+    // Second step: the 6-digit code emailed after a correct password.
+    Route::get('/login/code', [LoginCodeController::class, 'create'])->name('login.code');
+    Route::post('/login/code', [LoginCodeController::class, 'store'])->middleware('throttle:staff-login');
+    Route::post('/login/code/resend', [LoginCodeController::class, 'resend'])->middleware('throttle:staff-login')->name('login.code.resend');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:staff-login')->name('password.email');
@@ -88,138 +89,132 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'staff.active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Reachable before two-factor is set up.
-    Route::get('/two-factor/setup', [TwoFactorSetupController::class, 'show'])->name('two-factor.setup');
-    Route::post('/two-factor/setup', [TwoFactorSetupController::class, 'store'])->middleware('throttle:staff-login');
-    Route::get('/two-factor/recovery-codes', [TwoFactorSetupController::class, 'recoveryCodes'])->name('two-factor.recovery-codes');
+    Route::get('/account/security', [SecurityController::class, 'show'])->name('account.security');
+    Route::put('/account/name', [SecurityController::class, 'updateName'])->name('account.name');
+    Route::put('/account/password', [SecurityController::class, 'updatePassword'])->name('account.password');
+    Route::delete('/account/devices/{device}', [SecurityController::class, 'forgetDevice'])->name('account.devices.forget');
+    Route::delete('/account/devices', [SecurityController::class, 'forgetAllDevices'])->name('account.devices.forget-all');
 
-    Route::middleware('two-factor')->group(function () {
-        Route::get('/account/security', [SecurityController::class, 'show'])->name('account.security');
-        Route::put('/account/name', [SecurityController::class, 'updateName'])->name('account.name');
-        Route::put('/account/password', [SecurityController::class, 'updatePassword'])->name('account.password');
-        Route::post('/account/recovery-codes', [SecurityController::class, 'regenerateRecoveryCodes'])->name('account.recovery-codes');
+    // Back office: super admins and admins.
+    Route::prefix('admin')->name('admin.')->middleware('staff.area:admin')->group(function () {
+        Route::get('/', AdminDashboard::class)->name('dashboard');
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:view-audit-log')->name('audit-log');
 
-        // Back office: super admins and admins.
-        Route::prefix('admin')->name('admin.')->middleware('staff.area:admin')->group(function () {
-            Route::get('/', AdminDashboard::class)->name('dashboard');
-            Route::get('/audit-log', [AuditLogController::class, 'index'])->middleware('can:view-audit-log')->name('audit-log');
-
-            // Courses shown on the public site (admins and super admins).
-            Route::prefix('courses')->name('courses.')->controller(AdminCourseController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/new', 'create')->name('create');
-                Route::post('/', 'store')->name('store');
-                Route::get('/{course:id}/edit', 'edit')->name('edit');
-                Route::put('/{course:id}', 'update')->name('update');
-                Route::post('/{course:id}/publish', 'publish')->name('publish');
-                Route::post('/{course:id}/unpublish', 'unpublish')->name('unpublish');
-                Route::post('/{course:id}/archive', 'archive')->name('archive');
-                Route::post('/{course:id}/restore', 'restore')->name('restore');
-                Route::delete('/{course:id}', 'destroy')->name('destroy');
-            });
-
-            // Dated sessions of a course.
-            Route::prefix('sessions')->name('sessions.')->controller(SessionController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/new', 'create')->name('create');
-                Route::post('/', 'store')->name('store');
-                Route::post('/archive-past', 'archivePast')->name('archive-past');
-                Route::get('/{session}/edit', 'edit')->name('edit');
-                Route::post('/{session}/archive', 'archive')->name('archive');
-                Route::post('/{session}/restore', 'restore')->name('restore');
-                Route::put('/{session}', 'update')->name('update');
-                Route::delete('/{session}', 'destroy')->name('destroy');
-            });
-
-            // A session's trainee list (phase 4).
-            Route::controller(RosterController::class)->group(function () {
-                Route::get('/sessions/{session}/trainees', 'show')->name('sessions.trainees');
-                Route::post('/sessions/{session}/trainees', 'store')->name('sessions.trainees.store');
-                Route::post('/sessions/{session}/trainees/from-request/{registration}', 'fromRequest')->name('sessions.trainees.from-request');
-                Route::put('/enrollments/{enrollment}', 'update')->name('enrollments.update');
-                Route::delete('/enrollments/{enrollment}', 'destroy')->name('enrollments.destroy');
-            });
-
-            // Trainees: records kept by staff (trainees never sign in).
-            Route::prefix('trainees')->name('trainees.')->controller(TraineeController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/new', 'create')->name('create');
-                Route::post('/', 'store')->name('store');
-                Route::get('/{trainee}', 'show')->name('show');
-                Route::get('/{trainee}/edit', 'edit')->name('edit');
-                Route::put('/{trainee}', 'update')->name('update');
-                Route::post('/{trainee}/enrol', 'enrol')->name('enrol');
-                Route::delete('/{trainee}', 'destroy')->name('destroy');
-            });
-
-            // Exams, results sheets, and the scanned papers.
-            Route::prefix('exams')->name('exams.')->controller(ExamController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/new', 'create')->name('create');
-                Route::post('/', 'store')->name('store');
-                Route::get('/{exam}', 'show')->name('show');
-                Route::put('/{exam}/results', 'saveResults')->name('results');
-                Route::post('/{exam}/sync', 'sync')->name('sync');
-                Route::get('/{exam}/edit', 'edit')->name('edit');
-                Route::put('/{exam}', 'update')->name('update');
-                Route::delete('/{exam}', 'destroy')->name('destroy');
-            });
-            Route::prefix('results')->name('results.')->controller(ResultController::class)->group(function () {
-                Route::get('/{attempt}', 'show')->name('show');
-                Route::put('/{attempt}', 'update')->name('update');
-                Route::post('/{attempt}/paper', 'upload')->middleware('throttle:60,1')->name('paper');
-            });
-            Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
-
-            // Reviews written in the reviewer portal (phase 5).
-            Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
-
-            // Archived courses and sessions: restore or delete.
-            Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
-
-            // Inbox: requests and messages from the public site.
-            Route::prefix('registrations')->name('registrations.')->controller(RegistrationController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::put('/bulk-status', 'bulkStatus')->name('bulk-status');
-                Route::put('/bulk-undo', 'bulkUndo')->name('bulk-undo');
-                Route::get('/{registration}', 'show')->name('show');
-                Route::put('/{registration}/status', 'updateStatus')->name('status');
-                Route::post('/{registration}/notes', 'addNote')->name('notes');
-            });
-            Route::prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/{message}', 'show')->name('show');
-                Route::put('/{message}/status', 'updateStatus')->name('status');
-                Route::post('/{message}/notes', 'addNote')->name('notes');
-            });
-
-            // Staff accounts: super admins only.
-            Route::prefix('staff')->name('staff.')->middleware('can:manage-staff')->controller(StaffController::class)->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/new', 'create')->name('create');
-                Route::post('/', 'store')->name('store');
-                Route::get('/{member}', 'show')->name('show');
-                Route::get('/{member}/edit', 'edit')->name('edit');
-                Route::put('/{member}', 'update')->name('update');
-                Route::post('/{member}/deactivate', 'deactivate')->name('deactivate');
-                Route::post('/{member}/reactivate', 'reactivate')->name('reactivate');
-                Route::post('/{member}/reset-password', 'resetPassword')->name('reset-password');
-                Route::post('/{member}/resend-invite', 'resendInvite')->name('resend-invite');
-                Route::post('/{member}/reset-two-factor', 'resetTwoFactor')->name('reset-two-factor');
-                Route::post('/{member}/unlock', 'unlock')->name('unlock');
-                Route::post('/{member}/assignments', 'addAssignment')->name('assignments.store');
-                Route::delete('/{member}/assignments/{assignment}', 'removeAssignment')->name('assignments.destroy');
-            });
+        // Courses shown on the public site (admins and super admins).
+        Route::prefix('courses')->name('courses.')->controller(AdminCourseController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/new', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{course:id}/edit', 'edit')->name('edit');
+            Route::put('/{course:id}', 'update')->name('update');
+            Route::post('/{course:id}/publish', 'publish')->name('publish');
+            Route::post('/{course:id}/unpublish', 'unpublish')->name('unpublish');
+            Route::post('/{course:id}/archive', 'archive')->name('archive');
+            Route::post('/{course:id}/restore', 'restore')->name('restore');
+            Route::delete('/{course:id}', 'destroy')->name('destroy');
         });
 
-        // Reviewer portal: reviewers (and super admins, to check what reviewers see).
-        Route::prefix('review')->name('review.')->middleware('staff.area:review')->group(function () {
-            Route::get('/', ReviewDashboard::class)->name('dashboard');
-            Route::get('/papers', [ReviewPaperController::class, 'index'])->name('papers.index');
-            Route::get('/papers/{attempt}', [ReviewPaperController::class, 'show'])->name('papers.show');
-            Route::get('/papers/{attempt}/scan', [ReviewPaperController::class, 'scan'])->middleware('signed')->name('papers.scan');
-            Route::post('/papers/{attempt}/review', [ReviewReviewController::class, 'store'])->middleware('throttle:60,1')->name('papers.review');
-            Route::get('/reviews', [ReviewReviewController::class, 'index'])->name('reviews.index');
+        // Dated sessions of a course.
+        Route::prefix('sessions')->name('sessions.')->controller(SessionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/new', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('/archive-past', 'archivePast')->name('archive-past');
+            Route::get('/{session}/edit', 'edit')->name('edit');
+            Route::post('/{session}/archive', 'archive')->name('archive');
+            Route::post('/{session}/restore', 'restore')->name('restore');
+            Route::put('/{session}', 'update')->name('update');
+            Route::delete('/{session}', 'destroy')->name('destroy');
         });
+
+        // A session's trainee list (phase 4).
+        Route::controller(RosterController::class)->group(function () {
+            Route::get('/sessions/{session}/trainees', 'show')->name('sessions.trainees');
+            Route::post('/sessions/{session}/trainees', 'store')->name('sessions.trainees.store');
+            Route::post('/sessions/{session}/trainees/from-request/{registration}', 'fromRequest')->name('sessions.trainees.from-request');
+            Route::put('/enrollments/{enrollment}', 'update')->name('enrollments.update');
+            Route::delete('/enrollments/{enrollment}', 'destroy')->name('enrollments.destroy');
+        });
+
+        // Trainees: records kept by staff (trainees never sign in).
+        Route::prefix('trainees')->name('trainees.')->controller(TraineeController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/new', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{trainee}', 'show')->name('show');
+            Route::get('/{trainee}/edit', 'edit')->name('edit');
+            Route::put('/{trainee}', 'update')->name('update');
+            Route::post('/{trainee}/enrol', 'enrol')->name('enrol');
+            Route::delete('/{trainee}', 'destroy')->name('destroy');
+        });
+
+        // Exams, results sheets, and the scanned papers.
+        Route::prefix('exams')->name('exams.')->controller(ExamController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/new', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{exam}', 'show')->name('show');
+            Route::put('/{exam}/results', 'saveResults')->name('results');
+            Route::post('/{exam}/sync', 'sync')->name('sync');
+            Route::get('/{exam}/edit', 'edit')->name('edit');
+            Route::put('/{exam}', 'update')->name('update');
+            Route::delete('/{exam}', 'destroy')->name('destroy');
+        });
+        Route::prefix('results')->name('results.')->controller(ResultController::class)->group(function () {
+            Route::get('/{attempt}', 'show')->name('show');
+            Route::put('/{attempt}', 'update')->name('update');
+            Route::post('/{attempt}/paper', 'upload')->middleware('throttle:60,1')->name('paper');
+        });
+        Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
+
+        // Reviews written in the reviewer portal (phase 5).
+        Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+
+        // Archived courses and sessions: restore or delete.
+        Route::get('/archive', [ArchiveController::class, 'index'])->name('archive.index');
+
+        // Inbox: requests and messages from the public site.
+        Route::prefix('registrations')->name('registrations.')->controller(RegistrationController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('/bulk-status', 'bulkStatus')->name('bulk-status');
+            Route::put('/bulk-undo', 'bulkUndo')->name('bulk-undo');
+            Route::get('/{registration}', 'show')->name('show');
+            Route::put('/{registration}/status', 'updateStatus')->name('status');
+            Route::post('/{registration}/notes', 'addNote')->name('notes');
+        });
+        Route::prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{message}', 'show')->name('show');
+            Route::put('/{message}/status', 'updateStatus')->name('status');
+            Route::post('/{message}/notes', 'addNote')->name('notes');
+        });
+
+        // Staff accounts: super admins only.
+        Route::prefix('staff')->name('staff.')->middleware('can:manage-staff')->controller(StaffController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/new', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{member}', 'show')->name('show');
+            Route::get('/{member}/edit', 'edit')->name('edit');
+            Route::put('/{member}', 'update')->name('update');
+            Route::post('/{member}/deactivate', 'deactivate')->name('deactivate');
+            Route::post('/{member}/reactivate', 'reactivate')->name('reactivate');
+            Route::post('/{member}/reset-password', 'resetPassword')->name('reset-password');
+            Route::post('/{member}/resend-invite', 'resendInvite')->name('resend-invite');
+            Route::post('/{member}/forget-devices', 'forgetDevices')->name('forget-devices');
+            Route::post('/{member}/unlock', 'unlock')->name('unlock');
+            Route::post('/{member}/assignments', 'addAssignment')->name('assignments.store');
+            Route::delete('/{member}/assignments/{assignment}', 'removeAssignment')->name('assignments.destroy');
+        });
+    });
+
+    // Reviewer portal: reviewers (and super admins, to check what reviewers see).
+    Route::prefix('review')->name('review.')->middleware('staff.area:review')->group(function () {
+        Route::get('/', ReviewDashboard::class)->name('dashboard');
+        Route::get('/papers', [ReviewPaperController::class, 'index'])->name('papers.index');
+        Route::get('/papers/{attempt}', [ReviewPaperController::class, 'show'])->name('papers.show');
+        Route::get('/papers/{attempt}/scan', [ReviewPaperController::class, 'scan'])->middleware('signed')->name('papers.scan');
+        Route::post('/papers/{attempt}/review', [ReviewReviewController::class, 'store'])->middleware('throttle:60,1')->name('papers.review');
+        Route::get('/reviews', [ReviewReviewController::class, 'index'])->name('reviews.index');
     });
 });

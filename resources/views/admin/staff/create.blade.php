@@ -30,7 +30,7 @@
             <ol class="ms-steps ms-steps--compact">
                 <li><div><strong>{{ __('They get an email') }}</strong><p class="ms-small ms-muted">{{ __('With a private link to choose their own password. You also get the link on screen, to share yourself if needed.') }}</p></div></li>
                 <li><div><strong>{{ __('They choose a password') }}</strong><p class="ms-small ms-muted">{{ __('Nobody else ever knows it, not even you. The link expires after :days days.', ['days' => \App\Support\StaffAccess::linkDays()]) }}</p></div></li>
-                <li><div><strong>{{ __('They set up two-step sign-in') }}</strong><p class="ms-small ms-muted">{{ __('With Google Authenticator on their phone. It is required for every account.') }}</p></div></li>
+                <li><div><strong>{{ __('Later sign-ins use an emailed code') }}</strong><p class="ms-small ms-muted">{{ __('After their password, a 6-digit code goes to their email. Nothing to install.') }}</p></div></li>
                 <li><div><strong>{{ __('They are in') }}</strong><p class="ms-small ms-muted">{{ __('Their status here turns to Active, and every action they take is in the audit log.') }}</p></div></li>
             </ol>
         </aside>

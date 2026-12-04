@@ -3,24 +3,16 @@
 namespace Tests;
 
 use App\Models\User;
-use App\Support\Totp;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-    /** Sign in as a staff member who has finished two-factor setup. */
+    /** Sign in as a staff member who has already signed in before. */
     protected function actingAsStaff(string $role = 'admin', array $attributes = []): User
     {
-        $user = User::factory()->withTwoFactor()->create(['role' => $role] + $attributes);
+        $user = User::factory()->create(['role' => $role, 'last_login_at' => now()->subDay()] + $attributes);
         $this->actingAs($user);
 
         return $user;
-    }
-
-    protected function currentCode(User $user): string
-    {
-        $totp = app(Totp::class);
-
-        return $totp->codeAt($user->two_factor_secret, $totp->timestep());
     }
 }

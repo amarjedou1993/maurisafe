@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 class Audit
 {
     /** Keys whose values must never be written to the log. */
-    private const REDACT = ['password', 'password_confirmation', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+    private const REDACT = ['password', 'password_confirmation', 'remember_token', 'code', 'login_code_hash', 'token_hash'];
 
     public static function record(
         string $action,

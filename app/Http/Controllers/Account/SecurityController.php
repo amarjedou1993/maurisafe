@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Models\TrustedDevice;
 use App\Support\Audit;
+use App\Support\TrustedDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +16,13 @@ class SecurityController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('account.security', ['user' => $request->user()]);
+        $user = $request->user();
+
+        return view('account.security', [
+            'user' => $user,
+            'devices' => $user->trustedDevices()->valid()->latest('last_used_at')->get(),
+            'currentDevice' => TrustedDevices::current($request, $user),
+        ]);
     }
 
     public function updateName(Request $request): RedirectResponse
@@ -56,15 +64,22 @@ class SecurityController extends Controller
         return back()->with('status', __('Password changed. Other devices have been signed out.'));
     }
 
-    public function regenerateRecoveryCodes(Request $request): RedirectResponse
+    /** Stop skipping the emailed code on one remembered browser. */
+    public function forgetDevice(Request $request, TrustedDevice $device): RedirectResponse
     {
-        $request->validateWithBag('recovery', [
-            'current_password' => ['required', 'current_password'],
-        ]);
+        abort_unless($device->user_id === $request->user()->getKey(), 404);
 
-        $codes = $request->user()->replaceRecoveryCodes();
-        Audit::record('two_factor.recovery_regenerated', $request->user());
+        $device->delete();
+        Audit::record('device.forgotten', $request->user(), [], ['device' => $device->label]);
 
-        return redirect()->route('two-factor.recovery-codes')->with('recovery_codes', $codes);
+        return back()->with('status', __('That device will need an emailed code next time.'));
+    }
+
+    public function forgetAllDevices(Request $request): RedirectResponse
+    {
+        $count = TrustedDevices::forgetAll($request->user());
+        Audit::record('device.forgotten', $request->user(), [], ['devices' => $count, 'all' => true]);
+
+        return back()->with('status', __('Every device will need an emailed code next time.'));
     }
 }

@@ -11,7 +11,7 @@
     <header class="ms-page__head">
         <div class="ms-stack ms-stack--xs">
             <h1 class="ms-page__title">{{ __('Account security') }}</h1>
-            <p class="ms-page__lede">{{ __('Your name, password, two-step sign-in and recovery codes.') }}</p>
+            <p class="ms-page__lede">{{ __('Your name, password and the devices that skip the emailed code.') }}</p>
         </div>
     </header>
 
@@ -45,25 +45,41 @@
     </div>
 
     <div class="ms-grid ms-grid--wide">
-        <section class="ms-card ms-stack">
+        <section class="ms-card ms-stack" id="devices">
             <div class="ms-card__head">
                 <h2 class="ms-card__title">{{ __('Two-step sign-in') }}</h2>
                 <span class="ms-badge ms-badge--success ms-badge--dot">{{ __('On') }}</span>
             </div>
-            <p class="ms-muted ms-small">{{ __('Turned on :date. You have :count recovery codes left.', ['date' => $user->two_factor_confirmed_at?->format('Y-m-d'), 'count' => $user->recoveryCodesLeft()]) }}</p>
-            @if ($user->recoveryCodesLeft() <= 2)
-                <div class="ms-alert ms-alert--warning"><x-icon name="alert" /><div>{{ __('You are running out of recovery codes. Make a new set.') }}</div></div>
+            <p class="ms-muted ms-small">{{ __('After your password we email a 6-digit code to :email. On a remembered device the code is skipped for 30 days.', ['email' => $user->email]) }}</p>
+            <h3 class="ms-label">{{ __('Remembered devices') }}</h3>
+            @if ($devices->isEmpty())
+                <p class="ms-faint ms-small">{{ __('None. Tick "Remember this device" on the code screen to skip the code on your own computer or phone.') }}</p>
+            @else
+                <ul class="ms-actions">
+                    @foreach ($devices as $device)
+                        <li class="ms-actions__item">
+                            <span class="ms-actions__icon"><x-icon name="{{ preg_match('/iPhone|Android|iPad/', $device->label) ? 'smartphone' : 'monitor' }}" /></span>
+                            <div>
+                                <strong dir="ltr">{{ $device->label }}</strong>
+                                @if ($currentDevice?->is($device)) <span class="ms-badge ms-badge--info">{{ __('This device') }}</span>@endif
+                                <p>{{ __('Last used :date · until :until', ['date' => $device->last_used_at?->translatedFormat('j M Y, H:i') ?? '—', 'until' => $device->expires_at->translatedFormat('j M Y')]) }}</p>
+                            </div>
+                            <form method="POST" action="{{ route('account.devices.forget', $device) }}" data-once>
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="ms-btn ms-btn--outline ms-btn--sm">{{ __('Forget') }}</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($devices->count() > 1)
+                    <form method="POST" action="{{ route('account.devices.forget-all') }}" data-once>
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="ms-btn ms-btn--outline ms-btn--sm">{{ __('Forget all devices') }}</button>
+                    </form>
+                @endif
             @endif
-            <form method="POST" action="{{ route('account.recovery-codes') }}" class="ms-form" data-once novalidate>
-                @csrf
-                <div class="ms-field @error('current_password', 'recovery') ms-field--error @enderror">
-                    <label class="ms-label" for="recovery_current_password">{{ __('Current password') }}</label>
-                    <x-password-input name="current_password" id="recovery_current_password" bag="recovery" />
-                    <x-field-error name="current_password" bag="recovery" />
-                </div>
-                <button type="submit" class="ms-btn ms-btn--outline">{{ __('Make new recovery codes') }}</button>
-                <p class="ms-hint">{{ __('Your old codes stop working straight away.') }}</p>
-            </form>
         </section>
 
         <section class="ms-card ms-stack">

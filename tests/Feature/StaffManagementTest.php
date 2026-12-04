@@ -50,7 +50,7 @@ class StaffManagementTest extends TestCase
         $response->assertRedirect(route('admin.staff.show', $member));
         $this->assertSame('reviewer', $member->role->value);
         $this->assertSame($boss->id, $member->invited_by);
-        $this->assertFalse($member->hasTwoFactorEnabled());
+        $this->assertSame('pending', $member->staffStatus());
 
         Notification::assertSentTo($member, StaffAccessLink::class, fn ($n) => $n->kind === 'invite');
         $this->assertDatabaseHas('audit_logs', ['action' => 'staff.created', 'auditable_id' => $member->id, 'user_id' => $boss->id]);
@@ -68,7 +68,7 @@ class StaffManagementTest extends TestCase
             ->assertSessionHasErrors('email');
     }
 
-    public function test_invitation_link_lets_the_member_choose_a_password_then_set_up_two_factor(): void
+    public function test_invitation_link_lets_the_member_choose_a_password_and_go_straight_in(): void
     {
         Notification::fake();
         $member = User::factory()->reviewer()->create(['email' => 'rev@maurisafe.test', 'last_login_at' => null]);
@@ -84,24 +84,27 @@ class StaffManagementTest extends TestCase
 
         $this->assertAuthenticatedAs($member);
         $this->assertTrue(Hash::check('Brand-new-Pass1', $member->fresh()->password));
-        $this->get('/review')->assertRedirect(route('two-factor.setup'));
+        // No app to set up: they are straight in.
+        $this->get('/review')->assertOk();
 
         // The link works once.
         auth()->logout();
         $this->get(route('invitation.show', ['token' => $token, 'email' => 'rev@maurisafe.test']))->assertSee('This link no longer works');
     }
 
-    public function test_reset_link_for_a_member_with_two_factor_still_asks_for_a_code(): void
+    public function test_reset_link_signs_in_and_forgets_remembered_devices(): void
     {
-        $member = User::factory()->withTwoFactor()->create(['email' => 'adm@maurisafe.test']);
+        $member = User::factory()->create(['email' => 'adm@maurisafe.test', 'last_login_at' => now()]);
+        $member->trustedDevices()->create(['token_hash' => str_repeat('a', 64), 'label' => 'Chrome · Windows', 'expires_at' => now()->addDays(30)]);
         $token = Password::broker(StaffAccess::BROKER)->createToken($member);
 
         $this->post('/welcome', [
             'token' => $token, 'email' => 'adm@maurisafe.test',
             'password' => 'Brand-new-Pass1', 'password_confirmation' => 'Brand-new-Pass1',
-        ])->assertRedirect(route('two-factor.challenge'));
+        ])->assertRedirect(route('admin.dashboard'));
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($member);
+        $this->assertSame(0, $member->trustedDevices()->count());
     }
 
     public function test_bad_invitation_token_is_refused(): void
@@ -145,7 +148,7 @@ class StaffManagementTest extends TestCase
 
     public function test_another_super_admin_can_be_demoted_but_the_last_one_is_protected(): void
     {
-        $other = User::factory()->superAdmin()->withTwoFactor()->create();
+        $other = User::factory()->superAdmin()->create();
         $boss = $this->actingAsStaff('super_admin');
 
         $this->assertFalse(StaffAccess::isLastSuperAdmin($other));
@@ -162,7 +165,7 @@ class StaffManagementTest extends TestCase
     public function test_deactivate_and_reactivate(): void
     {
         $this->actingAsStaff('super_admin');
-        $member = User::factory()->admin()->withTwoFactor()->create();
+        $member = User::factory()->admin()->create();
 
         $this->post(route('admin.staff.deactivate', $member))->assertSessionHasNoErrors();
         $this->assertFalse($member->fresh()->is_active);
@@ -177,7 +180,7 @@ class StaffManagementTest extends TestCase
     {
         Notification::fake();
         $this->actingAsStaff('super_admin');
-        $member = User::factory()->admin()->withTwoFactor()->create(['last_login_at' => now()]);
+        $member = User::factory()->admin()->create(['last_login_at' => now()]);
 
         $this->post(route('admin.staff.reset-password', $member))->assertSessionHas('access_link');
 
@@ -186,24 +189,36 @@ class StaffManagementTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'staff.password_reset', 'auditable_id' => $member->id]);
     }
 
-    public function test_reset_two_factor_clears_it(): void
+    public function test_forget_devices_clears_them(): void
     {
         $this->actingAsStaff('super_admin');
-        $member = User::factory()->admin()->withTwoFactor()->create();
+        $member = User::factory()->admin()->create(['last_login_at' => now()]);
+        $member->trustedDevices()->create(['token_hash' => str_repeat('a', 64), 'label' => 'Safari · iPhone', 'expires_at' => now()->addDays(30)]);
 
-        $this->post(route('admin.staff.reset-two-factor', $member))->assertSessionHasNoErrors();
+        $this->get(route('admin.staff.show', $member))->assertSee('Forget remembered devices')->assertSee('1 remembered device');
+        $this->post(route('admin.staff.forget-devices', $member))->assertSessionHasNoErrors();
 
-        $this->assertFalse($member->fresh()->hasTwoFactorEnabled());
-        $this->assertDatabaseHas('audit_logs', ['action' => 'staff.two_factor_reset', 'auditable_id' => $member->id]);
+        $this->assertSame(0, $member->trustedDevices()->count());
+        $this->assertDatabaseHas('audit_logs', ['action' => 'staff.devices_forgotten', 'auditable_id' => $member->id]);
     }
 
-    public function test_cannot_reset_own_password_or_two_factor_here(): void
+    public function test_reset_password_also_forgets_remembered_devices(): void
+    {
+        $this->actingAsStaff('super_admin');
+        $member = User::factory()->admin()->create(['last_login_at' => now()]);
+        $member->trustedDevices()->create(['token_hash' => str_repeat('a', 64), 'label' => 'Safari · iPhone', 'expires_at' => now()->addDays(30)]);
+
+        $this->post(route('admin.staff.reset-password', $member));
+
+        $this->assertSame(0, $member->trustedDevices()->count());
+    }
+
+    public function test_cannot_reset_own_password_or_forget_own_devices_here(): void
     {
         $boss = $this->actingAsStaff('super_admin');
 
         $this->post(route('admin.staff.reset-password', $boss))->assertSessionHasErrors('action');
-        $this->post(route('admin.staff.reset-two-factor', $boss))->assertSessionHasErrors('action');
-        $this->assertTrue($boss->fresh()->hasTwoFactorEnabled());
+        $this->post(route('admin.staff.forget-devices', $boss))->assertSessionHasErrors('action');
     }
 
     public function test_unlock_clears_a_lockout(): void

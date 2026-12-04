@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\LoginCode;
 use App\Support\StaffLogin;
+use App\Support\TrustedDevices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,14 +60,18 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['email' => __('This account has been disabled. Contact an administrator.')]);
         }
 
-        if ($user->hasTwoFactorEnabled()) {
-            $request->session()->regenerate();
-            StaffLogin::startChallenge($request, $user);
+        // A browser remembered in the last 30 days skips the emailed code.
+        $device = TrustedDevices::current($request, $user);
+        if ($device !== null) {
+            TrustedDevices::touch($device, $request);
 
-            return redirect()->route('two-factor.challenge');
+            return StaffLogin::complete($request, $user, 'trusted_device');
         }
 
-        return StaffLogin::complete($request, $user);
+        $request->session()->regenerate();
+        StaffLogin::startChallenge($request, $user);
+
+        return redirect()->route('login.code')->with(LoginCodeController::flashFor(LoginCode::send($user)));
     }
 
     public function destroy(Request $request): RedirectResponse

@@ -51,6 +51,11 @@ class ArabicTranslationsTest extends TestCase
             ],
             glob(app_path('Http/Controllers/Admin/*.php')),
             glob(app_path('Http/Controllers/Review/*.php')),
+            // Staff sign-in, and the emails it sends.
+            glob(resource_path('views/auth/*.blade.php')),
+            [resource_path('views/layouts/auth.blade.php'), resource_path('views/mail/login-code.blade.php')],
+            glob(app_path('Http/Controllers/Auth/*.php')),
+            glob(app_path('Notifications/*.php')),
         );
 
         $missing = [];

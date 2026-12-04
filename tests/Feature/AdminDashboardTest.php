@@ -30,7 +30,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_admins_only_see_their_own_activity(): void
     {
-        $boss = User::factory()->superAdmin()->withTwoFactor()->create(['name' => 'Boss Person']);
+        $boss = User::factory()->superAdmin()->create(['name' => 'Boss Person']);
         Audit::record('staff.updated', null, [], [], $boss);
         $this->actingAsStaff('admin');
 

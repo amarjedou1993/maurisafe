@@ -6,8 +6,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * Local development only. Creates the course catalogue with demo dates, and one account per role, all with the
- * password "password" and no two-factor yet (each is asked to set it up
- * on first sign-in). On the live server, create the first super admin with
+ * password "password". Sign-in codes go to the mail log locally
+ * (storage/logs/laravel.log). On the live server, create the first super admin with
  * `php artisan maurisafe:create-staff` instead.
  */
 class DatabaseSeeder extends Seeder

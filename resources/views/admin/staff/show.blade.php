@@ -5,7 +5,7 @@
 @php
     $first = Str::before($member->name, ' ');
     $status = $member->staffStatus();
-    $pending = $status === 'pending' && $member->last_login_at === null;
+    $pending = $status === 'pending';
 @endphp
 
 @section('crumbs')
@@ -48,12 +48,8 @@
                 <div>
                     <dt>{{ __('Two-step sign-in') }}</dt>
                     <dd>
-                        @if ($member->hasTwoFactorEnabled())
-                            <span class="ms-yes"><x-icon name="check-circle" />{{ __('On since :date', ['date' => $member->two_factor_confirmed_at->translatedFormat('j M Y')]) }}</span>
-                            <span class="ms-faint ms-small">· {{ trans_choice(':count recovery code left|:count recovery codes left', $member->recoveryCodesLeft()) }}</span>
-                        @else
-                            <span class="ms-faint">{{ __('Not set up yet') }}</span>
-                        @endif
+                        <span class="ms-yes"><x-icon name="check-circle" />{{ __('Code by email') }}</span>
+                        <span class="ms-faint ms-small">· {{ trans_choice('{0} no remembered devices|{1} 1 remembered device|[2,*] :count remembered devices', $rememberedDevices) }}</span>
                     </dd>
                 </div>
                 <div>
@@ -84,7 +80,7 @@
                 @if ($isSelf)
                     <li class="ms-actions__item">
                         <span class="ms-actions__icon"><x-icon name="lock" /></span>
-                        <div><strong>{{ __('This is your account') }}</strong><p>{{ __('Change your own password and recovery codes under Account security.') }}</p></div>
+                        <div><strong>{{ __('This is your account') }}</strong><p>{{ __('Change your own password and remembered devices under Account security.') }}</p></div>
                         <a href="{{ route('account.security') }}" class="ms-btn ms-btn--outline ms-btn--sm">{{ __('Account security') }}</a>
                     </li>
                 @elseif ($member->is_active)
@@ -101,11 +97,11 @@
                             <button type="button" class="ms-btn ms-btn--outline ms-btn--sm" data-dialog-open="dlg-password">{{ __('Reset') }}</button>
                         </li>
                     @endif
-                    @if ($member->hasTwoFactorEnabled())
+                    @if ($rememberedDevices > 0)
                         <li class="ms-actions__item">
                             <span class="ms-actions__icon"><x-icon name="smartphone" /></span>
-                            <div><strong>{{ __('Reset two-step sign-in') }}</strong><p>{{ __('For a lost or new phone. They scan a new QR code the next time they sign in.') }}</p></div>
-                            <button type="button" class="ms-btn ms-btn--outline ms-btn--sm" data-dialog-open="dlg-2fa">{{ __('Reset') }}</button>
+                            <div><strong>{{ __('Forget remembered devices') }}</strong><p>{{ __('For a lost phone or laptop. They are signed out and need an emailed code on every device.') }}</p></div>
+                            <button type="button" class="ms-btn ms-btn--outline ms-btn--sm" data-dialog-open="dlg-devices">{{ __('Forget') }}</button>
                         </li>
                     @endif
                     @if ($member->isLocked())
@@ -173,11 +169,11 @@
             'title' => __('Reset :name\'s password?', ['name' => $first]),
             'body' => __('Their current password stops working now and they are signed out everywhere. A link to choose a new one goes to :email.', ['email' => $member->email]),
             'button' => __('Reset password')])
-        @include('admin.staff._confirm', ['id' => 'dlg-2fa', 'tone' => 'danger', 'icon' => 'smartphone',
-            'action' => route('admin.staff.reset-two-factor', $member),
-            'title' => __('Reset two-step sign-in for :name?', ['name' => $first]),
-            'body' => __('Only do this when you are sure it is really them asking, for example by phone. They are signed out and scan a new QR code at their next sign-in.'),
-            'button' => __('Reset two-step sign-in')])
+        @include('admin.staff._confirm', ['id' => 'dlg-devices', 'tone' => 'danger', 'icon' => 'smartphone',
+            'action' => route('admin.staff.forget-devices', $member),
+            'title' => __('Forget :name\'s remembered devices?', ['name' => $first]),
+            'body' => __('They are signed out everywhere. Their next sign-in on any device asks for a code sent to :email.', ['email' => $member->email]),
+            'button' => __('Forget devices')])
         @include('admin.staff._confirm', ['id' => 'dlg-disable', 'tone' => 'danger', 'icon' => 'power',
             'action' => route('admin.staff.deactivate', $member),
             'title' => __('Disable :name\'s account?', ['name' => $first]),

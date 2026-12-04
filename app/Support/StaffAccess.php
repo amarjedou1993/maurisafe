@@ -77,7 +77,7 @@ class StaffAccess
         return ['url' => $url, 'sent' => $sent];
     }
 
-    /** Replace the password with an unusable one and sign the account out everywhere. */
+    /** Replace the password with an unusable one, sign out everywhere and forget remembered devices. */
     public static function scramblePassword(User $user): void
     {
         $user->forceFill([
@@ -86,6 +86,7 @@ class StaffAccess
         ])->save();
 
         self::signOutEverywhere($user);
+        TrustedDevices::forgetAll($user);
     }
 
     public static function signOutEverywhere(User $user): void

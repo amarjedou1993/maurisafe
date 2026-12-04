@@ -33,9 +33,7 @@ class StaffAccessLink extends Notification
                 : __('A super admin has reset the password on your Maurisafe staff account.', [], $locale))
             ->line(__('Use the button below to choose your password. The link works once and expires in :days days.', ['days' => $days], $locale))
             ->action(__('Choose my password', [], $locale), $this->url)
-            ->line($this->kind === 'invite'
-                ? __('After that you will set up two-step sign-in with an authenticator app on your phone.', [], $locale)
-                : __('Your two-step sign-in stays as it is.', [], $locale))
+            ->line(__('After that, each new sign-in asks for a 6-digit code that we send to this email address.', [], $locale))
             ->line(__('If you did not expect this email, ignore it and tell your Maurisafe contact.', [], $locale));
     }
 }

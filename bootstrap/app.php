@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\EnsureActiveStaff;
 use App\Http\Middleware\EnsureStaffArea;
-use App\Http\Middleware\EnsureTwoFactorEnabled;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SiteLocale;
@@ -26,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff.active' => EnsureActiveStaff::class,
             'staff.area' => EnsureStaffArea::class,
-            'two-factor' => EnsureTwoFactorEnabled::class,
             'site.locale' => SiteLocale::class,
         ]);
 

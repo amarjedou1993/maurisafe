@@ -150,7 +150,7 @@
         {{-- Side column: security and shortcuts --}}
         <div class="ms-dash__side">
             @if ($security)
-                @php $covered = $security['active'] ? (int) round($security['two_factor'] / $security['active'] * 100) : 100; @endphp
+                @php $covered = $security['active'] ? (int) round($security['signed_in'] / $security['active'] * 100) : 100; @endphp
                 <section class="ms-card ms-security" aria-labelledby="security-title">
                     <div class="ms-card__head">
                         <h2 class="ms-card__title" id="security-title">{{ __('Sign-in security') }}</h2>
@@ -167,9 +167,10 @@
                         </svg>
                         <span class="ms-ring__value"><span class="ms-ltr">{{ $covered }}%</span></span>
                     </div>
-                    <p class="ms-security__caption">{{ __(':done of :total active staff use two-step sign-in', ['done' => $security['two_factor'], 'total' => $security['active']]) }}</p>
+                    <p class="ms-security__caption">{{ __(':done of :total active staff have signed in', ['done' => $security['signed_in'], 'total' => $security['active']]) }}</p>
                     <dl class="ms-minis">
                         <div><dt>{{ __('Failed sign-ins, last 24 hours') }}</dt><dd>{{ $security['failed'] }}</dd></div>
+                        <div><dt>{{ __('Remembered devices') }}</dt><dd>{{ $security['devices'] }}</dd></div>
                         <div><dt>{{ __('Locked accounts') }}</dt><dd @if ($security['locked']) class="ms-danger-text" @endif>{{ $security['locked'] }}</dd></div>
                     </dl>
                     <a href="{{ route('admin.staff.index') }}" class="ms-btn ms-btn--outline ms-btn--sm ms-btn--block">{{ __('Manage staff accounts') }}</a>

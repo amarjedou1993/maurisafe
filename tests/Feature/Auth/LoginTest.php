@@ -4,12 +4,31 @@ namespace Tests\Feature\Auth;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\LoginCodeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
     use RefreshDatabase;
+
+    /** Password, then the emailed code. */
+    private function signIn(string $email): TestResponse
+    {
+        Notification::fake();
+        $this->post('/login', ['email' => $email, 'password' => 'password'])->assertRedirect(route('login.code'));
+
+        $code = null;
+        Notification::assertSentTo(User::where('email', strtolower($email))->first(), LoginCodeNotification::class, function ($n) use (&$code) {
+            $code = $n->code;
+
+            return true;
+        });
+
+        return $this->post('/login/code', ['code' => $code]);
+    }
 
     public function test_login_page_renders(): void
     {
@@ -52,11 +71,10 @@ class LoginTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        // After the lock period it works again.
+        // After the lock period the password works again and the code is emailed.
         $this->travel(16)->minutes();
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticatedAs($user);
+            ->assertRedirect(route('login.code'));
     }
 
     public function test_disabled_account_cannot_sign_in(): void
@@ -73,35 +91,22 @@ class LoginTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'staff@maurisafe.com']);
 
-        $this->post('/login', ['email' => 'Staff@Maurisafe.com', 'password' => 'password'])
-            ->assertRedirect(route('admin.dashboard'));
+        $this->signIn('Staff@Maurisafe.com')->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticatedAs($user);
-    }
-
-    public function test_account_without_two_factor_is_sent_to_set_it_up(): void
-    {
-        $user = User::factory()->create();
-
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('admin.dashboard'));
-
-        $this->get('/admin')->assertRedirect(route('two-factor.setup'));
-        $this->assertDatabaseHas('audit_logs', ['action' => 'login', 'user_id' => $user->id]);
     }
 
     public function test_reviewer_lands_on_the_review_portal(): void
     {
         $user = User::factory()->reviewer()->create();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('review.dashboard'));
+        $this->signIn($user->email)->assertRedirect(route('review.dashboard'));
     }
 
     public function test_successful_login_resets_the_counter_and_records_ip(): void
     {
         $user = User::factory()->create(['failed_login_attempts' => 3]);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->signIn($user->email);
 
         $user->refresh();
         $this->assertSame(0, $user->failed_login_attempts);

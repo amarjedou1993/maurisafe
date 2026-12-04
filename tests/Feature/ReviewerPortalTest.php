@@ -188,7 +188,7 @@ class ReviewerPortalTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
 
         // A link made for someone else does not work, even when signed.
-        $other = User::factory()->withTwoFactor()->create(['role' => 'reviewer']);
+        $other = User::factory()->create(['role' => 'reviewer']);
         ReviewerAssignment::create(['user_id' => $other->id, 'course_id' => $this->firstAid->id]);
         $this->actingAs($other)->get($url)->assertForbidden();
 
@@ -256,7 +256,7 @@ class ReviewerPortalTest extends TestCase
         $outside = $this->attempt($this->heightSession, 'Hawa Diop');
         $shared = $this->attempt($this->aidSession, 'Aïcha Mint Sidi');
 
-        $colleague = User::factory()->withTwoFactor()->create(['role' => 'reviewer']);
+        $colleague = User::factory()->create(['role' => 'reviewer']);
         ReviewComment::create(['exam_attempt_id' => $shared->id, 'reviewer_id' => $colleague->id, 'verdict' => 'query', 'body' => 'Colleague private note']);
 
         $this->reviewer([$this->firstAid]);
@@ -285,7 +285,7 @@ class ReviewerPortalTest extends TestCase
     public function test_the_admin_inbox_lists_new_reviews_and_opening_the_result_marks_them_read(): void
     {
         $attempt = $this->attempt($this->aidSession, 'Aïcha Mint Sidi');
-        $reviewer = User::factory()->withTwoFactor()->create(['role' => 'reviewer', 'name' => 'Khadijetou Mint Salem']);
+        $reviewer = User::factory()->create(['role' => 'reviewer', 'name' => 'Khadijetou Mint Salem']);
         $review = ReviewComment::create(['exam_attempt_id' => $attempt->id, 'reviewer_id' => $reviewer->id, 'verdict' => 'query', 'body' => 'Please check answer 12.']);
 
         $this->actingAsStaff('admin');
@@ -324,7 +324,7 @@ class ReviewerPortalTest extends TestCase
     public function test_courses_are_not_given_to_non_reviewers(): void
     {
         $this->actingAsStaff('super_admin');
-        $admin = User::factory()->withTwoFactor()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
 
         $this->post('/admin/staff/'.$admin->id.'/assignments', ['target' => 'course:'.$this->firstAid->id])->assertSessionHasErrors('assignment');
         $this->assertSame(0, ReviewerAssignment::count());
