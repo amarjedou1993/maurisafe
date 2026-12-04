@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureActiveStaff;
 use App\Http\Middleware\EnsureStaffArea;
+use App\Http\Middleware\RefusePreload;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SiteLocale;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff.active' => EnsureActiveStaff::class,
             'staff.area' => EnsureStaffArea::class,
             'site.locale' => SiteLocale::class,
+            'no.preload' => RefusePreload::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

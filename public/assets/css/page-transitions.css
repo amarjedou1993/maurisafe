@@ -1,9 +1,41 @@
-/* Smooth page changes between public pages (Chrome, Edge, Safari 18+; other browsers just load the page).
-   Loaded by the public layout only, so the back office keeps plain page loads. */
+/* ==========================================================================
+   Instant page changes. Loaded on every page (layouts/base.blade.php).
+   1. Smooth swaps: the old page fades into the new one instead of a white
+      flash (Chrome, Edge, Safari 18.2+; other browsers just load the page).
+      The header, the back office sidebar and top bar are named, so they stay
+      put while only the content changes.
+   2. Pages made ready ahead of a click (speculation rules) hold their
+      animations until they are shown, so the hero still rises in on arrival.
+      instant.js sets html.is-prerendering while such a page waits.
+   ========================================================================== */
+
+/* 2. Hold every animation on a page nobody sees yet. */
+.is-prerendering *,
+.is-prerendering *::before,
+.is-prerendering *::after { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: ms-vt-out 0.18s ease-in both; }
-  ::view-transition-new(root) { animation: ms-vt-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Public site: a soft rise. */
+  ::view-transition-old(root) { animation: ms-vt-out 0.16s ease-in both; }
+  ::view-transition-new(root) { animation: ms-vt-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .ms-site-header { view-transition-name: ms-site-header; }
+  .ms-utility-bar { view-transition-name: ms-utility-bar; }
   .ms-actionbar { view-transition-name: ms-actionbar; }
+
+  /* Back office and reviewer portal: quicker, the content only cross-fades. */
+  :root:has(.ms-app-body)::view-transition-old(root) { animation: ms-vt-out 0.1s linear both; }
+  :root:has(.ms-app-body)::view-transition-new(root) { animation: ms-vt-fade 0.16s ease-out both; }
+  .ms-app-body .ms-sidebar { view-transition-name: ms-sidebar; }
+  .ms-app-body .ms-topbar { view-transition-name: ms-topbar; }
+
+  /* Named parts swap in place: no slide, no fade. */
+  ::view-transition-group(ms-site-header), ::view-transition-group(ms-utility-bar), ::view-transition-group(ms-actionbar),
+  ::view-transition-group(ms-sidebar), ::view-transition-group(ms-topbar) { animation: none; }
+  ::view-transition-old(ms-site-header), ::view-transition-old(ms-utility-bar), ::view-transition-old(ms-actionbar),
+  ::view-transition-old(ms-sidebar), ::view-transition-old(ms-topbar) { display: none; }
+  ::view-transition-new(ms-site-header), ::view-transition-new(ms-utility-bar), ::view-transition-new(ms-actionbar),
+  ::view-transition-new(ms-sidebar), ::view-transition-new(ms-topbar) { animation: none; }
 }
+@keyframes ms-vt-fade { from { opacity: 0; } }

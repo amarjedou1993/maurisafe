@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Browser security headers. The Content-Security-Policy allows only our own
  * scripts, styles and fonts (all self-hosted), so no inline <script> or style="" in views.
+ * The one exception is 'inline-speculation-rules': the browser hint that preloads the next
+ * page (partials/speculation-rules.blade.php). It is JSON, not code, and cannot run anything.
  */
 class SecurityHeaders
 {
@@ -18,7 +20,7 @@ class SecurityHeaders
 
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self'",
+            "script-src 'self' 'inline-speculation-rules'",
             "style-src 'self'",
             "font-src 'self'",
             "img-src 'self' data:",

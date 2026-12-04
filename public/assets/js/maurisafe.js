@@ -4,7 +4,8 @@
  * Behaviours are switched on by data- attributes, so views carry no inline script
  * (the Content-Security-Policy forbids inline script).
  */
-(function () {
+// Prerendered pages (see instant.js) wait until they are shown before any of this runs.
+(window.Maurisafe && window.Maurisafe.whenShown || function (fn) { fn(); })(function () {
   'use strict';
 
   // Lets CSS know enhancements are running (the public menu collapses only then).
@@ -320,6 +321,8 @@
       }
     });
     items.forEach(function (item) {
+      // Close before the page changes: an open dialog would cancel the smooth page swap.
+      item.addEventListener('click', function () { if (item.tagName === 'A' && palette.open) palette.close(); });
       item.addEventListener('mousemove', function () {
         var i = visible().indexOf(item);
         if (i !== active) setActive(i);
@@ -949,10 +952,10 @@
       form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
     });
   });
-})();
+});
 
 // ---- Next level (Dec 2026): phone action bar, swipe rows, two-step booking, bulk actions ----
-(function () {
+(window.Maurisafe && window.Maurisafe.whenShown || function (fn) { fn(); })(function () {
   'use strict';
   var phone = window.matchMedia('(max-width: 640px)');
 
@@ -1046,7 +1049,7 @@
     if (clear) clear.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); sync(); all.focus(); });
     sync();
   });
-})();
+});
 
 // ---- Unsaved changes (Dec 2026) ----------------------------------------------
 // <form data-dirty-guard>: when its fields differ from how the page loaded, leaving through a

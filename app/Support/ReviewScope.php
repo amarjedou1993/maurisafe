@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\ExamResult;
 use App\Models\ExamAttempt;
 use App\Models\ReviewComment;
+use App\Models\ReviewerAssignment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -29,22 +30,17 @@ class ReviewScope
             return $query;
         }
 
-        $assignments = $user->reviewerAssignments()->get(['course_id', 'course_session_id']);
-        $courses = $assignments->pluck('course_id')->filter()->unique()->values()->all();
-        $sessions = $assignments->pluck('course_session_id')->filter()->unique()->values()->all();
+        // The assignments are read inside the same query (sub-selects), not loaded first:
+        // pages call this several times, and each call used to cost one more query.
+        $assigned = fn (string $column) => ReviewerAssignment::query()
+            ->select($column)
+            ->where('user_id', $user->getKey())
+            ->whereNotNull($column);
 
-        if ($courses === [] && $sessions === []) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        return $query->whereHas('examSession.courseSession', function (Builder $s) use ($courses, $sessions) {
-            $s->where(function (Builder $w) use ($courses, $sessions) {
-                if ($courses !== []) {
-                    $w->whereIn('course_sessions.course_id', $courses);
-                }
-                if ($sessions !== []) {
-                    $w->orWhereIn('course_sessions.id', $sessions);
-                }
+        return $query->whereHas('examSession.courseSession', function (Builder $s) use ($assigned) {
+            $s->where(function (Builder $w) use ($assigned) {
+                $w->whereIn('course_sessions.course_id', $assigned('course_id'))
+                    ->orWhereIn('course_sessions.id', $assigned('course_session_id'));
             });
         });
     }
