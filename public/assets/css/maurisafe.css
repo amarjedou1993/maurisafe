@@ -5018,3 +5018,13 @@ body:has(.ms-rowcheck input[form="bulk"]:checked) .ms-toasts { inset-block-end: 
 .ms-toast__action { align-self: center; margin: 0; }
 .ms-toast__undo { min-block-size: 32px; padding-inline: 12px; border-radius: var(--ms-radius-sm); border: 1px solid rgba(255, 255, 255, 0.3); background: transparent; color: var(--ms-accent); font: inherit; font-size: var(--ms-text-sm); font-weight: 700; cursor: pointer; }
 .ms-toast__undo:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* "Leave without saving?" dialog (unsaved changes) */
+.ms-dialog__icon--warning { background: var(--ms-warning-soft); color: var(--ms-warning); }
+.ms-dialog--leave .ms-dialog__actions { justify-content: space-between; }
+@media (max-width: 480px) { .ms-dialog--leave .ms-dialog__actions { flex-direction: column-reverse; } }
+
+/* A paper cell on the results sheet that was just refreshed after a background upload */
+.ms-sheet__paper.is-fresh > * { animation: ms-paper-in 0.6s var(--ms-ease); }
+@keyframes ms-paper-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ms-sheet__paper.is-fresh > * { animation: none; } }

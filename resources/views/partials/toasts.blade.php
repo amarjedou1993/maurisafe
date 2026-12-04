@@ -7,7 +7,7 @@
         'danger' => session('error'),
     ]);
 @endphp
-<div class="ms-toasts" aria-live="polite" data-toasts>
+<div class="ms-toasts" aria-live="polite" data-toasts data-dismiss="{{ __('Dismiss') }}">
     @foreach ($toasts as $tone => $text)
         <div class="ms-toast ms-toast--{{ $tone }}" role="{{ $tone === 'danger' ? 'alert' : 'status' }}" data-toast>
             <span class="ms-toast__icon"><x-icon :name="$tone === 'danger' ? 'alert' : 'check-circle'" /></span>
