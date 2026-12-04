@@ -4970,7 +4970,7 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
   .ms-motion .ms-tickets.is-in .ms-meter__fill { transform-origin: left center; animation: ms-meter-fill 0.9s var(--ms-ease) 0.3s both; }
   :root[dir="rtl"].ms-motion .ms-tickets.is-in .ms-meter__fill { transform-origin: right center; }
 
-  /* Smooth page changes between public pages: assets/css/page-transitions.css (public layout only) */
+  /* Smooth page changes and prerendered pages: assets/css/page-transitions.css (every page) */
 }
 @keyframes ms-ticket-in { from { opacity: 0; transform: translate(calc(-24px * var(--ms-dir, 1)), 18px) rotate(-2deg); } to { opacity: 1; transform: none; } }
 @keyframes ms-meter-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

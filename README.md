@@ -118,6 +118,18 @@ Demo data: `DemoReviewSeeder` (run by `db:seed`) adds `reviewer@maurisafe.test` 
 - **Keyboard:** `Ctrl K` (`⌘K` on Mac) or `/` opens "Search or jump to"; `G` then `D` dashboard, `G S` staff accounts, `G A` audit log; `?` lists every shortcut.
 - Confirmations after an action show as toasts (bottom corner, leave on their own). Audit entries show plain-language labels (`App\Support\AuditAction`); add new actions there.
 
+## Instant page changes
+
+Clicks feel instant without a single-page-app rewrite. Every page is still a normal Laravel page.
+
+- **Ready before the click** (Chrome, Edge, Samsung Internet, Opera): when the pointer rests on a link for a moment, or a finger starts pressing it, the browser builds that page in the background, so the click shows it at once. In Search or jump to (Ctrl K) the highlighted result is made ready too. Rules: `resources/views/partials/speculation-rules.blade.php`.
+- **Smooth swaps** (Chrome, Edge, Safari 18.2+): no white flash between pages; the header, sidebar and top bar stay put while the content fades. `public/assets/css/page-transitions.css`.
+- **Pages made ready early stay still** until shown: animations wait, and `maurisafe.js` runs only once the page is on screen (`public/assets/js/instant.js`, `Maurisafe.whenShown`).
+- **Pages that act just by being opened are never made early** (marking a message read, logging a paper view, switching language). They are listed in `config/maurisafe.php` → `no_preload`, and their routes carry the `no.preload` middleware, which refuses early requests on the server too. **A new page like that must be added to both.**
+- To see it working: Chrome DevTools → Application → Speculative loads.
+
+Locally on XAMPP, pages are much slower than on a real server if OPcache is off. In `C:\xampp\php\php.ini` set `zend_extension=opcache` and `opcache.enable=1` (both without a leading `;`), then restart Apache.
+
 ## Design system
 
 `public/assets/css/maurisafe.css`: tokens (colour, type, space, radius) at the top, then components (`.ms-btn`, `.ms-field`, `.ms-card`, `.ms-table`, `.ms-alert`, `.ms-badge`, app shell, auth screens, public page pieces). Light corporate look (client brief, Dec 2026): white ground, deep teal ink `#0F2A2E` from the logo, safety orange `#F7941D` for actions (orange text uses `#C2410C` for contrast), Plus Jakarta Sans for Latin and Cairo for Arabic. The logo is vector: `public/assets/img/maurisafe-logo.svg` (use `maurisafe-logo-light.svg` on ink, `maurisafe-mark.svg` for the shield alone), from the client's official logo file. All layout uses logical properties, so Arabic (`dir="rtl"`) mirrors with no extra CSS. `public/assets/js/maurisafe.js` adds small enhancements switched on by `data-` attributes.
@@ -132,4 +144,5 @@ Migrations in `database/migrations/`, overview in [`docs/SCHEMA.md`](docs/SCHEMA
 
 - Point the domain's document root at `public/` (or move `public/` contents to `www/` and fix the paths in `index.php`).
 - `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=mysql` (or `mariadb`), `SESSION_SECURE_COOKIE=true`, the LWS SMTP settings for password-reset email.
-- `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan config:cache route:cache view:cache`.
+- `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize` (caches config, routes, events and views in one go; run it again after every deploy, and `php artisan optimize:clear` if a change does not show).
+- In the LWS panel, keep PHP 8.3+ with **OPcache on** (it usually is). Without it every page pays to re-read the whole framework.

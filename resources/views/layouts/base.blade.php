@@ -13,6 +13,10 @@
     <link rel="preload" href="{{ asset('assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @endif
     <link rel="stylesheet" href="{{ versioned_asset('assets/css/maurisafe.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('assets/css/page-transitions.css') }}">
+    {{-- Tiny and not deferred: it must run before the first paint (see the file). --}}
+    <script src="{{ versioned_asset('assets/js/instant.js') }}"></script>
+    @include('partials.speculation-rules')
     <script src="{{ versioned_asset('assets/js/maurisafe.js') }}" defer></script>
     <script src="{{ versioned_asset('assets/js/datepicker.js') }}" defer></script>
     @stack('head')

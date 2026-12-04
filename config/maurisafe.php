@@ -57,4 +57,21 @@ return [
         'remember_days' => 30,
     ],
 
+    /*
+    | Instant page changes. Chrome and Edge get a page ready while the pointer rests on
+    | a link to it (partials/speculation-rules.blade.php). Pages that DO something just
+    | by being opened must never be made ready in advance, or they would act without a
+    | click: mark a message read, log a paper as viewed, switch the language.
+    | List them here (path patterns, * is a wildcard). The no.preload route middleware
+    | refuses such early requests on the server as a second guard.
+    */
+    'no_preload' => [
+        '/lang/*',               // switches language for the session
+        '/logout',
+        '/admin/messages/*',     // opening a new message marks it read
+        '/admin/results/*',      // opening a result marks reviewer comments read
+        '/admin/papers/*',       // every paper view is logged
+        '/review/papers/*',      // opening a paper is logged ("paper opened")
+    ],
+
 ];

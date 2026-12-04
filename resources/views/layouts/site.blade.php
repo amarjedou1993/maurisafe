@@ -25,7 +25,6 @@
 @endphp
 
 @push('head')
-    <link rel="stylesheet" href="{{ versioned_asset('assets/css/page-transitions.css') }}">
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ $canonical }}">
     @foreach ($alternates as $code => $href)

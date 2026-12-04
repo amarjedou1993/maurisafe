@@ -58,7 +58,7 @@ Route::permanentRedirect('/basic-first-aid', '/courses/basic-first-aid-cpr-aed')
 Route::permanentRedirect('/fire-safety', '/courses');
 Route::permanentRedirect('/inscription', '/reserve');
 
-Route::get('/lang/{locale}', LocaleController::class)->name('locale');
+Route::get('/lang/{locale}', LocaleController::class)->middleware('no.preload')->name('locale');
 
 // Design system reference, never on the live site.
 if (! app()->isProduction()) {
@@ -161,11 +161,11 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
             Route::delete('/{exam}', 'destroy')->name('destroy');
         });
         Route::prefix('results')->name('results.')->controller(ResultController::class)->group(function () {
-            Route::get('/{attempt}', 'show')->name('show');
+            Route::get('/{attempt}', 'show')->middleware('no.preload')->name('show');
             Route::put('/{attempt}', 'update')->name('update');
             Route::post('/{attempt}/paper', 'upload')->middleware('throttle:60,1')->name('paper');
         });
-        Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
+        Route::get('/papers/{paper}', [PaperController::class, 'show'])->middleware('no.preload')->name('papers.show');
 
         // Reviews written in the reviewer portal (phase 5).
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
@@ -184,7 +184,7 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
         });
         Route::prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
             Route::get('/', 'index')->name('index');
-            Route::get('/{message}', 'show')->name('show');
+            Route::get('/{message}', 'show')->middleware('no.preload')->name('show');
             Route::put('/{message}/status', 'updateStatus')->name('status');
             Route::post('/{message}/notes', 'addNote')->name('notes');
         });
@@ -212,8 +212,8 @@ Route::middleware(['auth', 'staff.active'])->group(function () {
     Route::prefix('review')->name('review.')->middleware('staff.area:review')->group(function () {
         Route::get('/', ReviewDashboard::class)->name('dashboard');
         Route::get('/papers', [ReviewPaperController::class, 'index'])->name('papers.index');
-        Route::get('/papers/{attempt}', [ReviewPaperController::class, 'show'])->name('papers.show');
-        Route::get('/papers/{attempt}/scan', [ReviewPaperController::class, 'scan'])->middleware('signed')->name('papers.scan');
+        Route::get('/papers/{attempt}', [ReviewPaperController::class, 'show'])->middleware('no.preload')->name('papers.show');
+        Route::get('/papers/{attempt}/scan', [ReviewPaperController::class, 'scan'])->middleware(['signed', 'no.preload'])->name('papers.scan');
         Route::post('/papers/{attempt}/review', [ReviewReviewController::class, 'store'])->middleware('throttle:60,1')->name('papers.review');
         Route::get('/reviews', [ReviewReviewController::class, 'index'])->name('reviews.index');
     });
