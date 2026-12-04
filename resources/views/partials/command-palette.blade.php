@@ -53,7 +53,7 @@
         <p class="ms-palette__group" data-palette-group>{{ __('Actions') }}</p>
         @foreach ($do as $item)
             <a href="{{ $item['href'] }}" class="ms-palette__item" role="option" data-palette-item data-words="{{ Str::lower($item['label'].' '.$item['words']) }}"
-               @isset($item['lang']) lang="{{ $item['lang'] }}" @endisset @if ($item['external'] ?? false) target="_blank" rel="noopener" @endif>
+               @isset($item['lang']) lang="{{ $item['lang'] }}" data-turbo="false" @endisset @if ($item['external'] ?? false) target="_blank" rel="noopener" @endif>
                 <span class="ms-palette__icon"><x-icon :name="$item['icon']" /></span>
                 <span class="ms-palette__label">{{ $item['label'] }}</span>
             </a>

@@ -16,7 +16,8 @@
  *
  * The original input stays in the form (as type="hidden") and keeps the value in
  * the usual Y-m-d / H:i format, so controllers and validation are unchanged.
- * Load after maurisafe.js: the filter bars listen to "change" on these inputs.
+ * Load after maurisafe.js: the filter bars listen to "change" on these inputs, and
+ * fields are set up on every page shown (MS.onPage, see "Page changes" there).
  */
 (function () {
   'use strict';
@@ -191,6 +192,7 @@
 
   function enhanceField(input, mode) {
     var id = input.id;
+    input.setAttribute('data-dp-type', mode);
     var wrap = make('div', 'ms-dp-wrap');
     input.parentNode.insertBefore(wrap, input);
     var btn = make('button', 'ms-input ms-dp-field');
@@ -285,6 +287,8 @@
     clear.setAttribute('aria-label', W.clear + ' · ' + groupLabel);
     from.type = 'hidden';
     to.type = 'hidden';
+    from.setAttribute('data-dp-type', 'date');
+    to.setAttribute('data-dp-type', 'date');
     from.removeAttribute('min'); from.removeAttribute('max');
     to.removeAttribute('min'); to.removeAttribute('max');
     box.insertBefore(btn, from);
@@ -329,8 +333,9 @@
 
   var pop, backdrop, live, st = null, hideTimer = null;
 
+  var listening = false;
   function build() {
-    if (pop) return;
+    if (pop && doc.body.contains(pop)) return;
     backdrop = make('div', 'ms-dp-backdrop');
     backdrop.hidden = true;
     pop = make('div', 'ms-dp');
@@ -339,6 +344,7 @@
     pop.setAttribute('aria-modal', 'true');
     live = make('div', 'ms-visually-hidden');
     live.setAttribute('aria-live', 'polite');
+    live.setAttribute('data-ms-gen', '');
     doc.body.appendChild(backdrop);
     doc.body.appendChild(pop);
     doc.body.appendChild(live);
@@ -354,6 +360,8 @@
       if (st && st.hover) { st.hover = null; paintRange(); }
     });
     backdrop.addEventListener('click', function () { close(true); });
+    if (listening) return;
+    listening = true;
     doc.addEventListener('pointerdown', function (e) {
       if (st && !pop.contains(e.target) && !st.ctrl.box.contains(e.target)) close(false);
     }, true);
@@ -958,9 +966,45 @@
 
   // ---- Start ----------------------------------------------------------------
 
-  doc.querySelectorAll('.ms-daterange').forEach(enhanceRange);
-  doc.querySelectorAll('input[type="date"]').forEach(function (i) { enhanceField(i, 'date'); });
-  doc.querySelectorAll('input[type="time"]').forEach(function (i) { enhanceField(i, 'time'); });
-  // Labels for the "last day" fields need their first day painted first.
-  Object.keys(controls).forEach(function (k) { controls[k].paint(); });
+  // A page restored from memory (Back) still shows fields set up on its first visit,
+  // without their listeners: put them back as they came from the server first.
+  function undo() {
+    doc.querySelectorAll('.ms-dp-wrap').forEach(function (wrap) {
+      var input = wrap.querySelector('input[data-dp-type]');
+      if (input) {
+        var btn = wrap.querySelector('.ms-dp-field');
+        if (btn && btn.id) input.id = btn.id;
+        input.type = input.getAttribute('data-dp-type');
+        input.removeAttribute('data-dp-type');
+        wrap.parentNode.insertBefore(input, wrap);
+      }
+      wrap.remove();
+    });
+    doc.querySelectorAll('.ms-daterange.is-enhanced').forEach(function (box) {
+      box.querySelectorAll('.ms-daterange__btn, .ms-daterange__clear').forEach(function (b) { b.remove(); });
+      box.querySelectorAll('input[data-dp-type]').forEach(function (i) { i.type = 'date'; i.removeAttribute('data-dp-type'); });
+      box.classList.remove('is-enhanced', 'has-value', 'is-open');
+    });
+    doc.querySelectorAll('.ms-dp, .ms-dp-backdrop').forEach(function (el) { el.remove(); });
+    doc.body.classList.remove('ms-dp-lock');
+  }
+
+  function setUp() {
+    // A pop-up left open on the page before belongs to that page.
+    st = null;
+    clearTimeout(hideTimer);
+    pop = null;
+    controls = {};
+    undo();
+    doc.querySelectorAll('.ms-daterange').forEach(enhanceRange);
+    doc.querySelectorAll('input[type="date"]').forEach(function (i) { enhanceField(i, 'date'); });
+    doc.querySelectorAll('input[type="time"]').forEach(function (i) { enhanceField(i, 'time'); });
+    // Labels for the "last day" fields need their first day painted first.
+    Object.keys(controls).forEach(function (k) { controls[k].paint(); });
+  }
+
+  // Close the pop-up before a page is kept in memory, so Back shows it closed.
+  doc.addEventListener('ms:before-cache', function () { if (st) close(false); });
+
+  if (window.MS && window.MS.onPage) window.MS.onPage(setUp); else setUp();
 })();

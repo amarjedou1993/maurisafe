@@ -1,6 +1,8 @@
 @extends('layouts.base')
 
 @section('noindex', true)
+{{-- Sign-in pages (codes, countdowns, tokens) are never kept in the in-memory page cache. --}}
+@section('no_page_cache', true)
 
 @section('body')
 <div class="ms-auth">

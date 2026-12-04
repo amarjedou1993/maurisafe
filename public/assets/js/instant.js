@@ -1,13 +1,12 @@
 /*
- * Maurisafe: instant page changes. Loaded in <head>, before the page draws, and kept tiny.
+ * Maurisafe: first paint. Loaded in <head>, before the page draws, and kept tiny.
  *
- * Chrome and Edge get the next page ready while the pointer rests on a link (speculation
- * rules in partials/speculation-rules.blade.php), so the click shows it at once.
- * A page made ready that way is "prerendered": it exists but nobody sees it yet.
+ * Page changes inside the site are swapped in place by Turbo (see maurisafe.js
+ * "Page changes"). The browser itself may still build a page before it is shown
+ * ("prerendered"), for example Chrome when an address typed in the bar is likely.
  * This file keeps such a page still until it is shown:
- *   - CSS animations wait (html.is-prerendering, see maurisafe.css "Instant page changes")
+ *   - CSS animations wait (html.is-prerendering, see page-transitions.css)
  *   - scripts that animate, start timers or move focus wait (Maurisafe.whenShown)
- * Every other browser loads pages as before; nothing here changes how they behave.
  */
 (function () {
   'use strict';
@@ -35,6 +34,12 @@
   }
 
   window.Maurisafe = window.Maurisafe || {};
+
+  // Back and Forward: maurisafe.js may need to ask about unsaved changes before the page
+  // changes. This listener is added here, before Turbo's own, so it is heard first.
+  window.addEventListener('popstate', function (e) {
+    if (window.Maurisafe.onPopState) window.Maurisafe.onPopState(e);
+  });
 
   /** Run fn now, or the moment a prerendered page is shown. */
   window.Maurisafe.whenShown = function (fn) {

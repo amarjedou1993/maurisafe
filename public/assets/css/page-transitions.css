@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Instant page changes. Loaded on every page (layouts/base.blade.php).
+   Page changes. Loaded on every page (layouts/base.blade.php).
    1. Smooth swaps: the old page fades into the new one instead of a white
-      flash (Chrome, Edge, Safari 18.2+; other browsers just load the page).
+      flash (Chrome, Edge, Safari 18.2+; other browsers just swap). Same rules
+      for swaps in place (Turbo, <meta name="view-transition">) and for full
+      loads (@view-transition, e.g. switching language).
       The header, the back office sidebar and top bar are named, so they stay
       put while only the content changes.
-   2. Pages made ready ahead of a click (speculation rules) hold their
-      animations until they are shown, so the hero still rises in on arrival.
-      instant.js sets html.is-prerendering while such a page waits.
+   2. Pages the browser builds before they are shown hold their animations
+      until then. instant.js sets html.is-prerendering while such a page waits.
+   3. The loading bar, shown only when a page takes a moment.
    ========================================================================== */
 
 /* 2. Hold every animation on a page nobody sees yet. */
@@ -39,3 +41,10 @@
   ::view-transition-new(ms-sidebar), ::view-transition-new(ms-topbar) { animation: none; }
 }
 @keyframes ms-vt-fade { from { opacity: 0; } }
+
+/* 3. Loading bar (Turbo adds .turbo-progress-bar). Brand yellow on the top edge. */
+.turbo-progress-bar {
+  height: 3px;
+  background: var(--ms-accent, #FFC107);
+  box-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
+}

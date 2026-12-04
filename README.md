@@ -120,15 +120,18 @@ Demo data: `DemoReviewSeeder` (run by `db:seed`) adds `reviewer@maurisafe.test` 
 
 ## Instant page changes
 
-Clicks feel instant without a single-page-app rewrite. Every page is still a normal Laravel page.
+Clicks feel like a single-page app (React, Next.js) without a rewrite: every page is still a normal Laravel page.
 
-- **Ready before the click** (Chrome, Edge, Samsung Internet, Opera): when the pointer rests on a link for a moment, or a finger starts pressing it, the browser builds that page in the background, so the click shows it at once. In Search or jump to (Ctrl K) the highlighted result is made ready too. Rules: `resources/views/partials/speculation-rules.blade.php`.
-- **Smooth swaps** (Chrome, Edge, Safari 18.2+): no white flash between pages; the header, sidebar and top bar stay put while the content fades. `public/assets/css/page-transitions.css`.
-- **Pages made ready early stay still** until shown: animations wait, and `maurisafe.js` runs only once the page is on screen (`public/assets/js/instant.js`, `Maurisafe.whenShown`).
-- **Pages that act just by being opened are never made early** (marking a message read, logging a paper view, switching language). They are listed in `config/maurisafe.php` → `no_preload`, and their routes carry the `no.preload` middleware, which refuses early requests on the server too. **A new page like that must be added to both.**
-- To see it working: Chrome DevTools → Application → Speculative loads.
+- **Pages swap in place** (all browsers): [Turbo](https://turbo.hotwired.dev) 8 (`public/assets/js/vendor/turbo.min.js`, no build step) turns a link click or a form sent into a swap of the page body. CSS, JS and fonts stay loaded, the header, sidebar and top bar never flash, and the sidebar keeps its scroll position.
+- **Fetched before the click**: while the pointer rests on a link, Turbo fetches that page. In Search or jump to (Ctrl K) the highlighted result is fetched too.
+- **Back, Forward and pages already seen show at once from memory**, then refresh quietly. Pages holding sign-in codes or exam scans are never kept in memory (`@section('no_page_cache', true)` in a view).
+- **Smooth swaps** (Chrome, Edge, Safari 18.2+): the content fades while the header, sidebar and top bar stay put. `public/assets/css/page-transitions.css`. A thin yellow loading bar shows only when a page takes a moment.
+- **Full page loads on purpose** for switching language (`dir` changes), signing out (nothing signed-in stays in memory), downloads, and after a deploy changes CSS or JS (`data-turbo-track="reload"`). Add `data-turbo="false"` to any link or form that must load in full.
+- **Page scripts** run on every page shown, not once per load: wrap them in `MS.onPage(function (signal, onLeave) { ... })` in `maurisafe.js`, and give listeners on `document` or `window` `{ signal: signal }`. See "Page changes" at the top of `maurisafe.js`.
+- **Unsaved changes** still ask in the branded dialog for links, menus, shortcuts, other forms and the Back button.
+- **Pages that act just by being opened are never fetched early** (marking a message read, logging a paper view, switching language). They are listed in `config/maurisafe.php` → `no_preload`, and their routes carry the `no.preload` middleware, which refuses early requests on the server too. **A new page like that must be added to both.**
 
-Locally on XAMPP, pages are much slower than on a real server if OPcache is off. In `C:\xampp\php\php.ini` set `zend_extension=opcache` and `opcache.enable=1` (both without a leading `;`), then restart Apache.
+**On your own computer:** XAMPP's PHP comes with OPcache off, which makes every click 2 to 3 times slower than on the live server. Turn it on once with [docs/speed-up-xampp.md](docs/speed-up-xampp.md) (3 minutes).
 
 ## Design system
 

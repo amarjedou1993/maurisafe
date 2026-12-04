@@ -4,24 +4,28 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Browser security headers. The Content-Security-Policy allows only our own
  * scripts, styles and fonts (all self-hosted), so no inline <script> or style="" in views.
- * The one exception is 'inline-speculation-rules': the browser hint that preloads the next
- * page (partials/speculation-rules.blade.php). It is JSON, not code, and cannot run anything.
+ * One exception: a <style> carrying this response's nonce. Turbo (page changes) adds one
+ * such tag for its loading bar and reads the nonce from <meta name="csp-nonce">.
  */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = base64_encode(random_bytes(18));
+        View::share('cspNonce', $nonce);
+
         $response = $next($request);
 
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'inline-speculation-rules'",
-            "style-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'nonce-{$nonce}'",
             "font-src 'self'",
             "img-src 'self' data:",
             "connect-src 'self'",
