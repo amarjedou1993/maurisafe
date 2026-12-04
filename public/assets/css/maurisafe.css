@@ -4986,8 +4986,9 @@ h1, h2, h3, .ms-title { text-wrap: balance; }
 }
 
 /* Back office: tick several registrations, then mark them in one go */
-.ms-dt__w-check, .ms-dt__check { inline-size: 44px; padding-inline-end: 0 !important; }
-.ms-rowcheck { display: inline-grid; place-items: center; inline-size: 32px; block-size: 32px; cursor: pointer; position: relative; }
+/* Tables (not phone cards): the column holds the 32px tap target plus 12px of start padding, so nothing gets clipped (the table is fixed-layout with overflow hidden). */
+@media (min-width: 721px) { .ms-table.ms-dt .ms-dt__w-check, .ms-table.ms-dt .ms-dt__check { inline-size: 52px; padding-inline: var(--ms-space-3) 0; overflow: visible; } }
+.ms-rowcheck { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; cursor: pointer; position: relative; }
 .ms-rowcheck input { position: absolute; opacity: 0; inline-size: 100%; block-size: 100%; margin: 0; cursor: pointer; }
 .ms-rowcheck span { inline-size: 18px; block-size: 18px; border-radius: 5px; border: 1.5px solid var(--ms-border-strong); background: var(--ms-surface); transition: all var(--ms-fast); display: grid; place-items: center; }
 .ms-rowcheck input:checked + span { background: var(--ms-ink); border-color: var(--ms-ink); }
