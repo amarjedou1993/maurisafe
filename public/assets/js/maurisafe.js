@@ -10,6 +10,11 @@
   // Lets CSS know enhancements are running (the public menu collapses only then).
   document.documentElement.classList.add('ms-js');
 
+  // Go to a page, passing through the unsaved-changes check when there is one.
+  function go(url) {
+    if (window.MS && window.MS.go) window.MS.go(url); else window.location.href = url;
+  }
+
   // Public site menu on small screens: <button data-menu-toggle aria-controls="site-nav">
   var siteHeader = document.querySelector('[data-site-header]');
   var menuButton = document.querySelector('[data-menu-toggle]');
@@ -154,7 +159,7 @@
     row.addEventListener('click', function (e) {
       if (e.target.closest('a, button, input, select, label') || window.getSelection().toString()) return;
       if (e.metaKey || e.ctrlKey) window.open(link.href, '_blank');
-      else window.location.href = link.href;
+      else go(link.href);
     });
   });
 
@@ -360,7 +365,7 @@
     if (pendingG && Date.now() - pendingG < 1200) {
       pendingG = 0;
       var link = document.querySelector('[data-shortcut="g ' + e.key.toLowerCase() + '"]');
-      if (link) { e.preventDefault(); window.location.href = link.href; }
+      if (link) { e.preventDefault(); go(link.href); }
     }
   });
 
@@ -373,7 +378,7 @@
   });
 
   // Toasts: leave after a few seconds; hovering or focusing one pauses it.
-  document.querySelectorAll('[data-toast]').forEach(function (toast) {
+  var initToast = function (toast) {
     var remaining = toast.getAttribute('role') === 'alert' || toast.querySelector('.ms-toast__undo') ? 12000 : 6000;
     var started, timer;
     var leave = function () {
@@ -394,7 +399,16 @@
     toast.addEventListener('focusout', run);
     var close = toast.querySelector('[data-toast-close]');
     if (close) close.addEventListener('click', leave);
-  });
+  };
+  document.querySelectorAll('[data-toast]').forEach(initToast);
+  window.MS = window.MS || {};
+  // Show a toast made after the page loaded (a paper sent in the background): a [data-toast] element.
+  window.MS.toast = function (toast) {
+    var box = document.querySelector('[data-toasts]');
+    if (!box || !toast) return;
+    box.appendChild(toast);
+    initToast(toast);
+  };
 
   // ---- Course and session forms -------------------------------------------
 
@@ -553,20 +567,8 @@
     }
   });
 
-  // Long forms: warn before leaving with unsaved changes. <form data-dirty-guard>
-  document.querySelectorAll('form[data-dirty-guard]').forEach(function (form) {
-    var dirty = false;
-    // Fields that belong to another form (form="…", such as the sheet's paper uploads) do not count.
-    var mark = function (e) { if (!e.target.form || e.target.form === form) dirty = true; };
-    form.addEventListener('input', mark);
-    form.addEventListener('change', mark);
-    form.addEventListener('submit', function () { dirty = false; });
-    window.addEventListener('beforeunload', function (e) {
-      if (!dirty) return;
-      e.preventDefault();
-      e.returnValue = '';
-    });
-  });
+  // Long forms that warn before leaving with unsaved changes (<form data-dirty-guard>):
+  // see "Unsaved changes" at the end of this file.
 
   // Form section links: highlight the section in view.
   var formNav = document.querySelector('.ms-form-nav');
@@ -698,39 +700,117 @@
 
   // File inputs that send their form as soon as a file is picked (paper uploads),
   // and drop areas around them: <label data-drop><input type="file" data-upload-auto></label>
-  document.querySelectorAll('input[type="file"][data-upload-auto]').forEach(function (input) {
-    input.addEventListener('change', function () {
-      if (!input.files || !input.files.length) return;
-      var form = input.form;
-      if (!form) return;
-      var label = input.closest('label');
-      if (label) label.classList.add('is-uploading');
-      // The sheet's unsaved scores would be lost: the browser asks first (dirty guard).
-      if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
+  // On the results sheet (<form data-upload-form>) the paper goes in the background and only
+  // that trainee's cell is refreshed, so scores typed but not saved yet stay on the page.
+  // Listeners sit on the document because a refreshed cell brings new inputs.
+  function errorToast(text) {
+    if (!window.MS || !window.MS.toast) return;
+    var box = document.querySelector('[data-toasts]');
+    var toast = document.createElement('div');
+    toast.className = 'ms-toast ms-toast--danger';
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('data-toast', '');
+    var icon = document.createElement('span');
+    icon.className = 'ms-toast__icon';
+    icon.appendChild(svgIcon([['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]]));
+    var p = document.createElement('p');
+    p.className = 'ms-toast__text';
+    p.textContent = text;
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'ms-toast__close';
+    close.setAttribute('data-toast-close', '');
+    close.setAttribute('aria-label', (box && box.dataset.dismiss) || 'Dismiss');
+    close.appendChild(svgIcon([['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]]));
+    var timer = document.createElement('span');
+    timer.className = 'ms-toast__timer';
+    timer.setAttribute('aria-hidden', 'true');
+    toast.append(icon, p, close, timer);
+    window.MS.toast(toast);
+  }
+
+  function uploadInBackground(form, input, label) {
+    var rowId = 'r-' + form.id.replace(/^up-/, '');
+    var failed = form.dataset.failed || '';
+    var done = function () { if (label) label.classList.remove('is-uploading'); input.value = ''; };
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      credentials: 'same-origin',
+      headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (res) {
+      if (res.status === 422) {
+        return res.json().then(function (data) {
+          var errors = (data && data.errors && data.errors.paper) || [];
+          errorToast(errors[0] || failed);
+          done();
+        });
+      }
+      if (!res.ok || res.redirected && !/\/admin\/exams\//.test(res.url)) {
+        // Too big for the server, signed out, or another error.
+        errorToast(failed);
+        done();
+        return;
+      }
+      return res.text().then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var fresh = doc.querySelector('#' + rowId + ' .ms-sheet__paper');
+        var cell = document.querySelector('#' + rowId + ' .ms-sheet__paper');
+        if (fresh && cell) {
+          var next = document.importNode(fresh, true);
+          cell.replaceWith(next);
+          next.classList.add('is-fresh');
+        } else {
+          done();
+        }
+        doc.querySelectorAll('[data-toast]').forEach(function (t) { window.MS.toast(document.importNode(t, true)); });
+      });
+    }).catch(function () { errorToast(failed); done(); });
+  }
+
+  document.addEventListener('change', function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches('input[type="file"][data-upload-auto]')) return;
+    if (!input.files || !input.files.length) return;
+    var form = input.form;
+    if (!form) return;
+    var label = input.closest('label');
+    if (label) label.classList.add('is-uploading');
+    if (form.hasAttribute('data-upload-form') && window.fetch && window.DOMParser && form.id) {
+      uploadInBackground(form, input, label);
+      return;
+    }
+    if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
+  });
+  ['dragenter', 'dragover'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var zone = e.target.closest && e.target.closest('[data-drop]');
+      if (!zone) return;
+      e.preventDefault();
+      zone.classList.add('is-over');
     });
   });
-  document.querySelectorAll('[data-drop]').forEach(function (zone) {
-    var input = zone.querySelector('input[type="file"]');
+  ['dragleave', 'drop'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var zone = e.target.closest && e.target.closest('[data-drop]');
+      if (zone) zone.classList.remove('is-over');
+    });
+  });
+  document.addEventListener('drop', function (e) {
+    var zone = e.target.closest && e.target.closest('[data-drop]');
+    var input = zone && zone.querySelector('input[type="file"]');
     if (!input) return;
-    ['dragenter', 'dragover'].forEach(function (type) {
-      zone.addEventListener(type, function (e) { e.preventDefault(); zone.classList.add('is-over'); });
-    });
-    ['dragleave', 'drop'].forEach(function (type) {
-      zone.addEventListener(type, function () { zone.classList.remove('is-over'); });
-    });
-    zone.addEventListener('drop', function (e) {
-      e.preventDefault();
-      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-      input.files = e.dataTransfer.files;
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    e.preventDefault();
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 
   // Result page: j / k (or the arrow buttons) go to the next / previous trainee.
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
     var link = document.querySelector('a[data-key="' + e.key.toLowerCase() + '"]');
-    if (link) { e.preventDefault(); window.location.href = link.href; }
+    if (link) { e.preventDefault(); go(link.href); }
   });
 
   // Exam form: show what the pass and distinction marks mean in points, and a scale.
@@ -966,4 +1046,137 @@
     if (clear) clear.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); sync(); all.focus(); });
     sync();
   });
+})();
+
+// ---- Unsaved changes (Dec 2026) ----------------------------------------------
+// <form data-dirty-guard>: when its fields differ from how the page loaded, leaving through a
+// link, a menu, a keyboard shortcut or another form on the page asks first in our own
+// "Leave without saving?" dialog (partials/leave-dialog). Saving the form itself never asks.
+// Closing the tab, reloading or typing an address can only use the browser's own question:
+// no site can restyle that one, so it stays as the last safety net.
+(function () {
+  'use strict';
+  var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-dirty-guard]'));
+  var dialog = document.querySelector('[data-leave-dialog]');
+  window.MS = window.MS || {};
+  var leaving = false;
+
+  // What the form would send, as one string. form.elements also holds fields placed elsewhere
+  // with form="…", and leaves out fields that belong to another form (the sheet's paper inputs).
+  function state(form) {
+    return Array.prototype.map.call(form.elements, function (el) {
+      if (!el.name || el.type === 'submit' || el.type === 'button') return '';
+      if (el.type === 'checkbox' || el.type === 'radio') return el.name + '=' + (el.checked ? el.value : '');
+      if (el.type === 'file') return el.name + '=' + Array.prototype.map.call(el.files || [], function (f) { return f.name + f.size; }).join(',');
+      if (el.multiple && el.options) return el.name + '=' + Array.prototype.filter.call(el.options, function (o) { return o.selected; }).map(function (o) { return o.value; }).join(',');
+      return el.name + '=' + el.value;
+    }).join('&');
+  }
+  function snapshot() {
+    forms.forEach(function (form) {
+      form._msStart = state(form);
+      // Sent back with errors: what is on screen is not saved either.
+      form._msUnsaved = !!form.querySelector('[aria-invalid="true"], .ms-error');
+    });
+  }
+  function dirty() {
+    if (leaving) return false;
+    return forms.some(function (form) {
+      return document.contains(form) && (form._msUnsaved || (form._msStart !== undefined && state(form) !== form._msStart));
+    });
+  }
+  window.MS.isDirty = dirty;
+
+  // Our dialog; resolves true to leave. Falls back to plain leaving when it is missing.
+  function ask() {
+    return new Promise(function (resolve) {
+      if (!dialog || typeof dialog.showModal !== 'function') { resolve(true); return; }
+      document.querySelectorAll('dialog[open]').forEach(function (d) { if (d !== dialog) d.close(); });
+      var go = dialog.querySelector('[data-leave-go]');
+      var stay = dialog.querySelector('[data-leave-stay]');
+      var answered = false;
+      var finish = function (answer) {
+        if (answered) return;
+        answered = true;
+        go.removeEventListener('click', onGo);
+        stay.removeEventListener('click', onStay);
+        dialog.removeEventListener('close', onClose);
+        dialog.removeEventListener('click', onBackdrop);
+        if (dialog.open) dialog.close();
+        resolve(answer);
+      };
+      var onGo = function () { finish(true); };
+      var onStay = function () { finish(false); };
+      var onClose = function () { finish(false); };   // Escape
+      var onBackdrop = function (e) { if (e.target === dialog) finish(false); };
+      go.addEventListener('click', onGo);
+      stay.addEventListener('click', onStay);
+      dialog.addEventListener('close', onClose);
+      dialog.addEventListener('click', onBackdrop);
+      dialog.showModal();
+      stay.focus();
+    });
+  }
+
+  // Go to a page; asks first when there are unsaved changes.
+  window.MS.go = function (url) {
+    if (!dirty()) { window.location.href = url; return; }
+    ask().then(function (ok) { if (ok) { leaving = true; window.location.href = url; } });
+  };
+
+  if (!forms.length) return;
+  // Taken now, and again once every script (date pickers, slugs) has run, unless someone
+  // has already started typing by then.
+  var touched = false;
+  ['input', 'change'].forEach(function (type) {
+    document.addEventListener(type, function (e) { if (e.isTrusted) touched = true; }, true);
+  });
+  snapshot();
+  if (document.readyState !== 'complete') window.addEventListener('load', function () { if (!touched) snapshot(); });
+
+  // Links on the page (menus, breadcrumbs, the search palette, table rows).
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    var url = new URL(a.href, window.location.href);
+    if (!/^https?:$/.test(url.protocol)) return;   // mailto:, tel:, whatsapp
+    if (url.origin === window.location.origin && url.pathname === window.location.pathname
+        && url.search === window.location.search && url.hash) return;   // a jump on this page
+    if (!dirty()) return;
+    e.preventDefault();
+    ask().then(function (ok) { if (ok) { leaving = true; window.location.href = a.href; } });
+  });
+
+  // Forms: the guarded form saving is the point, never ask. Another form that would take the
+  // page away (sign out, language, publish, delete) asks first. Caught before its own handlers
+  // so a cancelled leave does not leave its button greyed out.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (leaving || forms.indexOf(form) !== -1) return;
+    var submitter = e.submitter || null;
+    var target = (submitter && submitter.getAttribute('formtarget')) || form.getAttribute('target');
+    if (target && target !== '_self') return;
+    if (!dirty()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    ask().then(function (ok) {
+      if (!ok) return;
+      leaving = true;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+      else form.submit();
+    });
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (!e.defaultPrevented && forms.indexOf(e.target) !== -1) leaving = true;
+  });
+
+  // Closing the tab, reloading, the Back button: only the browser can ask here.
+  window.addEventListener('beforeunload', function (e) {
+    if (!dirty()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+  // Coming back with the Back button from a page that was left on purpose.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; snapshot(); } });
 })();
