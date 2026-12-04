@@ -1,0 +1,35 @@
+# Maurisafe on LWS shared hosting: this file sits in the site's main folder
+# (next to artisan and .env). It sends every visit into public/, so .env,
+# storage/ and the code can never be downloaded. Copied here by deploy/lws/setup.sh.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Let the hosting check the domain for the free SSL certificate.
+    RewriteRule ^\.well-known/ - [L]
+
+    # Always use https.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # >>> PRIVATE PREVIEW (removed by setup.sh when MAURISAFE_DEMO is not true)
+    # Tell search engines to keep out of the whole preview.
+    RewriteRule ^robots\.txt$ deploy/lws/robots-preview.txt [L]
+    # <<< PRIVATE PREVIEW
+
+    # Everything else is served from public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Belt and braces: never serve hidden files such as .env or .git.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# >>> PRIVATE PREVIEW
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+# <<< PRIVATE PREVIEW

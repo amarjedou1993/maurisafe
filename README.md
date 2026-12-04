@@ -13,7 +13,7 @@ The rebuilt maurisafe.com: public site, back office and reviewer portal for Maur
 3. **Courses admin** (done): courses (English and Arabic side by side, photo, SEO, publish / take off / archive), sessions, registrations and messages inbox with status and notes, staff accounts screen.
 4. **Trainees, results and exam papers** (done).
 5. **Reviewer portal** (this phase): reviewers invited from Staff accounts, scoped to assigned courses or sessions, watermarked view-only papers, approve or raise a query, versioned reviews, admin inbox.
-6. Launch on LWS.
+6. Launch on LWS: private preview first at demo.maurisafe.com. Click-by-click guide: [docs/deploy-lws.md](docs/deploy-lws.md) (installer `deploy/lws/setup.sh`, settings `.env.lws.example`, `php artisan maurisafe:mail-test`, `php artisan maurisafe:demo-data`).
 
 ## Run it locally
 

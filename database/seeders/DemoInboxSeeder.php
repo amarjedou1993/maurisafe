@@ -6,6 +6,7 @@ use App\Enums\RequestType;
 use App\Models\ContactMessage;
 use App\Models\CourseSession;
 use App\Models\Registration;
+use App\Support\Demo;
 use Illuminate\Database\Seeder;
 
 /**
@@ -16,7 +17,7 @@ class DemoInboxSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->isProduction()) {
+        if (Demo::seedingRefused()) {
             $this->command?->error('Refusing to seed demo requests in production.');
 
             return;

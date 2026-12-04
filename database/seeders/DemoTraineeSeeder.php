@@ -13,6 +13,7 @@ use App\Models\ExamPaper;
 use App\Models\ExamSession;
 use App\Models\Trainee;
 use App\Models\User;
+use App\Support\Demo;
 use App\Support\PaperStore;
 use App\Support\Roster;
 use Illuminate\Database\Seeder;
@@ -49,7 +50,7 @@ class DemoTraineeSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
+        if (Demo::seedingRefused()) {
             $this->command?->error('Refusing to seed demo trainees in production.');
 
             return;

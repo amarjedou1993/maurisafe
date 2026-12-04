@@ -6,6 +6,7 @@ use App\Enums\SessionStatus;
 use App\Enums\TrainingLanguage;
 use App\Models\Course;
 use App\Models\CourseSession;
+use App\Support\Demo;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,7 +18,7 @@ class DemoSessionSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->isProduction()) {
+        if (Demo::seedingRefused()) {
             $this->command?->error('Refusing to seed demo sessions in production.');
 
             return;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DemoGate;
 use App\Http\Middleware\EnsureActiveStaff;
 use App\Http\Middleware\EnsureStaffArea;
 use App\Http\Middleware\MarkTurboPrefetch;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             SecurityHeaders::class,
+            // Private preview only (MAURISAFE_DEMO): password page + noindex. Off on the real site.
+            DemoGate::class,
         ]);
 
         $middleware->alias([

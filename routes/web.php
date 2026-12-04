@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginCodeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\DemoGateController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Review\DashboardController as ReviewDashboard;
 use App\Http\Controllers\Review\PaperController as ReviewPaperController;
@@ -59,6 +60,9 @@ Route::permanentRedirect('/fire-safety', '/courses');
 Route::permanentRedirect('/inscription', '/reserve');
 
 Route::get('/lang/{locale}', LocaleController::class)->middleware('no.preload')->name('locale');
+
+// Private preview password (live demo only, see App\Http\Middleware\DemoGate).
+Route::post('/preview', DemoGateController::class)->middleware('throttle:preview-password')->name('demo.unlock');
 
 // Design system reference, never on the live site.
 if (! app()->isProduction()) {

@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -28,12 +29,23 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // On the server, always build https:// links when APP_URL is https, even if the host
+        // ends HTTPS in front of PHP (shared hosting often does), so cookies and forms stay secure.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // Staff passwords: long, with letters and numbers.
         Password::defaults(fn () => Password::min(12)->letters()->mixedCase()->numbers());
 
         // Per-IP brake on sign-in forms, on top of the per-account lockout.
         RateLimiter::for('staff-login', fn (Request $request) => [
             Limit::perMinute(10)->by('ip:'.$request->ip()),
+        ]);
+
+        // Private preview password page: its own brake, so typos there never use up staff sign-in tries.
+        RateLimiter::for('preview-password', fn (Request $request) => [
+            Limit::perMinute(10)->by('preview:'.$request->ip()),
         ]);
 
         // Public forms (reserve a seat, contact): stop floods from one address.
