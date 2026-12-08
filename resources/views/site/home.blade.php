@@ -17,7 +17,7 @@
             </div>
             <div class="ms-trust ms-rise ms-delay-5">
                 <x-highfield-badge class="ms-trust__badge" />
-                <span class="ms-trust__item"><strong>{{ __('18+ years') }}</strong>{{ __('frontline industrial experience') }}</span>
+                <span class="ms-trust__item"><strong>{{ __('Industry-Experienced Trainers') }}</strong></span>
                 <span class="ms-trust__item"><strong>{{ __('Arabic & English') }}</strong>{{ __('delivery') }}</span>
             </div>
         </div>
@@ -63,7 +63,7 @@
             <h2 class="ms-display ms-h2">{{ __('Raising workplace safety standards across Mauritania') }}</h2>
         </div>
         <div class="ms-stats-band" data-reveal>
-            <div><span class="ms-stats-band__value"><span data-count="18">18</span><span class="ms-accent-text">+</span></span><span class="ms-stats-band__label">{{ __('years frontline industrial experience') }}</span></div>
+            <div><span class="ms-stats-band__value ms-stats-band__value--text">{{ __('Industry-Experienced Trainers') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="{{ $highfieldCount }}">{{ $highfieldCount }}</span></span><span class="ms-stats-band__label">{{ __('Highfield accredited qualifications') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="2">2</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">{{ __('high-risk sectors served') }}</span></div>
@@ -150,7 +150,7 @@
     </div>
 </section>
 
-{{-- About (client copy), mission, vision, key highlights --}}
+{{-- About (client copy), mission, vision, core values --}}
 <section class="ms-section" id="about">
     <div class="ms-container ms-split ms-split--top">
         <div class="ms-stack ms-stack--lg" data-reveal>
@@ -163,8 +163,8 @@
             @include('site.partials.mission-vision')
         </div>
     </div>
-    <div class="ms-container">
-        @include('site.partials.key-highlights')
+    <div class="ms-container ms-core-values-wrap">
+        @include('site.partials.core-values')
     </div>
 </section>
 

@@ -5,7 +5,6 @@
         <thead>
             <tr>
                 <th scope="col">{{ __('Course title') }}</th>
-                <th scope="col">{{ __('Accreditation') }}</th>
                 <th scope="col">{{ __('Next date') }}</th>
                 <th scope="col">{{ __('Language') }}</th>
                 <th scope="col">{{ __('Duration') }}</th>
@@ -16,7 +15,6 @@
             @foreach ($sessions as $session)
                 <tr>
                     <th scope="row" class="ms-table__title"><a href="{{ $session->course->url() }}">{{ $session->course->title() }}</a></th>
-                    <td data-label="{{ __('Accreditation') }}">@include('site.partials.badge', ['course' => $session->course])</td>
                     <td data-label="{{ __('Next date') }}" class="ms-table__nowrap ms-table__date">@include('site.partials.date-chip', ['date' => $session->starts_on])<time datetime="{{ $session->starts_on->toDateString() }}">{{ $session->dateLabel() }}</time></td>
                     <td data-label="{{ __('Language') }}"><span class="ms-badge">{{ $session->language->label() }}</span></td>
                     <td data-label="{{ __('Duration') }}" class="ms-table__nowrap">{{ $session->course->durationLabel() }}</td>

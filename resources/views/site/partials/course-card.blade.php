@@ -3,7 +3,6 @@
         <x-photo :name="'course-'.$course->slug" :src="$course->image_path ? $course->imageUrl() : null" class="ms-zoom__inner" :icon="$course->icon()" sizes="(max-width: 640px) 85vw, 33vw" />
     </div>
     <div class="ms-stack ms-stack--sm ms-card__body">
-        @include('site.partials.badge', ['course' => $course])
         <h3 class="ms-h4">{{ $course->title() }}</h3>
         @if ($course->translation()->summary)
             <p class="ms-small ms-muted">{{ $course->translation()->summary }}</p>

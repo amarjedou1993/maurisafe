@@ -41,19 +41,7 @@
         <div class="ms-grid ms-grid--wide">
             @include('site.partials.mission-vision')
         </div>
-        <div class="ms-stack" data-reveal>
-            <span class="ms-eyebrow">{{ __('Core values') }}</span>
-        </div>
-        <ul class="ms-values ms-values--flush" data-reveal>
-            @foreach ([
-                [__('Integrity & Quality'), __('Strict international quality assurance and ethical standards in every assessment and certification.')],
-                [__('Practical Impact'), __('Hands-on, behavior-based learning that workers can immediately apply on site.')],
-                [__('Prevention First'), __('Proactive hazard identification and a non-punitive safety culture where every worker takes ownership of safety.')],
-                [__('Adaptability'), __('Flexible training tailored to client schedules, site environments, and operational risks.')],
-            ] as [$value, $text])
-                <li><strong>{{ $value }}</strong><span>{{ $text }}</span></li>
-            @endforeach
-        </ul>
+        @include('site.partials.core-values', ['flush' => true])
     </div>
 </section>
 
