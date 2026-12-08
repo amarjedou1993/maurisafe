@@ -16,7 +16,7 @@
         <span class="ms-ticket__dow">{{ $d->translatedFormat('D') }}</span>
     </time>
     <span class="ms-ticket__body">
-        @isset($label)<span class="ms-overline ms-overline--sm">{{ $label }}</span>@else @include('site.partials.badge', ['course' => $session->course])@endisset
+        @isset($label)<span class="ms-overline ms-overline--sm">{{ $label }}</span>@endisset
         <strong class="ms-ticket__title">{{ $session->course->title() }}</strong>
         <span class="ms-ticket__meta">
             @if ($span)<span><x-icon name="calendar" />{{ $span }}</span>@elseif ($session->course->durationLabel())<span><x-icon name="clock" />{{ $session->course->durationLabel() }}</span>@endif

@@ -15,7 +15,7 @@ They show only until the client's own photo with the same name is saved in the f
 | sector-energy | https://images.unsplash.com/photo-1611273426858-450d8e3c9fce |
 | sector-construction | https://images.unsplash.com/photo-1504307651254-35680f356dfd |
 | sector-logistics | https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3 |
-| course-basic-first-aid-cpr-aed | https://images.unsplash.com/photo-1530026405186-ed1f139313f8 |
+| course-basic-first-aid-cpr-aed | https://images.unsplash.com/photo-1622115297822-a3798fdbe1f6 |
 | course-health-and-safety-awareness | https://images.unsplash.com/photo-1524178232363-1fb2b075b655 |
 | course-work-at-height | https://images.unsplash.com/photo-1516216628859-9bccecab13ca |
 | course-working-in-confined-spaces | https://images.unsplash.com/photo-1513828583688-c52646db42da |

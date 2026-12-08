@@ -39,9 +39,6 @@
             __('Training') => localized_route('courses.index'),
             $t->title => null,
         ]])
-        <div class="ms-cluster ms-rise ms-delay-1">
-            @include('site.partials.badge', ['course' => $course])
-        </div>
         <h1 class="ms-display ms-h1 ms-hero__title ms-rise ms-delay-2">{{ $t->title }}</h1>
         @if ($t->summary)<p class="ms-lead ms-rise ms-delay-3">{{ $t->summary }}</p>@endif
         @if ($course->accreditation === \App\Enums\Accreditation::Highfield)

@@ -5038,3 +5038,8 @@ body:has(.ms-rowcheck input[form="bulk"]:checked) .ms-toasts { inset-block-end: 
 .ms-sheet__paper.is-fresh > * { animation: ms-paper-in 0.6s var(--ms-ease); }
 @keyframes ms-paper-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ms-sheet__paper.is-fresh > * { animation: none; } }
+
+/* Client notes (Dec 8): core values on home, word-only stat */
+.ms-core-values-wrap { margin-block-start: clamp(2.5rem, 2rem + 2vw, 4rem); }
+.ms-stats-band__value--text { font-family: var(--ms-font-display); font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-stretch: 100%; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+:root[dir="rtl"] .ms-stats-band__value--text { letter-spacing: 0; }
