@@ -103,17 +103,17 @@ class PublicFormsTest extends TestCase
         $this->assertSame('online', Registration::sole()->location_preference);
     }
 
-    public function test_training_is_offered_in_arabic_and_english_only(): void
+    public function test_training_is_offered_in_arabic_french_and_english(): void
     {
         $this->get('/reserve')
             ->assertSee('<option value="ar"', false)
             ->assertSee('<option value="en" selected', false)
-            ->assertDontSee('<option value="fr"', false);
+            ->assertSee('<option value="fr"', false);
 
         $this->get('/ar/reserve')->assertSee('<option value="ar" selected', false);
 
         $this->post('/reserve', [
-            'request_type' => 'private_session', 'participants' => 8, 'training_language' => 'fr',
+            'request_type' => 'private_session', 'participants' => 8, 'training_language' => 'de',
             'full_name' => 'Team Lead', 'phone' => '46000000',
         ])->assertSessionHasErrors('training_language');
     }

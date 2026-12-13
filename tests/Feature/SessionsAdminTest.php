@@ -71,10 +71,10 @@ class SessionsAdminTest extends TestCase
         $this->get('/courses/work-at-height')->assertDontSee($session->dateLabel());
     }
 
-    public function test_french_is_not_offered_and_dates_are_checked(): void
+    public function test_unknown_language_is_refused_and_dates_are_checked(): void
     {
         $this->actingAsStaff('admin');
-        $this->post('/admin/sessions', $this->payload(['language' => 'fr']))->assertSessionHasErrors('language');
+        $this->post('/admin/sessions', $this->payload(['language' => 'de']))->assertSessionHasErrors('language');
         $this->post('/admin/sessions', $this->payload(['ends_on' => today()->toDateString()]))->assertSessionHasErrors('ends_on');
         $this->post('/admin/sessions', $this->payload(['pricing' => 'fixed', 'fee_amount' => '']))->assertSessionHasErrors('fee_amount');
         $this->assertSame(0, CourseSession::count());

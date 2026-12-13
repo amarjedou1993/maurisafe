@@ -1,7 +1,7 @@
 @extends('layouts.site', ['active' => 'about'])
 
 @section('title', __('About Maurisafe Training'))
-@section('description', __('Maurisafe Training is a Highfield approved HSE training center in Nouakchott, led by practitioners with 18+ years of field experience. Training in Arabic and English, on-site or online.'))
+@section('description', __('Maurisafe Training is a Highfield approved HSE training center in Nouakchott, led by practitioners with 18+ years of field experience. Training in Arabic, French and English, on-site or online.'))
 
 @section('content')
 @include('site.partials.page-hero', [

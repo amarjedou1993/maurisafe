@@ -3,7 +3,7 @@
     $faq = [
         [__('How much does it cost?'), __('The price depends on the date and the size of your group. We give you the price when we confirm your seat.')],
         [__('Do I pay when I reserve?'), __('No. Reserving is a request, not a payment. Our team calls or emails you within one working day to confirm.')],
-        [__('Which language is it taught in?'), __('Sessions run in Arabic or English. Each date shows its language, and private sessions run in the language you choose.')],
+        [__('Which language is it taught in?'), __('Sessions run in Arabic, French or English. Each date shows its language, and private sessions run in the language you choose.')],
         [__('Will I get a certificate?'), __('Yes. When you pass the assessment you receive an internationally recognised certificate.')],
         [__('Can you train my team on our site?'), __('Yes. We run this course at our centre in Nouakchott, on your site, or as a live online session for groups.')],
     ];

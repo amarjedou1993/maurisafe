@@ -18,7 +18,7 @@
             <div class="ms-trust ms-rise ms-delay-5">
                 <x-highfield-badge class="ms-trust__badge" />
                 <span class="ms-trust__item"><strong>{{ __('Industry-Experienced Trainers') }}</strong></span>
-                <span class="ms-trust__item"><strong>{{ __('Arabic & English') }}</strong>{{ __('delivery') }}</span>
+                <span class="ms-trust__item"><strong>{{ __('Arabic, French & English') }}</strong>{{ __('delivery') }}</span>
             </div>
         </div>
         <div class="ms-hero2__visual ms-rise ms-delay-3">
@@ -65,8 +65,8 @@
         <div class="ms-stats-band" data-reveal>
             <div><span class="ms-stats-band__value ms-stats-band__value--text">{{ __('Industry-Experienced Trainers') }}</span></div>
             <div><span class="ms-stats-band__value"><span data-count="{{ $highfieldCount }}">{{ $highfieldCount }}</span></span><span class="ms-stats-band__label">{{ __('Highfield accredited qualifications') }}</span></div>
-            <div><span class="ms-stats-band__value"><span data-count="2">2</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
-            <div><span class="ms-stats-band__value"><span data-count="4">4</span></span><span class="ms-stats-band__label">{{ __('high-risk sectors served') }}</span></div>
+            <div><span class="ms-stats-band__value"><span data-count="3">3</span></span><span class="ms-stats-band__label">{{ __('training languages') }}</span></div>
+            <div><span class="ms-stats-band__value ms-stats-band__value--text">{{ __('High-Risk Sectors Served') }}</span></div>
         </div>
     </div>
 </section>

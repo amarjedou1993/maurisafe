@@ -228,8 +228,10 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('frontline industrial experience')
             ->assertDontSee('Highfield Accredited')
             ->assertSee('training languages')
-            ->assertSee('Arabic & English')
-            ->assertDontSee('French')
+            ->assertSee('Arabic, French & English')
+            ->assertSee('<span data-count="3">3</span>', false)
+            ->assertSee('High-Risk Sectors Served')
+            ->assertDontSee('high-risk sectors served')
             ->assertSee('href="http://localhost/about"', false);
 
         $this->get('/about')
@@ -242,7 +244,7 @@ class PublicPagesTest extends TestCase
             ->assertSee('Flexible Formats')
             ->assertSee('through live online sessions');
 
-        $this->get('/ar/about')->assertOk()->assertSee('أبرز ما يميزنا')->assertSee('تدريب بلغتين');
+        $this->get('/ar/about')->assertOk()->assertSee('أبرز ما يميزنا')->assertSee('تدريب بثلاث لغات');
     }
 
     public function test_the_fire_safety_course_is_gone_everywhere(): void

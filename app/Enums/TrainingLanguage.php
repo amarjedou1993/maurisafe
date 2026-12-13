@@ -10,14 +10,13 @@ enum TrainingLanguage: string
     case Arabic = 'ar';
 
     /**
-     * Languages offered to the public: Arabic and English (client copy, Dec 2026).
-     * French stays as a case only so older rows still load.
+     * Languages offered to the public: Arabic, French and English (client, 13 Dec 2026).
      *
      * @return list<self>
      */
     public static function offered(): array
     {
-        return [self::Arabic, self::English];
+        return [self::Arabic, self::French, self::English];
     }
 
     public function label(): string
