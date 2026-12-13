@@ -8,7 +8,7 @@ use App\Models\Course;
 use Illuminate\Database\Seeder;
 
 /**
- * The Maurisafe course catalogue in English and Arabic.
+ * The Maurisafe course catalogue (site text in English and Arabic).
  *
  * Sources: the client's "Training Activities & Programs" PDF (course list,
  * accreditation), the old maurisafe.com first aid page and the client's official sheets for Work at Height and
@@ -84,7 +84,7 @@ class CourseCatalogSeeder extends Seeder
                         'Identifying signs of serious illness or injury',
                     ],
                     'meta_title' => 'Basic First Aid, CPR & AED course in Nouakchott',
-                    'meta_description' => 'One-day Highfield accredited first aid, CPR and AED course in Nouakchott. Hands-on practice for workplace emergencies, taught in Arabic or English.',
+                    'meta_description' => 'One-day Highfield accredited first aid, CPR and AED course in Nouakchott. Hands-on practice for workplace emergencies, taught in Arabic, French or English.',
                 ],
                 'ar' => [
                     'title' => 'الإسعافات الأولية الأساسية والإنعاش القلبي الرئوي ومزيل الرجفان',
@@ -166,10 +166,10 @@ class CourseCatalogSeeder extends Seeder
                     'awarding_body' => 'Highfield Qualifications (UK)',
                     'duration_text' => '1 day',
                     'assessment' => '30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)',
-                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic and English)',
+                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic, French and English)',
                     'cta_label' => 'Request Group Booking / Course Dates',
                     'meta_title' => 'Highfield Level 1 Award in Work at Height, Nouakchott',
-                    'meta_description' => 'One-day Highfield Level 1 International Award in Work at Height in Nouakchott or on your site, in Arabic and English. Hazards, controls, safe systems of work.',
+                    'meta_description' => 'One-day Highfield Level 1 International Award in Work at Height in Nouakchott or on your site, in Arabic, French and English. Hazards, controls, safe systems of work.',
                 ],
                 'ar' => [
                     'title' => 'شهادة Highfield الدولية من المستوى الأول في العمل على المرتفعات',
@@ -186,10 +186,10 @@ class CourseCatalogSeeder extends Seeder
                     'awarding_body' => 'مؤسسة Highfield Qualifications (المملكة المتحدة)',
                     'duration_text' => 'يوم واحد',
                     'assessment' => 'امتحان اختيار من متعدد مدته 30 دقيقة (15 سؤالًا؛ النجاح 60%، والامتياز 80%)',
-                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والإنجليزية)',
+                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والفرنسية والإنجليزية)',
                     'cta_label' => 'اطلب حجزًا جماعيًا / مواعيد الدورة',
                     'meta_title' => 'شهادة Highfield المستوى الأول في العمل على المرتفعات، نواكشوط',
-                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل على المرتفعات ليوم واحد في نواكشوط أو في موقعكم، بالعربية والإنجليزية: المخاطر والتدابير ونظام العمل الآمن.',
+                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل على المرتفعات ليوم واحد في نواكشوط أو في موقعكم، بالعربية والفرنسية والإنجليزية: المخاطر والتدابير ونظام العمل الآمن.',
                 ],
             ],
 
@@ -215,10 +215,10 @@ class CourseCatalogSeeder extends Seeder
                     'awarding_body' => 'Highfield Qualifications (UK)',
                     'duration_text' => '1 day',
                     'assessment' => '30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)',
-                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic and English)',
+                    'delivery_options' => 'Nouakchott training center or on-site at client locations (Arabic, French and English)',
                     'cta_label' => 'Request Group Booking / Course Dates',
                     'meta_title' => 'Highfield Level 1 Award in Working in Confined Spaces, Nouakchott',
-                    'meta_description' => 'One-day Highfield Level 1 International Award in Working in Confined Spaces in Nouakchott or on your site, in Arabic and English. Hazards, permits, safe entry.',
+                    'meta_description' => 'One-day Highfield Level 1 International Award in Working in Confined Spaces in Nouakchott or on your site, in Arabic, French and English. Hazards, permits, safe entry.',
                 ],
                 'ar' => [
                     'title' => 'شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة',
@@ -235,10 +235,10 @@ class CourseCatalogSeeder extends Seeder
                     'awarding_body' => 'مؤسسة Highfield Qualifications (المملكة المتحدة)',
                     'duration_text' => 'يوم واحد',
                     'assessment' => 'امتحان اختيار من متعدد مدته 30 دقيقة (15 سؤالًا؛ النجاح 60%، والامتياز 80%)',
-                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والإنجليزية)',
+                    'delivery_options' => 'في مركز التدريب بنواكشوط أو في مواقع العملاء (بالعربية والفرنسية والإنجليزية)',
                     'cta_label' => 'اطلب حجزًا جماعيًا / مواعيد الدورة',
                     'meta_title' => 'شهادة Highfield المستوى الأول في العمل في الأماكن المحصورة، نواكشوط',
-                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة ليوم واحد في نواكشوط أو في موقعكم، بالعربية والإنجليزية: المخاطر والتصاريح والدخول الآمن.',
+                    'meta_description' => 'شهادة Highfield الدولية من المستوى الأول في العمل في الأماكن المحصورة ليوم واحد في نواكشوط أو في موقعكم، بالعربية والفرنسية والإنجليزية: المخاطر والتصاريح والدخول الآمن.',
                 ],
             ],
 

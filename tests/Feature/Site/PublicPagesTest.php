@@ -191,7 +191,7 @@ class PublicPagesTest extends TestCase
             ->assertSee('Course at a glance')
             ->assertSee('Highfield Qualifications (UK)')
             ->assertSee('30-minute multiple-choice exam (15 questions; 60% pass, 80% distinction)')
-            ->assertSee('Nouakchott training center or on-site at client locations (Arabic and English)')
+            ->assertSee('Nouakchott training center or on-site at client locations (Arabic, French and English)')
             ->assertSee('What you will learn')
             ->assertSee('Planning and following a Safe System of Work (SSOW)')
             ->assertSee('Request Group Booking / Course Dates');
