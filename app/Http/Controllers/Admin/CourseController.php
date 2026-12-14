@@ -140,6 +140,16 @@ class CourseController extends Controller
             ->limit(5)
             ->get();
 
+        // Dates already held stay reachable from the course, to edit them or add trainees.
+        $pastSessions = $course->sessions()
+            ->withSum(['registrations as requested_seats' => fn ($q) => $q->where('status', '!=', 'declined')], 'participants')
+            ->where('status', '!=', SessionStatus::Cancelled)
+            ->whereNull('archived_at')
+            ->whereDate('starts_on', '<', today())
+            ->orderByDesc('starts_on')
+            ->limit(5)
+            ->get();
+
         $history = AuditLog::with('user')
             ->where('auditable_type', $course->getMorphClass())
             ->where('auditable_id', $course->getKey())
@@ -152,6 +162,7 @@ class CourseController extends Controller
             'en' => $course->translations->firstWhere('locale', 'en') ?? new CourseTranslation,
             'ar' => $course->translations->firstWhere('locale', 'ar') ?? new CourseTranslation,
             'sessions' => $sessions,
+            'pastSessions' => $pastSessions,
             'history' => $history,
             'missing' => $this->missingForPublishing($course),
             'requestCount' => $course->registrations()->count(),

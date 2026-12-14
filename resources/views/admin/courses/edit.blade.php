@@ -83,23 +83,33 @@
         <section class="ms-card ms-card--flush" aria-labelledby="sessions-title">
             <div class="ms-card__head">
                 <div class="ms-card__titles">
-                    <h2 class="ms-card__title" id="sessions-title">{{ __('Upcoming sessions') }}</h2>
+                    <h2 class="ms-card__title" id="sessions-title">{{ __('Sessions') }}</h2>
                     <p class="ms-card__sub">{{ __('Public dates show on the course page by themselves.') }}</p>
                 </div>
                 <a href="{{ route('admin.sessions.create', ['course' => $course->id]) }}" class="ms-btn ms-btn--outline ms-btn--sm"><x-icon name="plus" />{{ __('Schedule') }}</a>
             </div>
-            @if ($sessions->isEmpty())
+            @if ($sessions->isEmpty() && $pastSessions->isEmpty())
                 <div class="ms-empty ms-empty--compact">
                     <span class="ms-empty__icon"><x-icon name="calendar" /></span>
                     <h3>{{ __('No dates yet') }}</h3>
                     <p>{{ __('The course page invites visitors to ask for the next date.') }}</p>
                 </div>
             @else
-                <ul class="ms-sessions ms-sessions--compact">
-                    @foreach ($sessions as $session)
-                        @include('admin.sessions._row', ['session' => $session, 'showCourse' => false])
-                    @endforeach
-                </ul>
+                @if ($sessions->isNotEmpty())
+                    <ul class="ms-sessions ms-sessions--compact">
+                        @foreach ($sessions as $session)
+                            @include('admin.sessions._row', ['session' => $session, 'showCourse' => false])
+                        @endforeach
+                    </ul>
+                @endif
+                @if ($pastSessions->isNotEmpty())
+                    <h3 class="ms-card__subhead">{{ __('Past sessions') }}</h3>
+                    <ul class="ms-sessions ms-sessions--compact">
+                        @foreach ($pastSessions as $session)
+                            @include('admin.sessions._row', ['session' => $session, 'showCourse' => false])
+                        @endforeach
+                    </ul>
+                @endif
                 <p class="ms-card__foot"><a href="{{ route('admin.sessions.index', ['course' => $course->id]) }}" class="ms-link-arrow">{{ __('All sessions of this course') }}<x-icon name="arrow-right" class="ms-flip-rtl" /></a></p>
             @endif
         </section>

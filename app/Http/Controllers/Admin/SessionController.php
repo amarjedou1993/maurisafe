@@ -235,6 +235,9 @@ class SessionController extends Controller
         if ($session->isOnPublicSite()) {
             return $prefix.' '.__('It is on the public site now.');
         }
+        if ($session->starts_on->lt(today()) && $session->status !== SessionStatus::Cancelled) {
+            return $prefix.' '.__('Past date: it is not on the public site, and it is listed under Past in Sessions. You can still add trainees and exams.');
+        }
 
         return $prefix.' '.__('It is not on the public site.');
     }

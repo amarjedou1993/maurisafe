@@ -115,18 +115,24 @@ class TraineeController extends Controller
                 'passed' => $attempts->flatten()->where('result', ExamResult::Pass)->count(),
                 'distinctions' => $attempts->flatten()->where('result', ExamResult::Pass)->where('with_distinction', true)->count(),
             ],
-            // Sessions to enrol in: not cancelled, not archived, from the last two months onwards.
-            'sessions' => CourseSession::active()
-                ->with('course.translations')
-                ->where('status', '!=', SessionStatus::Cancelled)
-                ->whereDate('starts_on', '>=', today()->subMonths(2))
-                ->whereNotIn('id', $enrolledIds)
-                ->orderBy('starts_on')
-                ->limit(80)
-                ->get(),
+            // Sessions to enrol in: not cancelled, not archived, any date (past sessions too,
+            // so a training already held can still be recorded). Upcoming first, then the past, newest first.
+            'sessions' => $this->enrollableSessions($enrolledIds),
             'history' => AuditLog::with('user')->where('auditable_type', $trainee->getMorphClass())
                 ->where('auditable_id', $trainee->getKey())->latest('id')->limit(10)->get(),
         ]);
+    }
+
+    /** @return \Illuminate\Support\Collection<int, CourseSession> */
+    private function enrollableSessions($enrolledIds)
+    {
+        $base = fn () => CourseSession::active()
+            ->with('course.translations')
+            ->where('status', '!=', SessionStatus::Cancelled)
+            ->whereNotIn('id', $enrolledIds);
+
+        return $base()->whereDate('starts_on', '>=', today())->orderBy('starts_on')->limit(80)->get()
+            ->concat($base()->whereDate('starts_on', '<', today())->orderByDesc('starts_on')->limit(150)->get());
     }
 
     public function edit(Trainee $trainee): View

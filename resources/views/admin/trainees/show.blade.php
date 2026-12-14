@@ -142,7 +142,7 @@
                         <select class="ms-select" id="course_session_id" name="course_session_id" required>
                             <option value="">{{ __('Choose a session') }}</option>
                             @foreach ($sessions->groupBy(fn ($s) => $s->starts_on->lt(today()) ? 'past' : 'next') as $when => $group)
-                                <optgroup label="{{ $when === 'past' ? __('Recent') : __('Upcoming') }}">
+                                <optgroup label="{{ $when === 'past' ? __('Past') : __('Upcoming') }}">
                                     @foreach ($group as $s)
                                         <option value="{{ $s->id }}">{{ $s->dateLabel() }} · {{ $s->course?->title() }}</option>
                                     @endforeach

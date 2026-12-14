@@ -3182,6 +3182,8 @@ html, body { overflow-x: clip; }
 .ms-datechip--lg .ms-datechip__day { font-size: 2rem; }
 .ms-sessions__when--danger { background: var(--ms-danger-soft); color: var(--ms-danger); }
 .ms-sessions--compact .ms-sessions__row { grid-template-columns: 52px minmax(0, 1fr) 150px; }
+.ms-card__subhead { margin: 0; padding: var(--ms-space-3) var(--ms-space-6) var(--ms-space-2); border-block-start: 1px solid var(--ms-border); font-size: var(--ms-text-xs); font-weight: 600; color: var(--ms-text-faint); text-transform: uppercase; letter-spacing: .04em; }
+:root[dir="rtl"] .ms-card__subhead { text-transform: none; letter-spacing: 0; }
 .ms-sessions--compact .ms-sessions__when { display: none; }
 @media (max-width: 720px) {
   .ms-sessions--compact .ms-sessions__row { grid-template-columns: 52px minmax(0, 1fr); }

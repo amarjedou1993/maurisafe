@@ -86,12 +86,11 @@ class ExamController extends Controller
             'show' => $show,
             'counts' => $counts,
             'courses' => Course::with('translations')->ordered()->get(),
-            // Sessions that ran (or run soon) with trainees but no exam yet.
+            // Sessions that ran (any date, or run soon) with trainees but no exam yet.
             'waiting' => CourseSession::active()
                 ->with('course.translations')
                 ->where('status', '!=', SessionStatus::Cancelled)
                 ->whereDate('starts_on', '<=', today()->addDays(14))
-                ->whereDate('starts_on', '>=', today()->subMonths(3))
                 ->whereHas('enrollments')
                 ->whereDoesntHave('examSessions')
                 ->withCount('enrollments')
